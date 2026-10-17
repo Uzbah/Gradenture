@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { Theme } from "@radix-ui/themes";
 import App from "./App";
 import { AuthProvider } from "./auth";
-// Only the color scales the app uses (lime/gray theme + red/green/amber tones)
+// Only the color scales the app uses (lime/gray theme + red/green/amber/purple tones)
 // instead of styles.css, which ships all 30 scales.
 import "@radix-ui/themes/tokens/base.css";
 import "@radix-ui/themes/tokens/colors/lime.css";
@@ -12,6 +12,7 @@ import "@radix-ui/themes/tokens/colors/gray.css";
 import "@radix-ui/themes/tokens/colors/red.css";
 import "@radix-ui/themes/tokens/colors/green.css";
 import "@radix-ui/themes/tokens/colors/amber.css";
+import "@radix-ui/themes/tokens/colors/purple.css";
 import "@radix-ui/themes/components.css";
 import "@radix-ui/themes/utilities.css";
 import "./radix-theme.css"; // must follow the Radix stylesheet

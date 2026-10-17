@@ -47,6 +47,8 @@ The original Supabase project (`bbwoasmiqxuasjokmrpe.supabase.co`) was **deleted
    - `20261017..._toggle_upvote.sql` — atomic `toggle_upvote(qid, uid)` RPC
    - `20261017..._integrity_and_indexes.sql` — one open flag per user, deletable
      users, `companies.submitted_by`, list indexes
+   - `20261018..._design_sandbox.sql` — `design_problems`, `design_attempts`
+   - `20261018..._design_problems_seed.sql` — 20 system design problems
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.
@@ -72,7 +74,9 @@ owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit
 admin-approved), applications tracker, prep roadmaps + preparedness score
 (`/prep`), curated question bank (`GET /prep/questions`, filters +
 full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), admin moderation queue,
-user/role management, rate limiting, JWT verification (HS256 + JWKS).
+user/role management, rate limiting, JWT verification (HS256 + JWKS),
+system design sandbox (`/sandbox`: curated problem list with derived experience
+level, problem detail, private Excalidraw attempts autosaved per problem).
 
 Email (`services/email_service.py`, Resend SMTP): submission receipts, every
 moderation decision (with the note), company-edit decisions, warn, suspend, and
@@ -100,6 +104,9 @@ the user's JWT on sign-in/refresh.
   `services/prep_service.py` (`ponytail:` comment there); move to an
   admin-curated table when content needs editing without a deploy.
 - **Google OAuth** (PRD 5.1.1) — email/password only today.
+- **Sandbox follow-ups** (agreed, not built): AI-generated problems and AI review
+  of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for
+  `design_problems` (today: add rows by migration).
 - **Phase 2**: AI mock interview (Anthropic API), mentorship, leaderboard,
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,

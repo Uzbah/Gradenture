@@ -16,6 +16,9 @@ Run in order. Filenames are `YYYYMMDDHHMMSS_name.sql`.
 | `20261017000002_toggle_upvote.sql` | `toggle_upvote(qid, uid)` → jsonb `{upvoted, upvotes}` or NULL; row-locked, recounts; service_role only. Resyncs drifted counters. |
 | `20261017000003_integrity_and_indexes.sql` | One open flag per user/item; FKs on flags / edit requests / `reviewed_by` / `granted_by` get `ON DELETE`; `companies.submitted_by`; list indexes. |
 
+| `20261018000001_design_sandbox.sql` | `design_problems` (curated, public read, difficulty `easy|medium|hard|expert`) and `design_attempts` (one Excalidraw scene per user per problem, own-row read, `updated_at` trigger). |
+| `20261018000002_design_problems_seed.sql` | 20 problems, 5 per difficulty, idempotent on `slug`. Revise via a new migration that UPDATEs by slug. |
+
 Status enums live in `CHECK` constraints: submission `pending|approved|rejected|needs_edit`; company `pending|approved`; role `user|admin|super_admin`; application `applied|interview|offer|rejected|closed`.
 
 RLS model: the API (service role) is the only writer. Client policies are SELECT-only (public approved rows, own rows), because the anon key is public by design. If a browser client ever needs to write, add a narrow policy with a `WITH CHECK` in a new migration — never `FOR ALL`, never on `users.role`. New functions must `REVOKE ... FROM PUBLIC, anon, authenticated` (Supabase grants them by default).

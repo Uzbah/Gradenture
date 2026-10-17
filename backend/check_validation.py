@@ -6,6 +6,7 @@ cover the DB-backed flows against a live dev server.
 """
 import os
 import time
+from typing import get_args
 
 import jwt
 from fastapi.testclient import TestClient
@@ -18,8 +19,10 @@ from src.dependencies.rate_limit import user_rate_key
 from src.schemas.application_schema import ApplicationSchema, ApplicationUpdateSchema
 from src.schemas.company_schema import CompanySchema
 from src.schemas.question_schema import QuestionSchema
+from src.schemas.sandbox_schema import Difficulty, SceneSchema
 from src.services.admin_service import _require_can_discipline
 from src.services.auth_service import reset_password
+from src.services.sandbox_service import EXPERIENCE
 from src.schemas.auth_schema import ResetPasswordSchema
 from src.utils.sanitize import clean_text
 
@@ -99,6 +102,23 @@ def test_rate_key_ignores_forged_tokens():
     secret = os.getenv("SUPABASE_JWT_SECRET")
     if secret:
         assert user_rate_key(req(jwt.encode(claims, secret, algorithm="HS256"))) == UID
+
+
+def test_sandbox_scene_limits():
+    assert SceneSchema(elements=[{"type": "rectangle"}]).elements
+    raises(ValidationError, SceneSchema, elements=[{}] * 5001)
+    raises(ValidationError, SceneSchema, elements=[{"text": "x" * 1_000_001}])
+
+
+def test_sandbox_requires_auth():
+    pid = UID
+    assert client.get("/api/v1/sandbox/problems").status_code == 401
+    assert client.get(f"/api/v1/sandbox/problems/{pid}").status_code == 401
+    assert client.put(f"/api/v1/sandbox/attempts/{pid}", json={"elements": []}).status_code == 401
+
+
+def test_sandbox_every_difficulty_has_experience():
+    assert set(EXPERIENCE) == set(get_args(Difficulty))
 
 
 if __name__ == "__main__":

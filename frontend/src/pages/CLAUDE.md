@@ -11,13 +11,13 @@ One file per route; forms are inlined as local components in the same file. Patt
 | `ForgotPassword.tsx` | `/forgot-password` | public | `/auth/forgot-password` |
 | `ResetPassword.tsx` | `/reset-password` | recovery token from URL hash | `/auth/reset-password` |
 | `Onboarding.tsx` | `/onboarding` | JWT | `/domains`, `/users/onboarding` |
-| `Dashboard.tsx` | `/` | JWT | applications, latest questions, prep score |
+| `Dashboard.tsx` | `/` | JWT | stats; interview prep (local `ProgressRing`, roadmap checklist via `PATCH /prep/`, domain practice questions — 5 shown, "Show all"); latest questions; quick actions. `/prep` redirects here. |
 | `Questions.tsx` | `/questions` | JWT | list/filter/submit/upvote/flag + inline "add company" |
 | `Reviews.tsx` | `/reviews` | JWT | list/filter/submit/flag |
 | `Companies.tsx` | `/companies` | JWT | paginated registry with search |
 | `CompanyProfile.tsx` | `/companies/:companyId` | JWT | company + its questions/reviews; managers get a "propose changes" form → `/edit-request` |
 | `Applications.tsx` | `/applications` | JWT | 5-column kanban, move via `Choice`, delete (confirm dialog) |
-| `Prep.tsx` | `/prep` | JWT | topic checklist + `ProgressRing` |
+| `Sandbox.tsx` | `/sandbox/:problemId?` | JWT | One route, three views: list (title + level, level filter, "In progress" marker), `/sandbox/<id>` (brief + board, saved via `PUT /sandbox/attempts/:id`), `/sandbox/practice` (blank board saved to `localStorage["sandbox-practice"]`, `ponytail:` browser-only). Lazy-loaded in `App.tsx` (Excalidraw ~1 MB). Shared `Board` autosaves 2.5 s after the last real edit and flushes on unmount; `BLOCKS` = library building blocks. Excalidraw accent re-pointed to lime in `index.css` (`.design-board`). |
 | `Resume.tsx` | `/resume` | JWT | multipart upload → `/resume/analyze` |
 | `Profile.tsx` | `/profile` | JWT | My submissions + resubmit, profile details (`/users/onboarding`), password change (needs current password) |
 | `Admin.tsx` | `/admin` | admin (API-enforced) | tabs: queue (questions/reviews/companies/profile edits), flags, companies (CRUD/merge/managers), users (role = super_admin only; suspend — plain admins only see it on plain users) |

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Card, Flex, Grid, Heading, Text } from "@radix-ui/themes";
-import { api, Application, Question } from "../api";
+import { api, Application, BankQuestion, Question } from "../api";
 import { useAuth } from "../auth";
-import { Empty, RLink, Stat, Tag } from "../components/ui";
+import { CheckField, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
+import { useLookups } from "../lookups";
 
 // ponytail: users have no name column, so guess it from the email:
 // "taufeeq.mustafa@x.com" -> "Taufeeq". Use the real field if one is added.
@@ -19,22 +20,54 @@ const ACTIONS = [
   { to: "/resume", label: "Analyze my resume" },
 ];
 
+interface PrepData {
+  domain_id: string;
+  topics: { topic: string; completed: boolean }[];
+  score: number;
+}
+
+const PRACTICE_PREVIEW = 5;
+
 export default function Dashboard() {
   const { user } = useAuth();
+  const { companyName } = useLookups();
   const [apps, setApps] = useState<Application[]>([]);
   const [questionCount, setQuestionCount] = useState<number | null>(null);
   const [recent, setRecent] = useState<Question[]>([]);
-  const [prepScore, setPrepScore] = useState<number | null>(null);
+  const [prep, setPrep] = useState<PrepData | null>(null);
+  const [prepError, setPrepError] = useState("");
+  const [bank, setBank] = useState<BankQuestion[]>([]);
+  const [showAllBank, setShowAllBank] = useState(false);
 
   useEffect(() => {
     api<{ data: Application[] }>("/applications/?limit=50").then((r) => setApps(r.data)).catch(() => {});
     api<{ data: Question[]; count: number }>("/questions/?limit=5")
       .then((r) => { setRecent(r.data); setQuestionCount(r.count); })
       .catch(() => {});
-    api<{ data: { score: number } }>("/prep/").then((r) => setPrepScore(r.data.score)).catch(() => {});
+    api<{ data: PrepData }>("/prep/").then((r) => setPrep(r.data)).catch((e) => setPrepError(e.message));
   }, []);
 
+  // ponytail: first 50 only (API cap); add paging when a domain outgrows it
+  useEffect(() => {
+    if (!prep?.domain_id) return;
+    api<{ data: BankQuestion[] }>(`/prep/questions?domain_id=${prep.domain_id}&limit=50`)
+      .then((r) => setBank(r.data)).catch(() => {});
+  }, [prep?.domain_id]);
+
+  const toggle = async (topic: string, completed: boolean) => {
+    // optimistic update
+    setPrep((d) => d && { ...d, topics: d.topics.map((t) => (t.topic === topic ? { ...t, completed } : t)) });
+    try {
+      const res = await api<{ data: PrepData }>("/prep/", { method: "PATCH", body: { topic, completed } });
+      setPrep(res.data);
+    } catch (err: any) {
+      setPrepError(err.message);
+    }
+  };
+
   const count = (s: string) => apps.filter((a) => a.status === s).length;
+  const done = prep?.topics.filter((t) => t.completed).length ?? 0;
+  const shownBank = showAllBank ? bank : bank.slice(0, PRACTICE_PREVIEW);
 
   return (
     <>
@@ -44,27 +77,78 @@ export default function Dashboard() {
         <Stat value={count("interview")} label="Interviews" />
         <Stat value={count("offer")} label="Offers" />
         <Stat value={questionCount ?? "—"} label="Community questions" />
-        <Stat highlight value={prepScore !== null ? `${prepScore}%` : "—"}
-              label={<RLink to="/prep" underline="always">Preparedness</RLink>} />
+        <Stat highlight value={prep ? `${prep.score}%` : "—"} label="Preparedness" />
+      </Grid>
+
+      <Grid columns={{ initial: "1", md: "2" }} gap="4" mb="4">
+        <Card size="3">
+          <Heading size="5" mb="3">Interview prep</Heading>
+          <Notice error={prepError} />
+          {prep && (
+            <>
+              <Flex gap="4" align="center" mb="4">
+                <ProgressRing score={prep.score} size={96} />
+                <Text size="2" color="gray">
+                  {done} of {prep.topics.length} roadmap topics studied in your domain.
+                  {prep.score === 100 ? " You're interview-ready!" : " Check off topics as you study them."}
+                </Text>
+              </Flex>
+              <div className="divided">
+                {prep.topics.map((t) => (
+                  <Box key={t.topic} py="2">
+                    <CheckField checked={t.completed} onChange={(v) => toggle(t.topic, v)}>
+                      <Text color={t.completed ? "gray" : undefined}
+                            style={{ textDecoration: t.completed ? "line-through" : undefined }}>
+                        {t.topic}
+                      </Text>
+                    </CheckField>
+                  </Box>
+                ))}
+              </div>
+            </>
+          )}
+        </Card>
+
+        <Card size="3">
+          <Heading size="5" mb="3">Latest interview questions</Heading>
+          {recent.length === 0 && (
+            <Empty>No approved questions yet. <RLink to="/questions">Be the first to submit one</RLink>.</Empty>
+          )}
+          <Flex direction="column" gap="3">
+            {recent.map((q) => (
+              <Flex key={q.id} gap="2" align="start">
+                <Tag value={q.difficulty} />
+                <Text size="2">
+                  {q.question_text.slice(0, 120)}{q.question_text.length > 120 ? "…" : ""}
+                  <Text color="gray"> — {q.role_title}</Text>
+                </Text>
+              </Flex>
+            ))}
+          </Flex>
+          <Box mt="4"><RLink to="/questions" size="2">Browse all questions →</RLink></Box>
+        </Card>
       </Grid>
 
       <Card size="3" mb="4">
-        <Heading size="5" mb="3">Latest interview questions</Heading>
-        {recent.length === 0 && (
-          <Empty>No approved questions yet. <RLink to="/questions">Be the first to submit one</RLink>.</Empty>
-        )}
-        <Flex direction="column" gap="3">
-          {recent.map((q) => (
-            <Flex key={q.id} gap="2" align="start">
-              <Tag value={q.difficulty} />
-              <Text size="2">
-                {q.question_text.slice(0, 120)}{q.question_text.length > 120 ? "…" : ""}
-                <Text color="gray"> — {q.role_title}</Text>
-              </Text>
-            </Flex>
+        <Heading size="5" mb="2">Practice questions for your domain ({bank.length})</Heading>
+        {bank.length === 0 && <Empty>No practice questions for your domain yet.</Empty>}
+        <div className="divided">
+          {shownBank.map((q) => (
+            <Box key={q.id} py="3">
+              <Flex gap="2" align="center" wrap="wrap" mb="1">
+                {q.company_id && <Tag>{companyName(q.company_id)}</Tag>}
+                {q.question_type !== "technical" && <Tag value={q.question_type} />}
+                <Text size="1" color="gray">{q.role_title}</Text>
+              </Flex>
+              <Text as="p" size="2">{q.question_text}</Text>
+            </Box>
           ))}
-        </Flex>
-        <Box mt="4"><RLink to="/questions" size="2">Browse all questions →</RLink></Box>
+        </div>
+        {bank.length > PRACTICE_PREVIEW && (
+          <Button mt="3" size="1" variant="soft" color="gray" onClick={() => setShowAllBank((v) => !v)}>
+            {showAllBank ? "Show fewer" : `Show all ${bank.length}`}
+          </Button>
+        )}
       </Card>
 
       <Card size="3">
@@ -78,5 +162,27 @@ export default function Dashboard() {
         </Flex>
       </Card>
     </>
+  );
+}
+
+function ProgressRing({ score, size = 120 }: { score: number; size?: number }) {
+  const stroke = 10;
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  return (
+    <svg width={size} height={size} role="img" aria-label={`Preparedness ${score}%`} style={{ flexShrink: 0 }}>
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--gray-a4)" strokeWidth={stroke} />
+      <circle
+        cx={size / 2} cy={size / 2} r={r} fill="none"
+        stroke="var(--accent-9)" strokeWidth={stroke} strokeLinecap="round"
+        strokeDasharray={circ} strokeDashoffset={circ * (1 - score / 100)}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: "stroke-dashoffset 0.4s" }}
+      />
+      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central"
+        fontSize={size / 4.5} fontWeight="700" fill="var(--gray-12)">
+        {score}%
+      </text>
+    </svg>
   );
 }

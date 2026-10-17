@@ -8,6 +8,7 @@ from .prep import router as prep_router
 from .questions import router as questions_router
 from .resume import router as resume_router
 from .reviews import router as reviews_router
+from .sandbox import router as sandbox_router
 from .users import router as users_router
 
 api_router = APIRouter(prefix="/api/v1")
@@ -19,4 +20,5 @@ api_router.include_router(applications_router)
 api_router.include_router(companies_router)
 api_router.include_router(prep_router)
 api_router.include_router(resume_router)
+api_router.include_router(sandbox_router)
 api_router.include_router(admin_router)

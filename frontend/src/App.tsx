@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
 import { IconButton, Tooltip } from "@radix-ui/themes";
 import { useAuth } from "./auth";
@@ -14,14 +15,15 @@ import Reviews from "./pages/Reviews";
 import Companies from "./pages/Companies";
 import CompanyProfile from "./pages/CompanyProfile";
 import Applications from "./pages/Applications";
-import Prep from "./pages/Prep";
 import Resume from "./pages/Resume";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
+// Excalidraw is ~1 MB: only downloaded when the sandbox is opened.
+const Sandbox = lazy(() => import("./pages/Sandbox"));
 
 const NAV_ITEMS = [
   { to: "/", end: true, icon: "home", label: "Dashboard" },
-  { to: "/prep", end: false, icon: "prep", label: "Prep" },
+  { to: "/sandbox", end: false, icon: "sandbox", label: "Sandbox" },
   { to: "/questions", end: false, icon: "questions", label: "Questions" },
   { to: "/reviews", end: false, icon: "reviews", label: "Reviews" },
   { to: "/companies", end: false, icon: "companies", label: "Companies" },
@@ -40,7 +42,7 @@ function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-          <span className="logo-mark">G.</span>
+          <img className="logo-mark" src="/logo.png" alt="Gradenture" />
           <nav className="sidebar-nav" aria-label="Main">
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -86,7 +88,9 @@ export default function App() {
       <Route path="/onboarding" element={<Onboarding />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/prep" element={<Prep />} />
+        {/* prep was merged into the dashboard; keep old links working */}
+        <Route path="/prep" element={<Navigate to="/" replace />} />
+        <Route path="/sandbox/:problemId?" element={<Suspense fallback={<Loading />}><Sandbox /></Suspense>} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/companies" element={<Companies />} />

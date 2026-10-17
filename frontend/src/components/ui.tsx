@@ -16,7 +16,7 @@ export const humanize = (s: string) =>
   LABEL[s] ?? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
 const TONE: Record<string, ComponentProps<typeof Badge>["color"]> = {
-  easy: "green", medium: "amber", hard: "red",
+  easy: "green", medium: "amber", hard: "red", expert: "purple",
   approved: "green", pending: "amber", needs_edit: "amber", rejected: "red",
   offer: "green", suspended: "red",
 };
@@ -127,7 +127,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
   return (
     <Container size="1" px="4" py="9">
       <Flex align="center" justify="center" gap="2" mb="5">
-        <span className="logo-mark">G.</span>
+        <img className="logo-mark" src="/logo.png" alt="" />
         <Heading size="5">Gradenture</Heading>
       </Flex>
       <Card size="4">

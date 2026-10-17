@@ -11,6 +11,7 @@ Pydantic v2 request models. Validation only; no I/O. Enum-like fields use `Liter
 - `review_schema.py` — `ReviewSchema` (text ≥ 50, `interview_date` `MonthStr`, ids `UUIDStr`), `ReviewEditSchema`.
 - `application_schema.py` — `ApplicationSchema`, `ApplicationUpdateSchema` (partial: dump with `exclude_unset`; explicit null clears dates/link/notes and is rejected for name/role/status).
 - `company_schema.py` — user proposal, admin create/update, merge, manager grant, manager edit request (deliberately has no `status`), edit decision.
+- `sandbox_schema.py` — `Difficulty` (`easy|medium|hard|expert`, matches the CHECK), `SceneSchema` (≤ 5,000 elements, ≤ 1 MB serialised; checked after parsing — `ponytail:` cap body size at the proxy if needed).
 - `admin_schema.py` — `ModerateSchema`, `UpdateRoleSchema`, `FlagActionSchema`.
 - `__init__.py` — empty.
 

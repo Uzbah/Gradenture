@@ -13,6 +13,7 @@ All business logic and every Supabase query. Each function takes the `user` dict
 - `prep_service.py` — static `TOPICS` dict keyed by domain slug (`ponytail:` move to DB later); progress in `prep_progress`.
 - `admin_service.py` — moderation queue, moderate question/review (`_moderate`: only from `pending`, else 409) and company (emails the proposer on approval; renames checked by `_check_new_name`), company create/merge/managers, flags, users (list, role, warn, suspend/unsuspend — plain admins may only act on plain users, `_require_can_discipline`), manager grants by exact email, company edit decisions. **Every mutation calls `_audit()`** → `admin_audit_log`.
 - `resume_service.py` — PDF/DOCX text extraction (pdfplumber / python-docx, 5 MB cap, JD ≤ 10k chars) → Gemini JSON analysis via `google-genai` (`GEMINI_MODEL`, default `gemini-3.6-flash`). Synchronous; call only from `def` routes.
+- `sandbox_service.py` — design problems + private attempts. `EXPERIENCE` maps difficulty → experience level (not stored). `list_problems` returns every problem easiest-first with the caller's `updated_at` (`ponytail:` unpaginated, tens of rows). Attempts upsert on `(user_id, problem_id)`; scene is Excalidraw `{elements}` only.
 - `email_service.py` — SMTP (Resend) helpers on a background thread: submission receipts, moderation decisions, company approved, company-edit decisions, warn, suspend, deadline reminders. Skipped when `SMTP_PASS` is empty.
 - `__init__.py` — empty.
 

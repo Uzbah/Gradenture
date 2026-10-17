@@ -138,6 +138,16 @@ export interface Application {
   status: "applied" | "interview" | "offer" | "rejected" | "closed";
   applied_date?: string; deadline?: string; job_url?: string; notes?: string;
 }
+export interface DesignProblem {
+  id: string; title: string; difficulty: "easy" | "medium" | "hard" | "expert";
+  experience: string; scenario: string; functional: string[];
+  non_functional: string[]; constraints: string[]; hints: string[];
+  attempt: { scene: { elements: unknown[] }; updated_at: string } | null;
+}
+export interface DesignProblemSummary {
+  id: string; title: string; difficulty: DesignProblem["difficulty"];
+  experience: string; updated_at: string | null;
+}
 export interface CompanyManager {
   user_id: string; created_at: string; users?: { email: string } | null;
 }

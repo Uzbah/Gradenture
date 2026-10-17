@@ -59,11 +59,15 @@ for when supabase-js is introduced, e.g. Google OAuth or Realtime). Only
 ## Implemented pages
 
 Login (+ resend verification), Register, ForgotPassword, ResetPassword,
-Onboarding, Dashboard (stats + latest questions + prep score), Questions
+Onboarding, Dashboard (stats, interview prep — preparedness ring, roadmap
+checklist, domain practice questions — latest questions, quick actions; old
+`/prep` redirects here), Sandbox (system
+design practice: scenario list filtered by level → scenario detail + Excalidraw
+board with a building-block library, autosaved to the account; "Practice
+anyway" blank board kept in localStorage; lazy-loaded route), Questions
 (filters/submit/upvote/flag + inline add-company; question-pool section
 under the same filters), Reviews, Applications
-(5-column kanban), Prep (progress ring + topic checklist + question-bank
-practice list for the user's domain), Resume (AI
+(5-column kanban), Resume (AI
 analyzer), Companies (registry list + company profile with community + question-bank questions/reviews
 and a manager-only "propose changes" form), Profile (My submissions with
 status + moderator note + edit-and-resubmit, profile details via the onboarding
@@ -87,4 +91,7 @@ role-gated).
   UI, mentorship, leaderboard.
 - **Mobile bottom bar scrolls sideways** with 9–10 items; collapse into a
   "More" menu if that bothers users.
+- **Excalidraw fonts load from the esm.sh CDN** (its default). Self-host by
+  copying `node_modules/@excalidraw/excalidraw/dist/prod/fonts` into `public/`
+  and setting `window.EXCALIDRAW_ASSET_PATH` if offline/CSP matters.
 - **No tests.**
