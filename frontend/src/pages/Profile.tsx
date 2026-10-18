@@ -172,6 +172,7 @@ function ProfileForm() {
   const { user, refresh } = useAuth();
   const { domains } = useLookups();
   const [form, setForm] = useState({
+    full_name: user?.full_name ?? "",
     domain_id: user?.domain_id ?? "",
     skill_level: user?.skill_level ?? "beginner",
     goal: user?.goal ?? "internship",
@@ -201,6 +202,10 @@ function ProfileForm() {
     <Card size="3" style={{ maxWidth: 520 }} asChild>
       <form onSubmit={submit}>
         <Flex direction="column" gap="4">
+          <Field label="Full name">
+            <TextField.Root autoComplete="name" value={form.full_name} onChange={(e) => set("full_name")(e.target.value)}
+                            maxLength={80} required />
+          </Field>
           <Field label="Email"><TextField.Root value={user?.email ?? ""} disabled /></Field>
           <Field label="Primary domain" hint="Your Prep roadmap follows this domain. Progress in other domains is kept.">
             <Choice value={form.domain_id} onChange={set("domain_id")} options={toOpts(domains)}

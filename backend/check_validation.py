@@ -20,6 +20,7 @@ from src.schemas.application_schema import ApplicationSchema, ApplicationUpdateS
 from src.schemas.company_schema import CompanySchema
 from src.schemas.question_schema import QuestionSchema
 from src.schemas.sandbox_schema import Difficulty, SceneSchema
+from src.schemas.user import OnboardingSchema
 from src.services.admin_service import _require_can_discipline
 from src.services.auth_service import reset_password
 from src.services.sandbox_service import EXPERIENCE
@@ -102,6 +103,14 @@ def test_rate_key_ignores_forged_tokens():
     secret = os.getenv("SUPABASE_JWT_SECRET")
     if secret:
         assert user_rate_key(req(jwt.encode(claims, secret, algorithm="HS256"))) == UID
+
+
+def test_onboarding_full_name():
+    base = dict(domain_id=UID, skill_level="beginner", goal="internship", university="FAST")
+    assert OnboardingSchema(**base, full_name="  Taufeeq   Mustafa ").full_name == "Taufeeq Mustafa"
+    raises(ValidationError, OnboardingSchema, **base, full_name="   ")
+    raises(ValidationError, OnboardingSchema, **base, full_name="x" * 81)
+    raises(ValidationError, OnboardingSchema, **base)  # required
 
 
 def test_sandbox_scene_limits():

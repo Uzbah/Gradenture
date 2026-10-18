@@ -6,13 +6,6 @@ import { useAuth } from "../auth";
 import { CheckField, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
 import { useLookups } from "../lookups";
 
-// ponytail: users have no name column, so guess it from the email:
-// "taufeeq.mustafa@x.com" -> "Taufeeq". Use the real field if one is added.
-const firstName = (email: string) => {
-  const part = email.split("@")[0].split(/[._+\-\d]/).find(Boolean) ?? "";
-  return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-};
-
 const ACTIONS = [
   { to: "/questions", label: "Submit a question" },
   { to: "/reviews", label: "Write a review" },
@@ -71,7 +64,8 @@ export default function Dashboard() {
 
   return (
     <>
-      <Heading size="8" mb="5">Welcome back, {firstName(user?.email ?? "")}</Heading>
+      {/* users who onboarded before names existed get a plain greeting */}
+      <Heading size="8" mb="5">Welcome back{user?.full_name ? `, ${user.full_name.split(" ")[0]}` : ""}</Heading>
       <Grid columns={{ initial: "2", sm: "3", md: "5" }} gap="3" mb="5">
         <Stat value={count("applied")} label="Applied" />
         <Stat value={count("interview")} label="Interviews" />

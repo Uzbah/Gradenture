@@ -17,6 +17,7 @@ Run in order. Filenames are `YYYYMMDDHHMMSS_name.sql`.
 | `20261017000003_integrity_and_indexes.sql` | One open flag per user/item; FKs on flags / edit requests / `reviewed_by` / `granted_by` get `ON DELETE`; `companies.submitted_by`; list indexes. |
 
 | `20261018000001_design_sandbox.sql` | `design_problems` (curated, public read, difficulty `easy|medium|hard|expert`) and `design_attempts` (one Excalidraw scene per user per problem, own-row read, `updated_at` trigger). |
+| `20261018000003_user_full_name.sql` | `users.full_name` (nullable, 1–80 chars) — asked at onboarding, used in the dashboard greeting. Private: never in public serializers. |
 | `20261018000002_design_problems_seed.sql` | 20 problems, 5 per difficulty, idempotent on `slug`. Revise via a new migration that UPDATEs by slug. |
 
 Status enums live in `CHECK` constraints: submission `pending|approved|rejected|needs_edit`; company `pending|approved`; role `user|admin|super_admin`; application `applied|interview|offer|rejected|closed`.

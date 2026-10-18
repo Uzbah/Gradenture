@@ -48,9 +48,14 @@ def register(data: RegisterSchema) -> dict:
             logger.exception("public.users insert failed during registration")
             raise AppError(500, {"error": "Registration failed"})
 
+        # Supabase returns a session only when "Confirm email" is off (auto-confirmed);
+        # then no email is sent, so the client must not say "check your email".
+        verification_required = response.session is None
         return {
-            "message": "Registration successful. Please check your email to verify your account.",
+            "message": "Registration successful. Please check your email to verify your account."
+            if verification_required else "Registration successful.",
             "user_id": user_id,
+            "verification_required": verification_required,
         }
 
     except AppError:

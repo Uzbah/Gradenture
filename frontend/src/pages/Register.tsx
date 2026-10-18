@@ -1,9 +1,13 @@
 import { FormEvent, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button, Flex, Strong, Text, TextField } from "@radix-ui/themes";
 import { api } from "../api";
+import { useAuth } from "../auth";
 import { AuthShell, Field, Notice, RLink } from "../components/ui";
 
 export default function Register() {
+  const { login } = useAuth();
+  const nav = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -14,8 +18,12 @@ export default function Register() {
     e.preventDefault();
     setError(""); setBusy(true);
     try {
-      await api("/auth/register", { method: "POST", body: { email, password } });
-      setDone(true);
+      const res = await api<{ verification_required: boolean }>("/auth/register", {
+        method: "POST", body: { email, password },
+      });
+      // No verification email when the project auto-confirms: sign straight in.
+      if (res.verification_required) setDone(true);
+      else { await login(email, password); nav("/"); }
     } catch (err: any) {
       setError(err.message);
     } finally {

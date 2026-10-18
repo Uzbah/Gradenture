@@ -104,7 +104,7 @@ export interface Company {
   logo_url?: string; status?: "pending" | "approved";
 }
 export interface User {
-  id: string; email: string; role: "user" | "admin" | "super_admin";
+  id: string; email: string; role: "user" | "admin" | "super_admin"; full_name?: string | null;
   domain_id?: string; skill_level?: string; goal?: string; university?: string;
   onboarding_complete: boolean; suspended_at?: string | null;
 }

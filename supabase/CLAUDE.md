@@ -4,7 +4,7 @@
 
 Supabase is hosted (not a container). This folder holds only `migrations/` — the single source of truth for schema, constraints, and RLS. There is no `seed.sql` and no `config.toml` yet.
 
-Apply with `supabase db push` against the linked project, or paste each file into the SQL editor **in filename order**. After applying, bootstrap the first super admin by hand:
+Apply by pasting each new file into the SQL editor **in filename order** (that is how the dev project has been migrated). If switching to the CLI, first mark the already-applied files with `supabase migration repair --status applied <versions...>`, otherwise `supabase db push` re-runs everything and fails. After applying, bootstrap the first super admin by hand:
 
 ```sql
 UPDATE public.users SET role = 'super_admin' WHERE email = 'you@example.com';

@@ -27,12 +27,14 @@ Conventions: routers never touch the DB directly; all responses are
 `{"data": ...}` or `{"message": ...}`; errors raise `AppError(status, {"error": msg})`;
 user-submitted text goes through `clean_text()` before insert.
 
-## SETUP REQUIRED (blocking — nothing DB-backed works until done)
+## Setup
 
-The original Supabase project (`bbwoasmiqxuasjokmrpe.supabase.co`) was **deleted**
-— its DNS no longer resolves. To get running:
+The dev Supabase project is `bbwoasmiqxuasjokmrpe.supabase.co` (live; earlier
+notes calling it deleted were wrong). Migrations were applied by hand in the SQL
+editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
+`supabase db push`. To set up a fresh environment:
 
-1. Create a new project at supabase.com
+1. Create a project at supabase.com (or use the one above)
 2. Update `.env`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`
    (Project Settings → API / JWT)
 3. Run all migrations in `../supabase/migrations/` in filename order
@@ -49,6 +51,7 @@ The original Supabase project (`bbwoasmiqxuasjokmrpe.supabase.co`) was **deleted
      users, `companies.submitted_by`, list indexes
    - `20261018..._design_sandbox.sql` — `design_problems`, `design_attempts`
    - `20261018..._design_problems_seed.sql` — 20 system design problems
+   - `20261018..._user_full_name.sql` — `users.full_name`
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.

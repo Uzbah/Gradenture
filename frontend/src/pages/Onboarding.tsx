@@ -10,6 +10,7 @@ export default function Onboarding() {
   const { user, loading, refresh } = useAuth();
   const nav = useNavigate();
   const [domains, setDomains] = useState<Domain[]>([]);
+  const [fullName, setFullName] = useState("");
   const [domainId, setDomainId] = useState("");
   const [skillLevel, setSkillLevel] = useState("beginner");
   const [goal, setGoal] = useState("internship");
@@ -31,7 +32,7 @@ export default function Onboarding() {
     try {
       await api("/users/onboarding", {
         method: "PATCH",
-        body: { domain_id: domainId, skill_level: skillLevel, goal, university },
+        body: { full_name: fullName, domain_id: domainId, skill_level: skillLevel, goal, university },
       });
       await refresh();
       nav("/");
@@ -46,6 +47,10 @@ export default function Onboarding() {
     <AuthShell title="Welcome! Tell us about yourself">
       <form onSubmit={submit}>
         <Flex direction="column" gap="4">
+          <Field label="Full name">
+            <TextField.Root size="3" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)}
+                            maxLength={80} required placeholder="e.g. Ayesha Khan" />
+          </Field>
           <Field label="Primary domain">
             <Choice size="3" value={domainId} onChange={setDomainId} options={toOpts(domains)}
                     placeholder="Select a domain…" required />

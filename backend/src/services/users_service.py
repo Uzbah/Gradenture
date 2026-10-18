@@ -53,6 +53,7 @@ def complete_onboarding(user: dict, data: OnboardingSchema) -> dict:
     supabase.table("users").upsert({
         "id":                  user["sub"],
         "email":               user["email"],
+        "full_name":           clean_text(data.full_name),
         "domain_id":           str(data.domain_id),
         "skill_level":         data.skill_level,
         "goal":                data.goal,
