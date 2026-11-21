@@ -299,6 +299,36 @@ def test_search_route_validation():
     finally:
         app.dependency_overrides.clear()
 
+
+def test_similar_route_guards():
+    from src.dependencies.auth import require_admin
+    assert client.get(f"/api/v1/admin/questions/{UID}/similar").status_code == 401
+    app.dependency_overrides[require_admin] = lambda: {"sub": UID, "role": "admin"}
+    try:
+        assert client.get("/api/v1/admin/questions/not-a-uuid/similar").status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_similar_questions_service():
+    from types import SimpleNamespace as NS
+    from src.services import admin_service as adm
+    calls = []
+    saved = adm.supabase, adm.maybe_row
+    adm.supabase = NS(table=lambda name: _FakeQuery([], None),
+                      rpc=lambda name, params: calls.append((name, params)) or NS(execute=lambda: NS(data=[{"id": "d"}])))
+    try:
+        adm.maybe_row = lambda q: None
+        assert raises(AppError, adm.similar_questions, UID).status_code == 404
+        adm.maybe_row = lambda q: {"id": UID, "embedding": None}       # not indexed yet: no RPC
+        assert adm.similar_questions(UID) == {"data": [], "indexed": False} and not calls
+        adm.maybe_row = lambda q: {"id": UID, "embedding": "[0.1]"}
+        out = adm.similar_questions(UID)
+        assert out == {"data": [{"id": "d"}], "indexed": True}         # vector never returned
+        assert calls == [("similar_questions", {"qid": UID})]
+    finally:
+        adm.supabase, adm.maybe_row = saved
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

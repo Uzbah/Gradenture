@@ -77,6 +77,23 @@ def get_queue() -> dict:
     return {"data": {"questions": questions, "reviews": reviews, "companies": companies}}
 
 
+
+def similar_questions(question_id: str) -> dict:
+    """Likely duplicates of a queued question (approved/pending community + bank).
+
+    Read-only, so no _audit. indexed=False means the question has no embedding
+    yet (Gemini was down at submit) — not "no duplicates".
+    """
+    row = maybe_row(
+        supabase.table("interview_questions").select("id, embedding").eq("id", question_id)
+    )
+    if not row:
+        raise AppError(404, {"error": "Question not found"})
+    if row["embedding"] is None:
+        return {"data": [], "indexed": False}
+    result = supabase.rpc("similar_questions", {"qid": question_id}).execute()
+    return {"data": result.data, "indexed": True}
+
 def _moderate(
     user: dict, kind: str, table: str, text_col: str, item_id: str, data: ModerateSchema
 ) -> dict:
