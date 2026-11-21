@@ -130,6 +130,15 @@ def test_sandbox_every_difficulty_has_experience():
     assert set(EXPERIENCE) == set(get_args(Difficulty))
 
 
+def test_admin_question_columns_exclude_vectors():
+    # Admin reads of interview_questions must not ship the embedding / tsvector
+    # columns (megabytes of floats per queue load) — select("*") would.
+    from src.services import admin_service
+    cols = {c.strip() for c in admin_service.QUESTION_ADMIN_COLUMNS.split(",")}
+    assert not cols & {"*", "embedding", "search"}
+    assert {"id", "question_text", "status", "notes", "submitted_by", "admin_note", "created_at"} <= cols
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

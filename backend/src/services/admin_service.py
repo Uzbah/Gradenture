@@ -15,6 +15,14 @@ from src.utils.sanitize import clean_text
 
 _FLAG_TABLES = {"question": "interview_questions", "review": "interview_reviews"}
 
+# Every interview_questions column admins need, but not "*": that would also
+# ship the embedding (768 floats) and search tsvector on every queue load.
+QUESTION_ADMIN_COLUMNS = (
+    "id, submitted_by, domain_id, company_id, role_title, question_text, question_type, "
+    "difficulty, asked_date, notes, is_anonymous, status, admin_note, reviewed_by, "
+    "reviewed_at, upvotes, created_at, updated_at"
+)
+
 
 def _audit(
     actor_id: str,
@@ -44,7 +52,7 @@ def _email_of(user_id: str | None) -> str | None:
 def get_queue() -> dict:
     questions = (
         supabase.table("interview_questions")
-        .select("*")
+        .select(QUESTION_ADMIN_COLUMNS)
         .eq("status", "pending")
         .order("created_at")
         .execute()
@@ -235,7 +243,7 @@ def list_flags() -> dict:
     for flag in flags:
         row = (
             supabase.table(_FLAG_TABLES[flag["content_type"]])
-            .select("*")
+            .select(QUESTION_ADMIN_COLUMNS if flag["content_type"] == "question" else "*")
             .eq("id", flag["content_id"])
             .limit(1)
             .execute()

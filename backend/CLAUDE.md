@@ -52,6 +52,8 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261018..._design_sandbox.sql` — `design_problems`, `design_attempts`
    - `20261018..._design_problems_seed.sql` — 20 system design problems
    - `20261018..._user_full_name.sql` — `users.full_name`
+   - `20261121..._question_search.sql` — pgvector `embedding` columns, `search_questions` /
+     `similar_questions` RPCs (hybrid search + admin duplicate check)
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.

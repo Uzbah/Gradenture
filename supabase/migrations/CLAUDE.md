@@ -19,6 +19,7 @@ Run in order. Filenames are `YYYYMMDDHHMMSS_name.sql`.
 | `20261018000001_design_sandbox.sql` | `design_problems` (curated, public read, difficulty `easy|medium|hard|expert`) and `design_attempts` (one Excalidraw scene per user per problem, own-row read, `updated_at` trigger). |
 | `20261018000003_user_full_name.sql` | `users.full_name` (nullable, 1–80 chars) — asked at onboarding, used in the dashboard greeting. Private: never in public serializers. |
 | `20261018000002_design_problems_seed.sql` | 20 problems, 5 per difficulty, idempotent on `slug`. Revise via a new migration that UPDATEs by slug. |
+| `20261121000001_question_search.sql` | `pgvector` (schema `extensions`); `embedding vector(768)` on `question_bank` and `interview_questions` (NULL = not indexed); full-text `search` column + GIN on `interview_questions`. `search_questions(q, q_embedding, match_count)`: approved community + bank, keyword terms ORed, vector floor 0.67, fused with RRF k=60, NULL embedding → keyword-only. `similar_questions(qid, match_count, min_similarity 0.95)`: admin duplicate check against approved/pending + bank. Both service_role only. Thresholds measured in `docs/search-implementation.md` ("Prototype findings"). |
 
 Status enums live in `CHECK` constraints: submission `pending|approved|rejected|needs_edit`; company `pending|approved`; role `user|admin|super_admin`; application `applied|interview|offer|rejected|closed`.
 
