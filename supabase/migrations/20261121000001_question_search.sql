@@ -3,8 +3,7 @@
 -- the admin duplicate check. See docs/search-prd.md.
 -- ============================================================
 -- Thresholds were measured on the live question bank with
--- gemini-embedding-001 @ 768 dims (docs/search-implementation.md,
--- "Prototype findings"): real matches 0.68–0.80, noise ≤ 0.65;
+-- gemini-embedding-001 @ 768 dims (docs/search-prd.md, Appendix A): real matches 0.68–0.80, noise ≤ 0.65;
 -- true duplicates ≥ 0.95, distinct-but-related questions up to 0.93.
 
 CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;

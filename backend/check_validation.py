@@ -329,6 +329,22 @@ def test_similar_questions_service():
     finally:
         adm.supabase, adm.maybe_row = saved
 
+
+def test_search_length_checked_after_trim():
+    from src.dependencies.auth import get_current_user
+    from src.services import search_service as ss
+    calls, restore = _patch_search_service(lambda texts, task: None, [])
+    app.dependency_overrides[get_current_user] = lambda: {"sub": UID, "role": "user"}
+    try:
+        padded = "  " + "x" * 200 + "  "                 # 200 real chars: valid
+        assert client.get("/api/v1/search/", params={"q": padded}).status_code == 200
+        e = raises(AppError, ss.search, "x" * 201)
+        assert e.status_code == 400 and "200" in e.body["error"]
+        assert client.get("/api/v1/search/", params={"q": "x" * 1001}).status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+        restore()
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

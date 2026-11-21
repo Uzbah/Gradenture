@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | Approved for build, not started |
+| **Status** | Built (branch `feat/question-search`) |
 | **Owner** | Uzbah Naseem |
 | **Last updated** | 2026-11-21 |
 | **Replaces** | Original PRD §5.2.3 "Keyword search on questions" |
-| **How it's built** | [`search-implementation.md`](search-implementation.md) |
+| **How it's built** | Migrations `20261121000001_question_search.sql` + `20261121000002_search_relevance.sql`; `backend/src/services/search_service.py`; see the folder `CLAUDE.md` files. Measured thresholds: Appendix A. |
 
 ## 1. Problem
 
@@ -103,7 +103,7 @@ Today there is no product analytics, so v1 is measured from server logs. If thes
 
 1. **Ship behind no flag.** The feature is additive, and the existing filters are untouched.
 2. **Deploy order:** migration → backend → backfill embeddings for the current 101 questions (about 1 minute, throttled for the free tier) → frontend.
-3. **First two weeks:** check the zero-result log weekly and adjust the relevance floor (0.67) and the duplicate threshold (0.95) if needed. Both values were measured with the prototype on 2026-11-21 (see the implementation plan, "Prototype findings").
+3. **First two weeks:** check the zero-result log weekly and adjust the relevance floor (0.67) and the duplicate threshold (0.95) if needed. Both values were measured with the prototype on 2026-11-21 (see Appendix A).
 4. **Before launch:** decide on Gemini billing. The free tier allows 100 embeddings per minute for the whole app.
 4. **Rollback:** hide the search bar in the frontend. The new columns and SQL functions are harmless if unused.
 
@@ -124,3 +124,17 @@ Today there is no product analytics, so v1 is measured from server logs. If thes
 2. **Duplicates at submission:** should the duplicate check run automatically, and later be shown to submitters ("similar questions already exist")? It's out of scope now. Revisit after admins have used the queue panel.
 3. **Public search:** should search work for logged-out visitors (SEO, landing page)? That would need IP-based rate limits and a decision on cost.
 4. **Opening a result:** there is no question detail page, so a result can't be opened or shared. Is a card enough, or do results need a destination?
+
+## Appendix A — Measured thresholds
+
+Measured on 2026-11-21 against the live 101-question dev bank with `gemini-embedding-001` at 768 dims (a throwaway prototype, then the code review of the first build). These numbers are why the SQL looks the way it does; re-measure them when the bank grows or the embedding model changes.
+
+| Setting | Value | Evidence |
+|---------|-------|----------|
+| Vector similarity floor | 0.67 | Real matches scored 0.68–0.80 ("sql joins" → the joins question 0.72; "how to test an api" → "How do you test GET, POST…" 0.73). Noise scored 0.57–0.65 ("asdfgh qwerty" 0.63). At the first guess of 0.55, all 20 results cleared the floor for every query. |
+| Duplicate threshold | 0.95 | True duplicates scored 0.970–0.987 ("Explain the working of RAG" / "Explain RAG and its working"; "WHERE vs HAVING" / "Difference between Having and Where"). Distinct-but-related questions reached 0.92–0.93 (manual vs automation testing, STLC vs SDLC). At 0.85, 48 of 100 questions had a "duplicate". |
+| Keyword terms | ORed, then terms in > 8% of questions (min 5) dropped | AND matched almost nothing ("sql joins" → 0; questions average 39 characters). Plain OR let a single common word match: "explain asdfgh" returned 10 questions. The dropped words were "test" (21 of 101), "explain" and "differ" (10 each); topical words occur in ≤ 5. |
+| Rank fusion | RRF, k = 10 | With k = 60, a #1 hit in one list (1/61) ranked below a #30 hit in both (2/90), against F3. With k = 10, a #1 single-list hit beats anything below #12 in both. |
+| Embedding quota | 100 texts/min per project (free tier) | Embedding 101 questions in one batch used up the minute and every search after it got a 429. The backfill throttles to 90/min and query vectors are cached. |
+| Latency | ~20 ms in Postgres | The SQL runs in ~20 ms. From a dev laptop in Pakistan, a warm search took p50 ≈ 1.1 s and p95 ≈ 1.2 s: Gemini ≈ 0.4 s plus the API→Supabase round trip ≈ 0.4–0.8 s. Whether N1 (p95 < 800 ms) is met depends on hosting the backend near the Supabase region; enforce it there with `SEARCH_P95_MS=800 python smoke_search.py`. |
+| Content | 96 of 101 bank questions are technical | Behavioural queries ("tell me about yourself") have no real match yet. That's a content gap, not a search bug. |

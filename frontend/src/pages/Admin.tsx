@@ -2,12 +2,12 @@ import { FormEvent, useEffect, useState } from "react";
 import {
   Box, Button, Card, DataList, Dialog, Flex, Heading, Strong, Table, Tabs, Text, TextField,
 } from "@radix-ui/themes";
-import { api, Company, CompanyEdit, CompanyManager, Flag, Question, Review, User } from "../api";
+import { api, Company, CompanyEdit, CompanyManager, Flag, Question, Review, SimilarQuestion, User } from "../api";
 import { useAuth } from "../auth";
 import {
   Choice, ConfirmDialog, Empty, Field, FormDialog, Notice, ReasonDialog, Tag,
 } from "../components/ui";
-import { useLookups } from "../lookups";
+import { sourceLabel, useLookups } from "../lookups";
 
 export default function Admin() {
   return (
@@ -175,12 +175,10 @@ function Queue() {
   );
 }
 
-type Similar = { source: "community" | "bank"; id: string; status: string; question_text: string; similarity: number };
-
 // Likely duplicates of a pending question (≥ 95% similar, see docs/search-prd.md).
 // Fetched on click, not on load, so opening the queue isn't one request per item.
 function Duplicates({ id }: { id: string }) {
-  const [result, setResult] = useState<{ data: Similar[]; indexed: boolean } | null>(null);
+  const [result, setResult] = useState<{ data: SimilarQuestion[]; indexed: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -210,7 +208,7 @@ function Duplicates({ id }: { id: string }) {
       ) : result.data.map((m) => (
         <Flex key={`${m.source}-${m.id}`} gap="2" align="center" wrap="wrap" mb="1">
           <Tag>{Math.round(m.similarity * 100)}%</Tag>
-          <Tag>{m.source === "bank" ? "Question bank" : "Community"}</Tag>
+          <Tag>{sourceLabel(m.source)}</Tag>
           <Tag value={m.status} />
           <Text size="2">{m.question_text}</Text>
         </Flex>

@@ -14,7 +14,8 @@ router = APIRouter(prefix="/search", tags=["Search"])
 @limiter.limit("30/minute", key_func=user_rate_key)
 def search(
     request: Request,
-    q: Annotated[str, Query(max_length=200)],
+    # Hard cap on the raw param only; the 2–200 rule is checked after strip() in the service.
+    q: Annotated[str, Query(max_length=1000)],
     user: Annotated[dict, Depends(get_current_user)],
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> dict:

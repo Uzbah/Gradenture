@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Card, Flex, Text } from "@radix-ui/themes";
 import { api, SearchHit } from "../api";
 import { Empty, Loading, Notice, PageHeader, Tag } from "../components/ui";
-import { useLookups } from "../lookups";
+import { sourceLabel, useLookups } from "../lookups";
 
 // Results for the global search bar in App.tsx. The query lives in the URL
 // (?q=), so results are linkable and back/forward work.
@@ -29,14 +29,16 @@ export default function Search() {
     <>
       <PageHeader title="Search" />
       <Notice error={error} />
-      {hits === null ? <Loading /> : q.length < 2 ? (
+      {hits === null ? <Loading /> : q.length === 0 ? (
         <Empty>Type a topic or a full question to search.</Empty>
+      ) : q.length < 2 ? (
+        <Empty>Search needs at least 2 characters.</Empty>
       ) : hits.length === 0 && !error ? (
         <Empty>No questions match “{q}”.</Empty>
       ) : hits.map((h) => (
         <Card size="2" key={`${h.source}-${h.id}`} mb="3">
           <Flex gap="2" align="center" wrap="wrap" mb="2">
-            <Tag>{h.source === "bank" ? "Question bank" : "Community"}</Tag>
+            <Tag>{sourceLabel(h.source)}</Tag>
             <Tag>{domainName(h.domain_id)}</Tag>
             {h.company_id && <Tag>{companyName(h.company_id)}</Tag>}
             <Tag value={h.difficulty} />

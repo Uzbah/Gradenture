@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 # so a query that hit an outage is retried next time.
 _QUERY_CACHE: dict[str, str] = {}
 _CACHE_MAX = 1000
+MAX_QUERY = 200  # checked after stripping, so padding doesn't count
 
 
 def _query_vector(q: str) -> str | None:
@@ -36,6 +37,8 @@ def search(q: str, limit: int = 20) -> dict:
     q = q.strip()
     if len(q) < 2:
         raise AppError(400, {"error": "Search needs at least 2 characters"})
+    if len(q) > MAX_QUERY:
+        raise AppError(400, {"error": f"Search is limited to {MAX_QUERY} characters"})
     rows = supabase.rpc(
         "search_questions", {"q": q, "q_embedding": _query_vector(q), "match_count": limit}
     ).execute().data

@@ -16,7 +16,9 @@ import requests
 from dotenv import load_dotenv
 
 load_dotenv()
-API = f"http://localhost:{os.getenv('PORT', '3001')}/api/v1"
+# 127.0.0.1, not localhost: on Windows "localhost" tries IPv6 ::1 first and
+# uvicorn listens on IPv4 only, adding ~2 s per request (it skewed the latency check).
+API = f"http://127.0.0.1:{os.getenv('PORT', '3001')}/api/v1"
 SUPA, SRK = os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 rest = {"apikey": SRK, "Authorization": f"Bearer {SRK}", "Content-Type": "application/json"}
 fails: list[str] = []
@@ -35,9 +37,21 @@ def one(path):
     return rows[0]
 
 
+timings: list[float] = []
+
+
 def search(q):
+    t = time.perf_counter()
     r = requests.get(f"{API}/search/", headers=A, params={"q": q})
+    timings.append(time.perf_counter() - t)
     return r.status_code, (r.json().get("data", []) if r.ok else [])
+
+
+def search_without_vectors(q):
+    """The SQL as it runs when Gemini is down: keyword side only."""
+    r = requests.post(f"{SUPA}/rest/v1/rpc/search_questions", headers=rest,
+                      json={"q": q, "q_embedding": None, "match_count": 50})
+    return r.json() if r.ok else r.text
 
 
 admin = one("users?select=id&role=eq.super_admin&limit=1")
@@ -91,6 +105,15 @@ try:
     status, hits = search("asdfgh qwerty")
     check("noise_is_empty", status == 200 and hits == [], f"({len(hits)} hits)")
 
+    # A common word must not drag in matches on its own ("explain" is in ~10% of questions).
+    _, hits = search("explain asdfgh")
+    check("weak_query_is_empty", hits == [], f"({len(hits)} hits)")
+    rows = search_without_vectors("difference between zxcv")
+    check("weak_query_empty_without_vectors", rows == [], f"({len(rows)} rows)")
+    rows = search_without_vectors("sql joins")
+    check("keyword_fallback_still_finds_topics",
+          isinstance(rows, list) and any("INNER, LEFT, RIGHT" in r["question_text"] for r in rows))
+
     _, hits = search("sql joins")
     check("short_keywords_or: joins question in the top 3",
           any("INNER, LEFT, RIGHT" in h["question_text"] for h in hits[:3]))
@@ -122,6 +145,20 @@ try:
     requests.patch(f"{API}/questions/{duplicate}", headers=A, json={"notes": "only the notes changed"})
     check("resubmit_reembeds", before and after_text and after_text != before
           and embedding_of(duplicate) == after_text)
+
+    # PRD N1: p95 < 800 ms. Reported, not asserted: the SQL runs in ~20 ms, the rest
+    # is Gemini (~0.4 s) plus the API→Supabase round trip, which depends on where the
+    # backend runs (from a dev laptop far from the DB region it alone is 0.4–0.8 s).
+    # Set SEARCH_P95_MS (e.g. 800) to enforce it where the backend is deployed.
+    # Warm requests only: the first search after a start pays for the Gemini client.
+    warm = sorted(timings[1:])
+    p50, p95 = warm[len(warm) // 2] * 1000, warm[max(0, round(0.95 * len(warm)) - 1)] * 1000
+    budget = int(os.getenv("SEARCH_P95_MS", "0"))
+    msg = f"(p50 {p50:.0f} ms, p95 {p95:.0f} ms over {len(warm)} warm searches; PRD target p95 < 800 ms)"
+    if budget:
+        check(f"latency_p95_under_{budget}ms", p95 < budget, msg)
+    else:
+        print(f"INFO  latency {msg}")
 finally:
     for qid in created:
         requests.delete(f"{SUPA}/rest/v1/content_flags?content_id=eq.{qid}", headers=rest)

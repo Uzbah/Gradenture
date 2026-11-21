@@ -123,11 +123,17 @@ export interface BankQuestion {
   id: string; domain_id: string; company_id?: string | null; role_title: string;
   question_text: string; question_type: string; difficulty?: string | null;
 }
+export type QuestionSource = "community" | "bank";
 // GET /search/ — community (approved) + bank questions, best match first.
 export interface SearchHit {
-  source: "community" | "bank"; id: string; domain_id: string; company_id: string | null;
+  source: QuestionSource; id: string; domain_id: string; company_id: string | null;
   role_title: string; question_text: string; question_type: string;
   difficulty: string | null; upvotes: number | null; score: number;
+}
+// GET /admin/questions/:id/similar — likely duplicates (similarity 0–1).
+export interface SimilarQuestion {
+  source: QuestionSource; id: string; status: string; question_text: string;
+  company_id: string | null; similarity: number;
 }
 export interface Review {
   id: string; company_id: string; domain_id?: string; role_title: string;

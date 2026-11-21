@@ -9,7 +9,7 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 | `backend/` | FastAPI API (`/api/v1`), serves the built frontend in prod | `backend/CLAUDE.md` |
 | `frontend/` | React 18 + Vite + TypeScript SPA | `frontend/CLAUDE.md` |
 | `supabase/` | SQL migrations = the schema and RLS source of truth | `supabase/CLAUDE.md` |
-| `docs/` | PRDs and implementation plans for features not built yet. `search-prd.md` (what and why) + `search-implementation.md` (how): hybrid (keyword + pgvector) question search and admin duplicate check. Delete a plan once its feature has landed and the folder CLAUDE.md files describe it; keep the PRD as the record of intent. | — |
+| `docs/` | PRDs (kept as the record of intent) and implementation plans (deleted once their feature lands and the folder CLAUDE.md files describe it). `search-prd.md`: hybrid question search + admin duplicate check — built; Appendix A holds the measured thresholds. No open plans. | — |
 
 ## Files in this folder
 

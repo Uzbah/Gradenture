@@ -41,14 +41,14 @@ function SearchBar() {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const value = String(new FormData(e.currentTarget).get("q") ?? "").trim();
-    if (value.length >= 2) navigate(`/search?q=${encodeURIComponent(value)}`);
+    navigate(`/search?q=${encodeURIComponent(value)}`); // the page explains a too-short query
   };
   return (
     <form role="search" className="page-search" onSubmit={submit}>
       {/* key: refill from the URL on navigation (e.g. back to an older query) */}
       <TextField.Root key={q} defaultValue={q} name="q" type="search" size="3"
         placeholder="Search interview questions…" aria-label="Search questions"
-        minLength={2} maxLength={200}>
+        maxLength={200}>
         <TextField.Slot><Icon name="search" /></TextField.Slot>
       </TextField.Root>
     </form>

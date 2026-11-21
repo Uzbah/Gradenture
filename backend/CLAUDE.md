@@ -53,7 +53,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261018..._design_sandbox.sql` — `design_problems`, `design_attempts`
    - `20261018..._design_problems_seed.sql` — 20 system design problems
    - `20261018..._user_full_name.sql` — `users.full_name`
-   - `20261121..._question_search.sql` — pgvector `embedding` columns, `search_questions` /
+   - `20261121..._question_search.sql` + `20261121..._search_relevance.sql` — pgvector `embedding` columns, `search_questions` /
      `similar_questions` RPCs (hybrid search + admin duplicate check)
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
@@ -124,5 +124,6 @@ the user's JWT on sign-in/refresh.
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
   token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,
-  pending never searchable, noise → 0 results, duplicate check ≥ 0.95, no vector columns in responses,
+  pending never searchable, noise and weak one-common-word queries → 0 results (also via the
+  keyword-only RPC path), warm-latency p50/p95 reported (`SEARCH_P95_MS=800` enforces it), duplicate check ≥ 0.95, no vector columns in responses,
   re-embed on text resubmit; needs `GEMINI_API_KEY` and embeddings backfilled).
