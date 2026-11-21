@@ -139,6 +139,39 @@ def test_admin_question_columns_exclude_vectors():
     assert {"id", "question_text", "status", "notes", "submitted_by", "admin_note", "created_at"} <= cols
 
 
+
+def test_embed_returns_none_without_key():
+    from src.services import embedding_service as es
+    saved_key, saved_client = os.environ.pop("GEMINI_API_KEY", None), es._client
+    es._client = None
+    try:
+        assert es.embed(["hello world"], "RETRIEVAL_QUERY") is None
+    finally:
+        es._client = saved_client
+        if saved_key:
+            os.environ["GEMINI_API_KEY"] = saved_key
+
+
+def test_embed_formats_and_validates():
+    from types import SimpleNamespace as NS
+    from src.services import embedding_service as es
+
+    def fake(values):
+        return NS(models=NS(embed_content=lambda **kw: NS(embeddings=[NS(values=v) for v in values])))
+    saved = es._client
+    try:
+        es._client = fake([[0.5] * 768])
+        out = es.embed(["a question"], "RETRIEVAL_DOCUMENT")
+        assert out and out[0].startswith("[0.5,") and out[0].count(",") == 767
+        es._client = fake([[0.5] * 10])          # wrong dimension
+        assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
+        es._client = fake([[0.5] * 768] * 2)     # wrong count
+        assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
+        es._client = NS(models=NS(embed_content=lambda **kw: 1 / 0))   # API error
+        assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
+    finally:
+        es._client = saved
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

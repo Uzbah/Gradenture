@@ -61,6 +61,8 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `SMTP_PASS` — Resend API key (email notifications; currently unused, see below)
    - `GEMINI_API_KEY` — aistudio.google.com (required for `/resume/analyze`)
    - `GEMINI_MODEL` — defaults to `gemini-3.6-flash` (2.0 Flash was shut down 2026-06-01)
+   - `GEMINI_EMBED_MODEL` — search embeddings, defaults to `gemini-embedding-001` (768 dims).
+     Free tier: 100 embedded texts/min per project, shared app-wide; past it search is keyword-only
    - `FORWARDED_ALLOW_IPS` — proxy IP(s) behind a reverse proxy, so rate limits see real client IPs
 6. First super admin: register a user, then in SQL editor:
    `UPDATE public.users SET role = 'super_admin' WHERE email = '...';`
