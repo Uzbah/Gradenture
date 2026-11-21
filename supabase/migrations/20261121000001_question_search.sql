@@ -42,10 +42,10 @@ LANGUAGE sql STABLE SET search_path = public, extensions AS $$
     -- nothing ("sql joins" → 0). plainto gives 'sql' & 'join'; swapping & for |
     -- and casting with ::tsquery (not to_tsquery, which would stem the stems
     -- again) keeps the lexemes as-is. All-stopword q → empty tsquery → no hits.
-    SELECT d.source, d.id, row_number() OVER (ORDER BY ts_rank_cd(d.search, tq) DESC) AS r
+    SELECT d.source, d.id, row_number() OVER (ORDER BY ts_rank_cd(d.search, x.tq) DESC) AS r
     FROM docs d,
-         replace(plainto_tsquery('english', q)::text, ' & ', ' | ')::tsquery tq
-    WHERE d.search @@ tq
+         (SELECT replace(plainto_tsquery('english', q)::text, ' & ', ' | ')::tsquery AS tq) x
+    WHERE d.search @@ x.tq
     ORDER BY r LIMIT 50
   ),
   vec AS (
