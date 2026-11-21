@@ -123,6 +123,12 @@ export interface BankQuestion {
   id: string; domain_id: string; company_id?: string | null; role_title: string;
   question_text: string; question_type: string; difficulty?: string | null;
 }
+// GET /search/ — community (approved) + bank questions, best match first.
+export interface SearchHit {
+  source: "community" | "bank"; id: string; domain_id: string; company_id: string | null;
+  role_title: string; question_text: string; question_type: string;
+  difficulty: string | null; upvotes: number | null; score: number;
+}
 export interface Review {
   id: string; company_id: string; domain_id?: string; role_title: string;
   review_text: string; interview_date: string; difficulty?: string;

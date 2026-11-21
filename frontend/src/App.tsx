@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
-import { Navigate, NavLink, Outlet, Route, Routes } from "react-router-dom";
-import { IconButton, Tooltip } from "@radix-ui/themes";
+import { FormEvent, lazy, Suspense } from "react";
+import { Navigate, NavLink, Outlet, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
+import { IconButton, TextField, Tooltip } from "@radix-ui/themes";
 import { useAuth } from "./auth";
 import { Loading } from "./components/ui";
 import Icon from "./components/Icon";
@@ -18,6 +18,7 @@ import Applications from "./pages/Applications";
 import Resume from "./pages/Resume";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
+import Search from "./pages/Search";
 // Excalidraw is ~1 MB: only downloaded when the sandbox is opened.
 const Sandbox = lazy(() => import("./pages/Sandbox"));
 
@@ -31,6 +32,28 @@ const NAV_ITEMS = [
   { to: "/resume", end: false, icon: "resume", label: "Resume AI" },
   { to: "/profile", end: false, icon: "profile", label: "Profile" },
 ] as const;
+
+// Global question search: on every signed-in page, results at /search?q=.
+function SearchBar() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const q = params.get("q") ?? "";
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const value = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+    if (value.length >= 2) navigate(`/search?q=${encodeURIComponent(value)}`);
+  };
+  return (
+    <form role="search" className="page-search" onSubmit={submit}>
+      {/* key: refill from the URL on navigation (e.g. back to an older query) */}
+      <TextField.Root key={q} defaultValue={q} name="q" type="search" size="3"
+        placeholder="Search interview questions…" aria-label="Search questions"
+        minLength={2} maxLength={200}>
+        <TextField.Slot><Icon name="search" /></TextField.Slot>
+      </TextField.Root>
+    </form>
+  );
+}
 
 function Layout() {
   const { user, loading, logout } = useAuth();
@@ -71,6 +94,7 @@ function Layout() {
           </div>
       </aside>
       <main className="page">
+        <SearchBar />
         <Outlet />
       </main>
     </div>
@@ -91,6 +115,7 @@ export default function App() {
         {/* prep was merged into the dashboard; keep old links working */}
         <Route path="/prep" element={<Navigate to="/" replace />} />
         <Route path="/sandbox/:problemId?" element={<Suspense fallback={<Loading />}><Sandbox /></Suspense>} />
+        <Route path="/search" element={<Search />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/companies" element={<Companies />} />

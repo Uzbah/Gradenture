@@ -59,7 +59,7 @@ for when supabase-js is introduced, e.g. Google OAuth or Realtime). Only
 ## Implemented pages
 
 Login (+ resend verification), Register, ForgotPassword, ResetPassword,
-Onboarding, Dashboard (stats, interview prep — preparedness ring, roadmap
+Onboarding, Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
 checklist, domain practice questions — latest questions, quick actions; old
 `/prep` redirects here), Sandbox (system
 design practice: scenario list filtered by level → scenario detail + Excalidraw
@@ -86,7 +86,6 @@ role-gated).
   duration choice. (Flags tab, pending-companies approval and unsuspend exist.)
 - **Kanban is dropdown-move, not drag-and-drop** — deliberate; add dnd only
   if users ask.
-- **No keyword search box** on Questions (backend doesn't support it yet).
 - **Phase 2**: preparedness radar chart, activity streak, AI mock interview
   UI, mentorship, leaderboard.
 - **Mobile bottom bar scrolls sideways** with 9–10 items; collapse into a

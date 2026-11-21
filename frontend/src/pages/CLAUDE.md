@@ -12,6 +12,7 @@ One file per route; forms are inlined as local components in the same file. Patt
 | `ResetPassword.tsx` | `/reset-password` | recovery token from URL hash | `/auth/reset-password` |
 | `Onboarding.tsx` | `/onboarding` | JWT | `/domains`, `/users/onboarding` |
 | `Dashboard.tsx` | `/` | JWT | stats; interview prep (local `ProgressRing`, roadmap checklist via `PATCH /prep/`, domain practice questions — 5 shown, "Show all"); latest questions; quick actions. `/prep` redirects here. |
+| `Search.tsx` | `/search?q=` | JWT | `GET /search/` results for the global bar in `App.tsx`; query lives in the URL; ignores stale responses; empty / short-query / error states |
 | `Questions.tsx` | `/questions` | JWT | list/filter/submit/upvote/flag + inline "add company" |
 | `Reviews.tsx` | `/reviews` | JWT | list/filter/submit/flag |
 | `Companies.tsx` | `/companies` | JWT | paginated registry with search |
