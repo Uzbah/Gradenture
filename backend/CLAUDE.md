@@ -120,7 +120,9 @@ the user's JWT on sign-in/refresh.
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,
   id/URL/date validation, admin-discipline and password-change guards, rate-limit
-  keying). Four end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
+  keying, embedding/search fallbacks and caching, admin column whitelist). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
-  token refresh, My submissions, needs_edit → resubmit).
+  token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,
+  pending never searchable, noise → 0 results, duplicate check ≥ 0.95, no vector columns in responses,
+  re-embed on text resubmit; needs `GEMINI_API_KEY` and embeddings backfilled).

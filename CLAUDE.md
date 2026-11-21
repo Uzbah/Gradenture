@@ -27,4 +27,4 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 
 ## Status
 
-The dev Supabase project (`bbwoasmiqxuasjokmrpe`) is live; earlier notes calling it deleted were wrong. Migrations are applied by hand in the SQL editor (see `supabase/CLAUDE.md`). Free-tier projects pause after 7 idle days, so restore it from the dashboard if DNS fails. No pytest suite yet: `backend/check_validation.py` runs offline, and four smoke scripts in `backend/` run against a live dev server.
+The dev Supabase project (`bbwoasmiqxuasjokmrpe`) is live; earlier notes calling it deleted were wrong. Migrations are applied by hand in the SQL editor (see `supabase/CLAUDE.md`). Free-tier projects pause after 7 idle days, so restore it from the dashboard if DNS fails. No pytest suite yet: `backend/check_validation.py` runs offline, and five smoke scripts in `backend/` run against a live dev server.
