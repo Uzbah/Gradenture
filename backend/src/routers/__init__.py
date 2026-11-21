@@ -8,6 +8,7 @@ from .prep import router as prep_router
 from .questions import router as questions_router
 from .resume import router as resume_router
 from .reviews import router as reviews_router
+from .search import router as search_router
 from .sandbox import router as sandbox_router
 from .users import router as users_router
 
@@ -16,6 +17,7 @@ api_router.include_router(auth_router)
 api_router.include_router(users_router)
 api_router.include_router(questions_router)
 api_router.include_router(reviews_router)
+api_router.include_router(search_router)
 api_router.include_router(applications_router)
 api_router.include_router(companies_router)
 api_router.include_router(prep_router)

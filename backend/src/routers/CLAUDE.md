@@ -15,6 +15,7 @@ One file per domain, each exporting `router`; `__init__.py` mounts them all unde
 | `prep.py` | `/prep` | JWT | roadmap topics + score; `ToggleSchema` is defined inline here |
 | `resume.py` | `/resume` | JWT | `POST /analyze` multipart upload (3/h per user). Plain `def` on purpose — it blocks for ~15 s; reads at most 5 MB + 1 byte |
 | `sandbox.py` | `/sandbox` | JWT | `GET /problems` (all, title + level + caller's last edit), `GET /problems/{id}` (+ caller's attempt), `PUT /attempts/{problem_id}` autosave upsert (30/min per user) |
+| `search.py` | `/search` | JWT | `GET /search/?q=&limit=` hybrid question search (30/min per user; `q` ≤ 200 chars, `limit` 1–50). Plain `def`: the query embedding blocks |
 | `admin.py` | `/admin` | admin / super_admin | queue, moderate, companies (CRUD, merge, managers), flags, users (role, warn, suspend) |
 
 Rate limits need `request: Request` as the first parameter (slowapi requirement). Add `@limiter.limit` to any new write endpoint. Type every id path param and id query filter as `UUIDStr` (`schemas/common.py`) so malformed ids are a 400, not a Postgres 500.

@@ -241,6 +241,64 @@ def test_resubmit_reembeds_only_when_text_changes():
     finally:
         restore()
 
+
+def _patch_search_service(embed_fn, rows):
+    from types import SimpleNamespace as NS
+    from src.services import search_service as ss
+    calls = []
+    saved = ss.embedding_service.embed, ss.supabase
+    ss._QUERY_CACHE.clear()
+    ss.embedding_service.embed = embed_fn
+    ss.supabase = NS(rpc=lambda name, params: calls.append((name, params)) or NS(execute=lambda: NS(data=rows)))
+
+    def restore():
+        ss.embedding_service.embed, ss.supabase = saved
+        ss._QUERY_CACHE.clear()
+    return calls, restore
+
+
+def test_search_falls_back_to_keyword():
+    from src.services import search_service as ss
+    calls, restore = _patch_search_service(lambda texts, task: None, [{"id": "x"}])
+    try:
+        assert ss.search("  react hooks  ") == {"data": [{"id": "x"}]}
+        assert calls == [("search_questions", {"q": "react hooks", "q_embedding": None, "match_count": 20})]
+        assert raises(AppError, ss.search, "  a ").status_code == 400
+    finally:
+        restore()
+
+
+def test_search_caches_query_vectors():
+    from src.services import search_service as ss
+    embeds = []
+    calls, restore = _patch_search_service(lambda texts, task: embeds.append(texts) or ["[0.1]"], [])
+    try:
+        ss.search("React Hooks")
+        ss.search("react hooks")
+        assert len(embeds) == 1 and calls[1][1]["q_embedding"] == "[0.1]"
+    finally:
+        restore()
+    embeds.clear()
+    calls, restore = _patch_search_service(lambda texts, task: embeds.append(texts) or None, [])
+    try:
+        ss.search("react hooks")
+        ss.search("react hooks")
+        assert len(embeds) == 2   # a failed embedding is retried, not cached
+    finally:
+        restore()
+
+
+def test_search_route_validation():
+    from src.dependencies.auth import get_current_user
+    assert client.get("/api/v1/search/?q=react").status_code == 401
+    app.dependency_overrides[get_current_user] = lambda: {"sub": UID, "role": "user"}
+    try:
+        assert client.get("/api/v1/search/?q=" + "x" * 201).status_code == 400
+        assert client.get("/api/v1/search/?q=react&limit=0").status_code == 400
+        assert client.get("/api/v1/search/?q=%20%20").status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

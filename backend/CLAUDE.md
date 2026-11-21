@@ -83,7 +83,7 @@ session refresh), onboarding (also the profile update), `GET /users/me/submissio
 owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit), companies (user-submitted,
 admin-approved), applications tracker, prep roadmaps + preparedness score
 (`/prep`), curated question bank (`GET /prep/questions`, filters +
-full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), admin moderation queue,
+full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), hybrid question search (`GET /search/`: keyword + Gemini embeddings over approved community + bank questions, see `docs/search-prd.md`), admin moderation queue,
 user/role management, rate limiting, JWT verification (HS256 + JWKS),
 system design sandbox (`/sandbox`: curated problem list with derived experience
 level, problem detail, private Excalidraw attempts autosaved per problem).
@@ -109,7 +109,6 @@ the user's JWT on sign-in/refresh.
 - **Company management** (PRD 5.3.5) — no verified badge. Pending companies
   appear in `/admin/queue`; admin create/edit/merge and per-company managers
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
-- **Keyword search** on questions (PRD 5.2.3) — filters exist, no text search.
 - **Roadmaps in DB** — prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); move to an
   admin-curated table when content needs editing without a deploy.
