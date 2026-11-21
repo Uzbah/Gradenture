@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, Flex, Text, TextField } from "@radix-ui/themes";
 import { useAuth } from "../auth";
 import { api } from "../api";
-import { AuthShell, Field, Notice, RLink } from "../components/ui";
+import { AuthShell, Field, Notice, RLink, PasswordInput } from "../components/ui";
 
 export default function Login() {
   const { login } = useAuth();
@@ -48,7 +48,7 @@ export default function Login() {
                             onChange={(e) => setEmail(e.target.value)} required />
           </Field>
           <Field label="Password">
-            <TextField.Root size="3" type="password" autoComplete="current-password" value={password}
+            <PasswordInput size="3" autoComplete="current-password" value={password}
                             onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           <Notice error={error} success={info} />

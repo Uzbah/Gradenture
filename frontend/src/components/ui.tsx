@@ -4,8 +4,9 @@ import { ComponentProps, FormEvent, ReactNode, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   AlertDialog, Badge, Box, Button, Callout, Card, Checkbox, Container, Dialog,
-  Flex, Heading, Link, Select, Spinner, Text, TextArea,
+  Flex, Heading, IconButton, Link, Select, Spinner, Text, TextArea, TextField,
 } from "@radix-ui/themes";
+import Icon from "./Icon";
 
 export type Opt = { value: string; label: string };
 export const toOpts = (xs: { id: string; name: string }[]): Opt[] =>
@@ -53,6 +54,22 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
       {children}
       {hint && <Text size="1" color="gray">{hint}</Text>}
     </label>
+  );
+}
+
+// Password field with a show/hide toggle; takes every TextField.Root prop except type.
+export function PasswordInput(props: Omit<ComponentProps<typeof TextField.Root>, "type">) {
+  const [show, setShow] = useState(false);
+  return (
+    <TextField.Root {...props} type={show ? "text" : "password"}>
+      <TextField.Slot side="right">
+        <IconButton type="button" size="1" variant="ghost" color="gray"
+                    aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}
+                    onClick={() => setShow((s) => !s)}>
+          <Icon name={show ? "eyeOff" : "eye"} size={16} />
+        </IconButton>
+      </TextField.Slot>
+    </TextField.Root>
   );
 }
 

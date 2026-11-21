@@ -70,7 +70,9 @@ async def validation_error_handler(
     for err in exc.errors():
         loc = err.get("loc", ())
         field = str(loc[-1]) if loc else "body"
-        errors.setdefault(field, []).append(err.get("msg", "invalid"))
+        # pydantic prefixes custom validator messages with "Value error, "
+        msg = err.get("msg", "invalid").removeprefix("Value error, ")
+        errors.setdefault(field, []).append(msg)
     return JSONResponse(status_code=400, content={"errors": errors})
 
 

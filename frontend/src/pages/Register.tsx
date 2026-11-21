@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, Flex, Strong, Text, TextField } from "@radix-ui/themes";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import { AuthShell, Field, Notice, RLink } from "../components/ui";
+import { AuthShell, Field, Notice, RLink, PasswordInput } from "../components/ui";
 
 export default function Register() {
   const { login } = useAuth();
@@ -50,7 +50,7 @@ export default function Register() {
                             onChange={(e) => setEmail(e.target.value)} required />
           </Field>
           <Field label="Password" hint="At least 8 characters">
-            <TextField.Root size="3" type="password" autoComplete="new-password" minLength={8} value={password}
+            <PasswordInput size="3" autoComplete="new-password" minLength={8} value={password}
                             onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           <Notice error={error} />

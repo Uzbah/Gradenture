@@ -47,8 +47,9 @@ function extractError(body: any): string {
   if (body?.error) return body.error;
   if (body?.errors) {
     return Object.entries(body.errors as Record<string, string[]>)
-      .map(([field, msgs]) => `${field}: ${msgs.join(", ")}`)
-      .join("; ");
+      // "full_name" -> "Full name: must not be empty"
+      .map(([field, msgs]) => `${field.charAt(0).toUpperCase()}${field.slice(1).replace(/_/g, " ")}: ${msgs.join(", ")}`)
+      .join(". ");
   }
   return "Request failed";
 }
