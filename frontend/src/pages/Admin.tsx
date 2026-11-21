@@ -153,6 +153,7 @@ function Queue() {
           </Flex>
           <Text as="p">{q.question_text}</Text>
           {q.notes && <Text as="p" size="2" color="gray" mt="2">Notes: {q.notes}</Text>}
+          <Duplicates id={q.id} />
           <Actions kind="questions" id={q.id} />
         </Card>
       ))}
@@ -171,6 +172,50 @@ function Queue() {
         </Card>
       ))}
     </>
+  );
+}
+
+type Similar = { source: "community" | "bank"; id: string; status: string; question_text: string; similarity: number };
+
+// Likely duplicates of a pending question (≥ 95% similar, see docs/search-prd.md).
+// Fetched on click, not on load, so opening the queue isn't one request per item.
+function Duplicates({ id }: { id: string }) {
+  const [result, setResult] = useState<{ data: Similar[]; indexed: boolean } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const check = async () => {
+    setLoading(true); setError("");
+    try { setResult(await api(`/admin/questions/${id}/similar`)); }
+    catch (err: any) { setError(err.message); }
+    finally { setLoading(false); }
+  };
+
+  if (!result) {
+    return (
+      <>
+        <Notice error={error} />
+        <Button size="1" variant="soft" color="gray" mt="3" loading={loading} onClick={check}>
+          Check for duplicates
+        </Button>
+      </>
+    );
+  }
+  return (
+    <Box mt="3">
+      {!result.indexed ? (
+        <Text size="2" color="gray">Not indexed yet — run scripts/embed_questions.py</Text>
+      ) : result.data.length === 0 ? (
+        <Text size="2" color="gray">No close matches.</Text>
+      ) : result.data.map((m) => (
+        <Flex key={`${m.source}-${m.id}`} gap="2" align="center" wrap="wrap" mb="1">
+          <Tag>{Math.round(m.similarity * 100)}%</Tag>
+          <Tag>{m.source === "bank" ? "Question bank" : "Community"}</Tag>
+          <Tag value={m.status} />
+          <Text size="2">{m.question_text}</Text>
+        </Flex>
+      ))}
+    </Box>
   );
 }
 
