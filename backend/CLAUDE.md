@@ -18,7 +18,8 @@ src/
 └── utils/sanitize.py   # clean_text(): strips control chars (no HTML stripping)
 check_validation.py     # offline checks (no server/DB): python check_validation.py
 scripts/
-├── ingest_questions.py # CSV → question_bank importer (dry run by default; --commit --actor <admin email>)
+├── ingest_questions.py # CSV → question_bank importer (dry run by default; --commit --actor <admin email>; embeds the new rows after commit)
+├── embed_questions.py  # search embeddings backfill (dry run by default; --commit, --all re-embeds; 90 texts/min)
 ├── send_deadline_reminders.py # T-7 / T-1 application deadline emails; schedule once a day
 └── data/               # reviewed import CSVs; file stem = `source` tag (undo: DELETE ... WHERE source = stem)
 ```
@@ -54,6 +55,8 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261018..._user_full_name.sql` — `users.full_name`
    - `20261121..._question_search.sql` — pgvector `embedding` columns, `search_questions` /
      `similar_questions` RPCs (hybrid search + admin duplicate check)
+   Then `python scripts/embed_questions.py --commit` to index existing questions
+   (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.

@@ -18,7 +18,7 @@ from src.dependencies.exceptions import AppError
 from src.dependencies.rate_limit import user_rate_key
 from src.schemas.application_schema import ApplicationSchema, ApplicationUpdateSchema
 from src.schemas.company_schema import CompanySchema
-from src.schemas.question_schema import QuestionSchema
+from src.schemas.question_schema import QuestionEditSchema, QuestionSchema
 from src.schemas.sandbox_schema import Difficulty, SceneSchema
 from src.schemas.user import OnboardingSchema
 from src.services.admin_service import _require_can_discipline
@@ -171,6 +171,75 @@ def test_embed_formats_and_validates():
         assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
     finally:
         es._client = saved
+
+
+class _FakeQuery:
+    """Records every chained call; execute() returns the canned data."""
+    def __init__(self, log, data):
+        self.log, self.data = log, data
+
+    def __getattr__(self, name):
+        def call(*args, **kwargs):
+            self.log.append((name, args))
+            return self
+        return call
+
+    def execute(self):
+        from types import SimpleNamespace
+        return SimpleNamespace(data=self.data)
+
+
+def _patch_questions_service(embed_result, row=None):
+    """Swap questions_service's DB, email and embedder for fakes; returns (log, restore)."""
+    from types import SimpleNamespace as NS
+    from src.services import questions_service as qs
+    log = []
+    saved = (qs.supabase, qs.maybe_row, qs.email_service, qs.embedding_service.embed)
+    qs.supabase = NS(table=lambda name: _FakeQuery(log, [{"id": UID}]))
+    qs.maybe_row = lambda query: row
+    qs.email_service = NS(send_submission_confirmation=lambda *a: None)
+    qs.embedding_service.embed = lambda texts, task: log.append(("embed", texts, task)) or embed_result
+
+    def restore():
+        qs.supabase, qs.maybe_row, qs.email_service, qs.embedding_service.embed = saved
+    return log, restore
+
+
+def _written(log, method):
+    return next(args[0] for name, *rest in log if name == method for args in rest)
+
+
+def test_submit_question_stores_embedding():
+    from src.services import questions_service as qs
+    body = QuestionSchema(domain_id=UID, company_id=UID, role_title="SWE", difficulty="easy",
+                          question_text="Explain the difference between TCP and UDP",
+                          question_type="technical", asked_date="2026-10-01")
+    for embed_result, expected in ((["[0.1]"], "[0.1]"), (None, None)):
+        log, restore = _patch_questions_service(embed_result)
+        try:
+            qs.submit_question({"sub": UID, "email": "x@example.com"}, body)
+            assert ("embed", ["Explain the difference between TCP and UDP"], "RETRIEVAL_DOCUMENT") in log
+            assert _written(log, "insert")["embedding"] == expected   # failure → NULL, submit still works
+        finally:
+            restore()
+
+
+def test_resubmit_reembeds_only_when_text_changes():
+    from src.services import questions_service as qs
+    row = {"status": "needs_edit", "question_text": "Old question text, long enough"}
+    log, restore = _patch_questions_service(["[0.2]"], row)
+    try:
+        qs.resubmit_question({"sub": UID}, UID, QuestionEditSchema(question_text="New question text, long enough"))
+        assert _written(log, "update")["embedding"] == "[0.2]"
+    finally:
+        restore()
+    log, restore = _patch_questions_service(["[0.2]"], row)
+    try:
+        qs.resubmit_question({"sub": UID}, UID, QuestionEditSchema(notes="only the notes changed"))
+        assert "embedding" not in _written(log, "update")
+        assert not any(entry[0] == "embed" for entry in log)
+    finally:
+        restore()
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]

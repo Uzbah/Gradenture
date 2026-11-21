@@ -26,6 +26,7 @@ from src.config.supabase import maybe_row, supabase  # noqa: E402
 from src.services.admin_service import _audit  # noqa: E402
 from src.services.companies_service import _slug  # noqa: E402
 from src.utils.sanitize import clean_text  # noqa: E402
+from scripts.embed_questions import backfill  # noqa: E402
 
 BATCH = 500
 
@@ -159,6 +160,7 @@ def main() -> None:
               "rejected": len(rejects), "companies_created": len(to_create)}
     _audit(actor_id, "question_bank_imported", "question_bank", None, {"source": source, **counts})
     print(f"\nCommitted: {counts}")
+    print(f"Search embeddings: {backfill()}")
 
 
 if __name__ == "__main__":
