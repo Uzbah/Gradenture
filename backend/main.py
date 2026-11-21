@@ -31,9 +31,15 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# Same-origin (backend serves the UI) needs none; a separately hosted frontend
+# (e.g. Vercel) is listed in CORS_ORIGINS, comma-separated.
+_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
+if os.getenv("NODE_ENV") == "development":
+    _origins.append("http://localhost:5173")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"] if os.getenv("NODE_ENV") == "development" else [],
+    allow_origins=_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -88,9 +94,26 @@ async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSON
     return JSONResponse(status_code=500, content={"error": "Internal server error"})
 
 
+class SPAStaticFiles(StaticFiles):
+    """Client-side routes (/sandbox, /companies/<id>) get index.html so a refresh
+    or a shared link works. API paths and missing files (anything with an
+    extension, e.g. a stale /assets/x.js) still 404."""
+
+    async def get_response(self, path: str, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            # scope["path"] is the URL path ("/api/v1/x"); `path` is OS-specific
+            # (backslashes on Windows), so match on the URL.
+            url = scope["path"]
+            if exc.status_code != 404 or url.startswith("/api/") or "." in url.rsplit("/", 1)[-1]:
+                raise
+            return await super().get_response("index.html", scope)
+
+
 _dist = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
 if os.path.exists(_dist):
-    app.mount("/", StaticFiles(directory=_dist, html=True), name="static")
+    app.mount("/", SPAStaticFiles(directory=_dist, html=True), name="static")
 
 if __name__ == "__main__":
     import uvicorn

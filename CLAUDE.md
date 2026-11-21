@@ -26,4 +26,4 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 
 ## Status
 
-The original Supabase project was deleted; a new one must be created and the migrations applied before anything DB-backed works (see README). No pytest suite yet: `backend/check_validation.py` runs offline, and four smoke scripts in `backend/` run against a live dev server.
+Dev Supabase project `bbwoasmiqxuasjokmrpe` is live (free tier — it pauses after 7 idle days, which looks like DNS errors; Restore it in the dashboard). Migrations are applied by pasting into the SQL editor. Free hosting = Vercel (frontend, `frontend/vercel.json`) + Render (backend, `CORS_ORIGINS`), steps in README. No pytest suite yet: `backend/check_validation.py` runs offline, and four smoke scripts in `backend/` run against a live dev server.

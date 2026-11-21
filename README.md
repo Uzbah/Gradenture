@@ -9,10 +9,9 @@ Interview prep and job application platform for university students and fresh gr
 - **Database:** Supabase (Postgres + Auth)
 - **AI:** Gemini via `google-genai` (resume analyzer; model set by `GEMINI_MODEL`, default `gemini-3.6-flash`)
 
-## ⚠️ Before anything: Supabase setup
+## Before anything: Supabase setup
 
-The original Supabase project was deleted, so a new one must be created before
-any DB-backed feature works:
+The dev project is `bbwoasmiqxuasjokmrpe` (live). For a fresh environment:
 
 1. Create a project at [supabase.com](https://supabase.com)
 2. Run all migrations in `supabase/migrations/` in filename order (`supabase db push`, or paste into the SQL editor)
@@ -147,6 +146,37 @@ setup above — one container, one process, port 3001:
 docker build -t gradenture .
 docker run -p 3001:3001 --env-file backend/.env gradenture
 ```
+
+## Free hosting: Vercel (frontend) + Render (backend)
+
+Pages load instantly from Vercel's CDN; only API calls wait if Render's free
+instance is asleep. Supabase stays where it is.
+
+1. **Render** → New → Web Service → this repo. Root directory `backend`,
+   runtime Docker (`backend/Dockerfile`), instance type Free, health check
+   path `/api/v1`. Environment:
+   ```
+   SUPABASE_URL  SUPABASE_SERVICE_ROLE_KEY  SUPABASE_JWT_SECRET  GEMINI_API_KEY
+   NODE_ENV=production
+   FORWARDED_ALLOW_IPS=*                       # real client IPs for rate limits
+   APP_URL=https://<app>.vercel.app
+   CORS_ORIGINS=https://<app>.vercel.app       # comma-separated if several
+   ```
+   Render sets `PORT`; `main.py` reads it.
+2. **Vercel** → Add New → Project → this repo. Root directory `frontend`,
+   framework Vite. Environment: `VITE_API_BASE_URL=https://<api>.onrender.com/api/v1`
+   (overrides `.env.production`). `frontend/vercel.json` sends every route to
+   `index.html` so deep links and refreshes work.
+3. **Supabase** → Authentication → URL Configuration: Site URL
+   `https://<app>.vercel.app`; add `https://<app>.vercel.app/reset-password`
+   to Redirect URLs.
+4. **Keep it awake**: a free cron-job.org / UptimeRobot check on
+   `https://<api>.onrender.com/api/v1/domains` every 10 minutes keeps Render
+   from sleeping (one always-on service fits the 750 free hours/month) and
+   touches the database so Supabase never hits its 7-day pause.
+
+Free-tier caveats: Vercel Hobby is non-commercial only; Render free has 512 MB
+RAM and restarts on each deploy (in-memory rate limits reset).
 
 ## Features
 
