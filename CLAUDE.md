@@ -9,6 +9,7 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 | `backend/` | FastAPI API (`/api/v1`), serves the built frontend in prod | `backend/CLAUDE.md` |
 | `frontend/` | React 18 + Vite + TypeScript SPA | `frontend/CLAUDE.md` |
 | `supabase/` | SQL migrations = the schema and RLS source of truth | `supabase/CLAUDE.md` |
+| `docs/` | PRDs and implementation plans for features not built yet. `search-prd.md` (what and why) + `search-implementation.md` (how): hybrid (keyword + pgvector) question search and admin duplicate check. Delete a plan once its feature has landed and the folder CLAUDE.md files describe it; keep the PRD as the record of intent. | — |
 
 ## Files in this folder
 
@@ -26,4 +27,4 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 
 ## Status
 
-The original Supabase project was deleted; a new one must be created and the migrations applied before anything DB-backed works (see README). No pytest suite yet: `backend/check_validation.py` runs offline, and four smoke scripts in `backend/` run against a live dev server.
+The dev Supabase project (`bbwoasmiqxuasjokmrpe`) is live; earlier notes calling it deleted were wrong. Migrations are applied by hand in the SQL editor (see `supabase/CLAUDE.md`). Free-tier projects pause after 7 idle days, so restore it from the dashboard if DNS fails. No pytest suite yet: `backend/check_validation.py` runs offline, and four smoke scripts in `backend/` run against a live dev server.

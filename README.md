@@ -5,17 +5,17 @@ Interview prep and job application platform for university students and fresh gr
 ## Stack
 
 - **Backend:** FastAPI + Python
-- **Frontend:** React 18 + Vite + TypeScript (plain CSS, no UI framework)
+- **Frontend:** React 18 + Vite + TypeScript, Radix Themes UI
 - **Database:** Supabase (Postgres + Auth)
 - **AI:** Gemini via `google-genai` (resume analyzer; model set by `GEMINI_MODEL`, default `gemini-3.6-flash`)
 
-## ⚠️ Before anything: Supabase setup
+## Supabase setup
 
-The original Supabase project was deleted, so a new one must be created before
-any DB-backed feature works:
+The dev project (`bbwoasmiqxuasjokmrpe.supabase.co`) is live and migrated; ask
+for its keys. To set up a fresh environment instead:
 
 1. Create a project at [supabase.com](https://supabase.com)
-2. Run all migrations in `supabase/migrations/` in filename order (`supabase db push`, or paste into the SQL editor)
+2. Run all migrations in `supabase/migrations/` in filename order by pasting each into the SQL editor (`supabase db push` needs `supabase migration repair` first; see `supabase/CLAUDE.md`)
 3. Fill in `backend/.env` and `frontend/.env` (keys below)
 4. Auth → URL Configuration: add `http://localhost:5173/reset-password` (or `<APP_URL>/reset-password` in prod) as a redirect URL
 5. Create your first super admin — register through the app, then in the SQL editor:

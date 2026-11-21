@@ -43,13 +43,13 @@ the dev URL in `.env`).
 User-supplied links (`website`, `job_url`) go through `safeUrl()` in `api.ts`
 before landing in an `href` (http/https only; the API enforces the same).
 
-## SETUP REQUIRED
+## Setup
 
-The original Supabase project was deleted. After the backend team creates a
-new one (see `backend/CLAUDE.md`), update `.env`:
+The dev Supabase project is live (see `backend/CLAUDE.md`). For a fresh
+environment, set in `.env`:
 
-- `VITE_SUPABASE_URL` — new project URL
-- `VITE_SUPABASE_ANON_KEY` — new anon key
+- `VITE_SUPABASE_URL` — project URL
+- `VITE_SUPABASE_ANON_KEY` — anon key
 - `VITE_API_BASE_URL=http://localhost:3001/api/v1` (dev; already set)
 
 Note: the two `VITE_SUPABASE_*` vars are currently unused by the code (kept
