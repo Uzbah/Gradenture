@@ -18,7 +18,7 @@ from src.dependencies.exceptions import AppError
 from src.dependencies.rate_limit import user_rate_key
 from src.schemas.application_schema import ApplicationSchema, ApplicationUpdateSchema
 from src.schemas.company_schema import CompanySchema
-from src.schemas.question_schema import QuestionSchema
+from src.schemas.question_schema import QuestionEditSchema, QuestionSchema
 from src.schemas.sandbox_schema import Difficulty, SceneSchema
 from src.schemas.user import OnboardingSchema
 from src.routers.prep import TopicSchema
@@ -172,6 +172,221 @@ def test_sandbox_requires_auth():
 def test_sandbox_every_difficulty_has_experience():
     assert set(EXPERIENCE) == set(get_args(Difficulty))
 
+
+def test_admin_question_columns_exclude_vectors():
+    # Admin reads of interview_questions must not ship the embedding / tsvector
+    # columns (megabytes of floats per queue load) — select("*") would.
+    from src.services import admin_service
+    cols = {c.strip() for c in admin_service.QUESTION_ADMIN_COLUMNS.split(",")}
+    assert not cols & {"*", "embedding", "search"}
+    assert {"id", "question_text", "status", "notes", "submitted_by", "admin_note", "created_at"} <= cols
+
+
+
+def test_embed_returns_none_without_key():
+    from src.services import embedding_service as es
+    saved_key, saved_client = os.environ.pop("GEMINI_API_KEY", None), es._client
+    es._client = None
+    try:
+        assert es.embed(["hello world"], "RETRIEVAL_QUERY") is None
+    finally:
+        es._client = saved_client
+        if saved_key:
+            os.environ["GEMINI_API_KEY"] = saved_key
+
+
+def test_embed_formats_and_validates():
+    from types import SimpleNamespace as NS
+    from src.services import embedding_service as es
+
+    def fake(values):
+        return NS(models=NS(embed_content=lambda **kw: NS(embeddings=[NS(values=v) for v in values])))
+    saved = es._client
+    try:
+        es._client = fake([[0.5] * 768])
+        out = es.embed(["a question"], "RETRIEVAL_DOCUMENT")
+        assert out and out[0].startswith("[0.5,") and out[0].count(",") == 767
+        es._client = fake([[0.5] * 10])          # wrong dimension
+        assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
+        es._client = fake([[0.5] * 768] * 2)     # wrong count
+        assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
+        es._client = NS(models=NS(embed_content=lambda **kw: 1 / 0))   # API error
+        assert es.embed(["a question"], "RETRIEVAL_DOCUMENT") is None
+    finally:
+        es._client = saved
+
+
+class _FakeQuery:
+    """Records every chained call; execute() returns the canned data."""
+    def __init__(self, log, data):
+        self.log, self.data = log, data
+
+    def __getattr__(self, name):
+        def call(*args, **kwargs):
+            self.log.append((name, args))
+            return self
+        return call
+
+    def execute(self):
+        from types import SimpleNamespace
+        return SimpleNamespace(data=self.data)
+
+
+def _patch_questions_service(embed_result, row=None):
+    """Swap questions_service's DB, email and embedder for fakes; returns (log, restore)."""
+    from types import SimpleNamespace as NS
+    from src.services import questions_service as qs
+    log = []
+    saved = (qs.supabase, qs.maybe_row, qs.email_service, qs.embedding_service.embed)
+    qs.supabase = NS(table=lambda name: _FakeQuery(log, [{"id": UID}]))
+    qs.maybe_row = lambda query: row
+    qs.email_service = NS(send_submission_confirmation=lambda *a: None)
+    qs.embedding_service.embed = lambda texts, task: log.append(("embed", texts, task)) or embed_result
+
+    def restore():
+        qs.supabase, qs.maybe_row, qs.email_service, qs.embedding_service.embed = saved
+    return log, restore
+
+
+def _written(log, method):
+    return next(args[0] for name, *rest in log if name == method for args in rest)
+
+
+def test_submit_question_stores_embedding():
+    from src.services import questions_service as qs
+    body = QuestionSchema(domain_id=UID, company_id=UID, role_title="SWE", difficulty="easy",
+                          question_text="Explain the difference between TCP and UDP",
+                          question_type="technical", asked_date="2026-10-01")
+    for embed_result, expected in ((["[0.1]"], "[0.1]"), (None, None)):
+        log, restore = _patch_questions_service(embed_result)
+        try:
+            qs.submit_question({"sub": UID, "email": "x@example.com"}, body)
+            assert ("embed", ["Explain the difference between TCP and UDP"], "RETRIEVAL_DOCUMENT") in log
+            assert _written(log, "insert")["embedding"] == expected   # failure → NULL, submit still works
+        finally:
+            restore()
+
+
+def test_resubmit_reembeds_only_when_text_changes():
+    from src.services import questions_service as qs
+    row = {"status": "needs_edit", "question_text": "Old question text, long enough"}
+    log, restore = _patch_questions_service(["[0.2]"], row)
+    try:
+        qs.resubmit_question({"sub": UID}, UID, QuestionEditSchema(question_text="New question text, long enough"))
+        assert _written(log, "update")["embedding"] == "[0.2]"
+    finally:
+        restore()
+    log, restore = _patch_questions_service(["[0.2]"], row)
+    try:
+        qs.resubmit_question({"sub": UID}, UID, QuestionEditSchema(notes="only the notes changed"))
+        assert "embedding" not in _written(log, "update")
+        assert not any(entry[0] == "embed" for entry in log)
+    finally:
+        restore()
+
+
+def _patch_search_service(embed_fn, rows):
+    from types import SimpleNamespace as NS
+    from src.services import search_service as ss
+    calls = []
+    saved = ss.embedding_service.embed, ss.supabase
+    ss._QUERY_CACHE.clear()
+    ss.embedding_service.embed = embed_fn
+    ss.supabase = NS(rpc=lambda name, params: calls.append((name, params)) or NS(execute=lambda: NS(data=rows)))
+
+    def restore():
+        ss.embedding_service.embed, ss.supabase = saved
+        ss._QUERY_CACHE.clear()
+    return calls, restore
+
+
+def test_search_falls_back_to_keyword():
+    from src.services import search_service as ss
+    calls, restore = _patch_search_service(lambda texts, task: None, [{"id": "x"}])
+    try:
+        assert ss.search("  react hooks  ") == {"data": [{"id": "x"}]}
+        assert calls == [("search_questions", {"q": "react hooks", "q_embedding": None, "match_count": 20})]
+        assert raises(AppError, ss.search, "  a ").status_code == 400
+    finally:
+        restore()
+
+
+def test_search_caches_query_vectors():
+    from src.services import search_service as ss
+    embeds = []
+    calls, restore = _patch_search_service(lambda texts, task: embeds.append(texts) or ["[0.1]"], [])
+    try:
+        ss.search("React Hooks")
+        ss.search("react hooks")
+        assert len(embeds) == 1 and calls[1][1]["q_embedding"] == "[0.1]"
+    finally:
+        restore()
+    embeds.clear()
+    calls, restore = _patch_search_service(lambda texts, task: embeds.append(texts) or None, [])
+    try:
+        ss.search("react hooks")
+        ss.search("react hooks")
+        assert len(embeds) == 2   # a failed embedding is retried, not cached
+    finally:
+        restore()
+
+
+def test_search_route_validation():
+    from src.dependencies.auth import get_current_user
+    assert client.get("/api/v1/search/?q=react").status_code == 401
+    app.dependency_overrides[get_current_user] = lambda: {"sub": UID, "role": "user"}
+    try:
+        assert client.get("/api/v1/search/?q=" + "x" * 201).status_code == 400
+        assert client.get("/api/v1/search/?q=react&limit=0").status_code == 400
+        assert client.get("/api/v1/search/?q=%20%20").status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_similar_route_guards():
+    from src.dependencies.auth import require_admin
+    assert client.get(f"/api/v1/admin/questions/{UID}/similar").status_code == 401
+    app.dependency_overrides[require_admin] = lambda: {"sub": UID, "role": "admin"}
+    try:
+        assert client.get("/api/v1/admin/questions/not-a-uuid/similar").status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_similar_questions_service():
+    from types import SimpleNamespace as NS
+    from src.services import admin_service as adm
+    calls = []
+    saved = adm.supabase, adm.maybe_row
+    adm.supabase = NS(table=lambda name: _FakeQuery([], None),
+                      rpc=lambda name, params: calls.append((name, params)) or NS(execute=lambda: NS(data=[{"id": "d"}])))
+    try:
+        adm.maybe_row = lambda q: None
+        assert raises(AppError, adm.similar_questions, UID).status_code == 404
+        adm.maybe_row = lambda q: {"id": UID, "embedding": None}       # not indexed yet: no RPC
+        assert adm.similar_questions(UID) == {"data": [], "indexed": False} and not calls
+        adm.maybe_row = lambda q: {"id": UID, "embedding": "[0.1]"}
+        out = adm.similar_questions(UID)
+        assert out == {"data": [{"id": "d"}], "indexed": True}         # vector never returned
+        assert calls == [("similar_questions", {"qid": UID})]
+    finally:
+        adm.supabase, adm.maybe_row = saved
+
+
+def test_search_length_checked_after_trim():
+    from src.dependencies.auth import get_current_user
+    from src.services import search_service as ss
+    calls, restore = _patch_search_service(lambda texts, task: None, [])
+    app.dependency_overrides[get_current_user] = lambda: {"sub": UID, "role": "user"}
+    try:
+        padded = "  " + "x" * 200 + "  "                 # 200 real chars: valid
+        assert client.get("/api/v1/search/", params={"q": padded}).status_code == 200
+        e = raises(AppError, ss.search, "x" * 201)
+        assert e.status_code == 400 and "200" in e.body["error"]
+        assert client.get("/api/v1/search/", params={"q": "x" * 1001}).status_code == 400
+    finally:
+        app.dependency_overrides.clear()
+        restore()
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]

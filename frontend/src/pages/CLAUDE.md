@@ -13,6 +13,7 @@ One file per route; forms are inlined as local components in the same file. Patt
 | `ResetPassword.tsx` | `/reset-password` | recovery token from URL hash | `/auth/reset-password` |
 | `Onboarding.tsx` | `/onboarding` | JWT | `/domains`, `/users/onboarding` |
 | `Dashboard.tsx` | `/` | JWT | stats; interview prep (local `ProgressRing`, roadmap checklist via `PATCH /prep/`; add a topic, remove any topic (× on row hover, always visible on touch), "Yours" badge on added ones, reset with confirm via `/prep/topics*`; domain practice questions — 5 shown, "Show all"); latest questions; quick actions. `/prep` redirects here. |
+| `Search.tsx` | `/search?q=` | JWT | `GET /search/` results for the global bar in `App.tsx`; query lives in the URL; ignores stale responses; empty / short-query / error states |
 | `Questions.tsx` | `/questions` | JWT | list/filter/submit/upvote/flag + inline "add company" |
 | `Reviews.tsx` | `/reviews` | JWT | list/filter/submit/flag |
 | `Companies.tsx` | `/companies` | JWT | paginated registry with search |
@@ -21,6 +22,6 @@ One file per route; forms are inlined as local components in the same file. Patt
 | `Sandbox.tsx` | `/sandbox/:problemId?` | JWT | One route, three views: list (title + level, level filter, "In progress" marker), `/sandbox/<id>` (brief + board, saved via `PUT /sandbox/attempts/:id`), `/sandbox/practice` (blank board saved to `localStorage["sandbox-practice"]`, `ponytail:` browser-only). Lazy-loaded in `App.tsx` (Excalidraw ~1 MB). Shared `Board` autosaves 2.5 s after the last real edit and flushes on unmount; `BLOCKS` = library building blocks. Excalidraw accent re-pointed to lime in `index.css` (`.design-board`). |
 | `Resume.tsx` | `/resume` | JWT | multipart upload → `/resume/analyze` |
 | `Profile.tsx` | `/profile` | JWT | My submissions + resubmit, profile details (`/users/onboarding`), password change (needs current password) |
-| `Admin.tsx` | `/admin` | admin (API-enforced) | tabs: queue (questions/reviews/companies/profile edits), flags, companies (CRUD/merge/managers), users (role = super_admin only; suspend — plain admins only see it on plain users) |
+| `Admin.tsx` | `/admin` | admin (API-enforced) | tabs: queue (questions/reviews/companies/profile edits; each pending question has a "Check for duplicates" button → `GET /admin/questions/:id/similar`, fetched on click), flags, companies (CRUD/merge/managers), users (role = super_admin only; suspend — plain admins only see it on plain users) |
 
 Flag reasons (min 5 chars) and moderation notes (required for reject / request-edit) use `ReasonDialog`; destructive actions (delete, suspend) use `ConfirmDialog`; company merge picks its target in a dialog. `website` / `job_url` are rendered as `<a href={safeUrl(...)} target="_blank" rel="noreferrer">` — never put a raw user URL in an `href`.

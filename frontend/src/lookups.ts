@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, Company, Domain } from "./api";
+import { api, Company, Domain, QuestionSource } from "./api";
 
 // Shared by Onboarding and Profile; values match the users table CHECKs.
 export const SKILL_LEVELS = [
@@ -73,3 +73,5 @@ export const OUTCOMES = [
   { value: "withdrew", label: "Withdrew" },
   { value: "ghosted", label: "Ghosted" },
 ];
+
+export const sourceLabel = (s: QuestionSource) => (s === "bank" ? "Question bank" : "Community");
