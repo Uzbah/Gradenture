@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Box, Button, Card, Flex, Grid, Heading, Strong, Tabs, Text, TextArea, TextField } from "@radix-ui/themes";
 import { api, MySubmissions } from "../api";
 import { useAuth } from "../auth";
-import { Choice, Empty, Field, Loading, Notice, Stat, Tag, toOpts } from "../components/ui";
+import { Choice, Empty, Field, Loading, Notice, Stat, Tag, toOpts, PasswordInput } from "../components/ui";
 import { GOALS, SKILL_LEVELS, useLookups } from "../lookups";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -260,15 +260,15 @@ function PasswordForm() {
       <form onSubmit={submit}>
         <Flex direction="column" gap="4">
           <Field label="Current password">
-            <TextField.Root type="password" autoComplete="current-password" value={current}
+            <PasswordInput autoComplete="current-password" value={current}
                             onChange={(e) => setCurrent(e.target.value)} required />
           </Field>
           <Field label="New password" hint="At least 8 characters">
-            <TextField.Root type="password" autoComplete="new-password" minLength={8} maxLength={128} value={password}
+            <PasswordInput autoComplete="new-password" minLength={8} maxLength={128} value={password}
                             onChange={(e) => setPassword(e.target.value)} required />
           </Field>
           <Field label="Confirm new password">
-            <TextField.Root type="password" autoComplete="new-password" minLength={8} maxLength={128} value={confirm}
+            <PasswordInput autoComplete="new-password" minLength={8} maxLength={128} value={confirm}
                             onChange={(e) => setConfirm(e.target.value)} required />
           </Field>
           <Notice error={error} success={message} />

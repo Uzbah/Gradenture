@@ -40,6 +40,11 @@ Run: `npm install`, `npm run dev` (5173). Build: `npm run build`
 (`.env.production` — committed, no secrets — sets `VITE_API_BASE_URL=/api/v1`, overriding
 the dev URL in `.env`).
 
+Hosting: `vercel.json` rewrites every path to `index.html` (SPA deep links) when
+the frontend is deployed on Vercel; there `VITE_API_BASE_URL` is set to the
+Render API URL. When the backend serves `dist/` instead, `main.py`'s
+`SPAStaticFiles` does the same fallback.
+
 User-supplied links (`website`, `job_url`) go through `safeUrl()` in `api.ts`
 before landing in an `href` (http/https only; the API enforces the same).
 

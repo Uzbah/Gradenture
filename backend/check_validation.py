@@ -113,6 +113,17 @@ def test_onboarding_full_name():
     raises(ValidationError, OnboardingSchema, **base)  # required
 
 
+def test_spa_routes_serve_index():
+    # Only meaningful when the built frontend is present (prod image / after npm run build).
+    if not os.path.exists(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist", "index.html")):
+        return
+    for path in ("/sandbox", "/companies/abc", "/sandbox/practice"):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["content-type"].startswith("text/html"), path
+    assert client.get("/api/v1/nope").json() == {"error": "Not found"}
+    assert client.get("/assets/missing-file.js").status_code == 404
+
+
 def test_sandbox_scene_limits():
     assert SceneSchema(elements=[{"type": "rectangle"}]).elements
     raises(ValidationError, SceneSchema, elements=[{}] * 5001)

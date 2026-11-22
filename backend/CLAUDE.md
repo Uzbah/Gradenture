@@ -24,6 +24,10 @@ scripts/
 └── data/               # reviewed import CSVs; file stem = `source` tag (undo: DELETE ... WHERE source = stem)
 ```
 
+`main.py` also: CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
+in development), and `SPAStaticFiles` serving `../frontend/dist` with an
+`index.html` fallback for client routes (API paths and missing files still 404).
+
 Conventions: routers never touch the DB directly; all responses are
 `{"data": ...}` or `{"message": ...}`; errors raise `AppError(status, {"error": msg})`;
 user-submitted text goes through `clean_text()` before insert.
