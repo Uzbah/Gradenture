@@ -6,12 +6,13 @@ One file per route; forms are inlined as local components in the same file. Patt
 
 | File | Route | Auth | Talks to |
 |------|-------|------|----------|
+| `Landing.tsx` | `/` (logged out only) | public | none. Mintlify-style framed page: full-width bands split by hairlines, `.l-wrap` column with vertical rails; announcement chip, hero with `AppPreview` (static app slice in a complete window that fits its column; mini sidebar hidden on phones), facts cells, bento feature grid with small CSS illustrations, two-tone statement band, numbered steps, lime CTA, footer. Every CTA goes to `/login` or `/register`. Rendered by `Layout` in `App.tsx` when there is no user and the path is `/`. Facts only (no invented user counts). Styles: `l-*`, `lp-*`, `bento*`, `art-*` in `index.css`. |
 | `Login.tsx` | `/login` | public | `/auth/login`, `/auth/resend-verification` |
 | `Register.tsx` | `/register` | public | `/auth/register` |
 | `ForgotPassword.tsx` | `/forgot-password` | public | `/auth/forgot-password` |
 | `ResetPassword.tsx` | `/reset-password` | recovery token from URL hash | `/auth/reset-password` |
 | `Onboarding.tsx` | `/onboarding` | JWT | `/domains`, `/users/onboarding` |
-| `Dashboard.tsx` | `/` | JWT | stats; interview prep (local `ProgressRing`, roadmap checklist via `PATCH /prep/`, domain practice questions — 5 shown, "Show all"); latest questions; quick actions. `/prep` redirects here. |
+| `Dashboard.tsx` | `/` | JWT | stats; interview prep (local `ProgressRing`, roadmap checklist via `PATCH /prep/`; add a topic, remove any topic (× on row hover, always visible on touch), "Yours" badge on added ones, reset with confirm via `/prep/topics*`; domain practice questions — 5 shown, "Show all"); latest questions; quick actions. `/prep` redirects here. |
 | `Questions.tsx` | `/questions` | JWT | list/filter/submit/upvote/flag + inline "add company" |
 | `Reviews.tsx` | `/reviews` | JWT | list/filter/submit/flag |
 | `Companies.tsx` | `/companies` | JWT | paginated registry with search |

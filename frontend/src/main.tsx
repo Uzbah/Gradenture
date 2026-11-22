@@ -18,11 +18,11 @@ import "@radix-ui/themes/utilities.css";
 import "./radix-theme.css"; // must follow the Radix stylesheet
 import "./index.css";
 
-// ponytail: dark only, matching the Radix custom-palette preview. The light
+// ponytail: dark only; Mintlify-style flat layout (small radius, hairlines). The light
 // scales are still generated in radix-theme.css; add a toggle if users ask.
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Theme appearance="dark" accentColor="lime" grayColor="gray" radius="medium" scaling="110%">
+    <Theme appearance="dark" accentColor="lime" grayColor="gray" radius="small" scaling="110%">
       <BrowserRouter>
         <AuthProvider>
           <App />

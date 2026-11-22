@@ -23,7 +23,7 @@ scripts/
 └── data/               # reviewed import CSVs; file stem = `source` tag (undo: DELETE ... WHERE source = stem)
 ```
 
-`main.py` also: CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
+`main.py` also: `catch_unhandled` middleware (registered before CORS, so unhandled 500s keep CORS headers and the browser shows the error instead of "Failed to fetch"), CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
 in development), and `SPAStaticFiles` serving `../frontend/dist` with an
 `index.html` fallback for client routes (API paths and missing files still 404).
 
@@ -56,6 +56,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261018..._design_sandbox.sql` — `design_problems`, `design_attempts`
    - `20261018..._design_problems_seed.sql` — 20 system design problems
    - `20261018..._user_full_name.sql` — `users.full_name`
+   - `20261122..._prep_topic_overrides.sql` — personal roadmap add/remove
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.
@@ -107,9 +108,10 @@ the user's JWT on sign-in/refresh.
   appear in `/admin/queue`; admin create/edit/merge and per-company managers
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
 - **Keyword search** on questions (PRD 5.2.3) — filters exist, no text search.
-- **Roadmaps in DB** — prep topics are a static dict in
+- **Roadmaps in DB** — default prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); move to an
-  admin-curated table when content needs editing without a deploy.
+  admin-curated table when content needs editing without a deploy. Users can
+  already add/remove topics on their own roadmap (`prep_topic_overrides`).
 - **Google OAuth** (PRD 5.1.1) — email/password only today.
 - **Sandbox follow-ups** (agreed, not built): AI-generated problems and AI review
   of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for

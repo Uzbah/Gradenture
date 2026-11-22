@@ -21,6 +21,8 @@ from src.schemas.company_schema import CompanySchema
 from src.schemas.question_schema import QuestionSchema
 from src.schemas.sandbox_schema import Difficulty, SceneSchema
 from src.schemas.user import OnboardingSchema
+from src.routers.prep import TopicSchema
+from src.services.prep_service import effective_topics
 from src.services.admin_service import _require_can_discipline
 from src.services.auth_service import reset_password
 from src.services.sandbox_service import EXPERIENCE
@@ -122,6 +124,36 @@ def test_spa_routes_serve_index():
         assert r.status_code == 200 and r.headers["content-type"].startswith("text/html"), path
     assert client.get("/api/v1/nope").json() == {"error": "Not found"}
     assert client.get("/assets/missing-file.js").status_code == 404
+
+
+def test_roadmap_edits():
+    defaults = ["A", "B", "C"]
+    ov = [{"topic": "B", "action": "removed", "created_at": "1"},
+          {"topic": "Z", "action": "added", "created_at": "3"},
+          {"topic": "Y", "action": "added", "created_at": "2"}]
+    assert effective_topics(defaults, []) == [("A", False), ("B", False), ("C", False)]
+    assert effective_topics(defaults, ov) == [("A", False), ("C", False), ("Y", True), ("Z", True)]
+    assert TopicSchema(topic="  System   design \x00 ").topic == "System design"
+    raises(ValidationError, TopicSchema, topic="   ")
+    raises(ValidationError, TopicSchema, topic="x" * 81)
+    for method, path in (("post", "/api/v1/prep/topics"), ("delete", "/api/v1/prep/topics?topic=A"),
+                         ("post", "/api/v1/prep/topics/reset")):
+        assert getattr(client, method)(path, **({"json": {"topic": "A"}} if method == "post" else {})).status_code == 401
+
+
+def test_unhandled_errors_keep_cors_headers():
+    # A crash inside a route must still reach the browser as a readable 500,
+    # not an opaque CORS "Failed to fetch".
+    import src.services.users_service as users_service
+    original = users_service.get_domains
+    users_service.get_domains = lambda: 1 / 0
+    try:
+        r = client.get("/api/v1/domains", headers={"Origin": "http://localhost:5173"})
+    finally:
+        users_service.get_domains = original
+    assert r.status_code == 500 and r.json() == {"error": "Internal server error"}
+    if os.getenv("NODE_ENV") == "development":  # localhost:5173 is only allowed in dev
+        assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
 
 
 def test_sandbox_scene_limits():

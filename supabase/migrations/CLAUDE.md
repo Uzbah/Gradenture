@@ -18,6 +18,7 @@ Run in order. Filenames are `YYYYMMDDHHMMSS_name.sql`.
 
 | `20261018000001_design_sandbox.sql` | `design_problems` (curated, public read, difficulty `easy|medium|hard|expert`) and `design_attempts` (one Excalidraw scene per user per problem, own-row read, `updated_at` trigger). |
 | `20261018000003_user_full_name.sql` | `users.full_name` (nullable, 1–80 chars) — asked at onboarding, used in the dashboard greeting. Private: never in public serializers. |
+| `20261122000001_prep_topic_overrides.sql` | `prep_topic_overrides` (user, domain, topic, `added`/`removed`): personal roadmap edits on top of the default topics in `prep_service.TOPICS`. Own-row read, cascades on user/domain delete. |
 | `20261018000002_design_problems_seed.sql` | 20 problems, 5 per difficulty, idempotent on `slug`. Revise via a new migration that UPDATEs by slug. |
 
 Status enums live in `CHECK` constraints: submission `pending|approved|rejected|needs_edit`; company `pending|approved`; role `user|admin|super_admin`; application `applied|interview|offer|rejected|closed`.
