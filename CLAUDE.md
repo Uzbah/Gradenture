@@ -9,6 +9,7 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 | `backend/` | FastAPI API (`/api/v1`), serves the built frontend in prod | `backend/CLAUDE.md` |
 | `frontend/` | React 18 + Vite + TypeScript SPA | `frontend/CLAUDE.md` |
 | `supabase/` | SQL migrations = the schema and RLS source of truth | `supabase/CLAUDE.md` |
+| `docs/` | PRDs (kept as the record of intent) and implementation plans (deleted once their feature lands and the folder CLAUDE.md files describe it). `search-prd.md`: hybrid question search + admin duplicate check — built; Appendix A holds the measured thresholds. No open plans. | — |
 
 ## Files in this folder
 
@@ -26,4 +27,4 @@ Monorepo for Gradenture: interview prep + job-application tracker for students i
 
 ## Status
 
-Dev Supabase project `bbwoasmiqxuasjokmrpe` is live (free tier — it pauses after 7 idle days, which looks like DNS errors; Restore it in the dashboard). Migrations are applied by pasting into the SQL editor. Free hosting = Vercel (frontend, `frontend/vercel.json`) + Render (backend, `CORS_ORIGINS`), steps in README. No pytest suite yet: `backend/check_validation.py` runs offline, and four smoke scripts in `backend/` run against a live dev server.
+Dev Supabase project `bbwoasmiqxuasjokmrpe` is live (free tier — it pauses after 7 idle days, which looks like DNS errors; Restore it in the dashboard). Migrations are applied by pasting into the SQL editor (see `supabase/CLAUDE.md`). Free hosting = Vercel (frontend, `frontend/vercel.json`) + Render (backend, `CORS_ORIGINS`), steps in README. No pytest suite yet: `backend/check_validation.py` runs offline, and five smoke scripts in `backend/` run against a live dev server.

@@ -5,16 +5,16 @@ Interview prep and job application platform for university students and fresh gr
 ## Stack
 
 - **Backend:** FastAPI + Python
-- **Frontend:** React 18 + Vite + TypeScript (plain CSS, no UI framework)
+- **Frontend:** React 18 + Vite + TypeScript, Radix Themes UI
 - **Database:** Supabase (Postgres + Auth)
-- **AI:** Gemini via `google-genai` (resume analyzer; model set by `GEMINI_MODEL`, default `gemini-3.6-flash`)
+- **AI:** Gemini via `google-genai` (resume analyzer: `GEMINI_MODEL`, default `gemini-3.6-flash`; question search embeddings: `GEMINI_EMBED_MODEL`, default `gemini-embedding-001`)
 
 ## Before anything: Supabase setup
 
 The dev project is `bbwoasmiqxuasjokmrpe` (live). For a fresh environment:
 
 1. Create a project at [supabase.com](https://supabase.com)
-2. Run all migrations in `supabase/migrations/` in filename order (`supabase db push`, or paste into the SQL editor)
+2. Run all migrations in `supabase/migrations/` in filename order by pasting each into the SQL editor (`supabase db push` needs `supabase migration repair` first; see `supabase/CLAUDE.md`)
 3. Fill in `backend/.env` and `frontend/.env` (keys below)
 4. Auth → URL Configuration: add `http://localhost:5173/reset-password` (or `<APP_URL>/reset-password` in prod) as a redirect URL
 5. Create your first super admin — register through the app, then in the SQL editor:
@@ -73,8 +73,9 @@ SUPABASE_SERVICE_ROLE_KEY=
 SUPABASE_JWT_SECRET=         # Project Settings → API → JWT
 APP_URL=http://localhost:5173  # frontend origin; password-reset emails link to $APP_URL/reset-password
 SMTP_PASS=                   # Resend API key (optional — emails are skipped until set)
-GEMINI_API_KEY=              # aistudio.google.com (required for resume analyzer)
+GEMINI_API_KEY=              # aistudio.google.com (resume analyzer; meaning-based search — without it search is keyword-only)
 GEMINI_MODEL=                # optional, default gemini-3.6-flash
+GEMINI_EMBED_MODEL=          # optional, default gemini-embedding-001 (changing it: scripts/embed_questions.py --commit --all)
 FORWARDED_ALLOW_IPS=         # optional: reverse-proxy IP(s), so rate limits see real client IPs
 ```
 

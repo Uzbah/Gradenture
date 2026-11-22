@@ -18,7 +18,8 @@ src/
 └── utils/sanitize.py   # clean_text(): strips control chars (no HTML stripping)
 check_validation.py     # offline checks (no server/DB): python check_validation.py
 scripts/
-├── ingest_questions.py # CSV → question_bank importer (dry run by default; --commit --actor <admin email>)
+├── ingest_questions.py # CSV → question_bank importer (dry run by default; --commit --actor <admin email>; embeds the new rows after commit)
+├── embed_questions.py  # search embeddings backfill (dry run by default; --commit, --all re-embeds; 90 texts/min)
 ├── send_deadline_reminders.py # T-7 / T-1 application deadline emails; schedule once a day
 └── data/               # reviewed import CSVs; file stem = `source` tag (undo: DELETE ... WHERE source = stem)
 ```
@@ -56,6 +57,10 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261018..._design_sandbox.sql` — `design_problems`, `design_attempts`
    - `20261018..._design_problems_seed.sql` — 20 system design problems
    - `20261018..._user_full_name.sql` — `users.full_name`
+   - `20261121..._question_search.sql` + `20261121..._search_relevance.sql` — pgvector `embedding` columns, `search_questions` /
+     `similar_questions` RPCs (hybrid search + admin duplicate check)
+   Then `python scripts/embed_questions.py --commit` to index existing questions
+   (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.
@@ -63,6 +68,8 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `SMTP_PASS` — Resend API key (email notifications; currently unused, see below)
    - `GEMINI_API_KEY` — aistudio.google.com (required for `/resume/analyze`)
    - `GEMINI_MODEL` — defaults to `gemini-3.6-flash` (2.0 Flash was shut down 2026-06-01)
+   - `GEMINI_EMBED_MODEL` — search embeddings, defaults to `gemini-embedding-001` (768 dims).
+     Free tier: 100 embedded texts/min per project, shared app-wide; past it search is keyword-only
    - `FORWARDED_ALLOW_IPS` — proxy IP(s) behind a reverse proxy, so rate limits see real client IPs
 6. First super admin: register a user, then in SQL editor:
    `UPDATE public.users SET role = 'super_admin' WHERE email = '...';`
@@ -80,7 +87,7 @@ session refresh), onboarding (also the profile update), `GET /users/me/submissio
 owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit), companies (user-submitted,
 admin-approved), applications tracker, prep roadmaps + preparedness score
 (`/prep`), curated question bank (`GET /prep/questions`, filters +
-full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), admin moderation queue,
+full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), hybrid question search (`GET /search/`: keyword + Gemini embeddings over approved community + bank questions, see `docs/search-prd.md`), admin moderation queue,
 user/role management, rate limiting, JWT verification (HS256 + JWKS),
 system design sandbox (`/sandbox`: curated problem list with derived experience
 level, problem detail, private Excalidraw attempts autosaved per problem).
@@ -106,7 +113,6 @@ the user's JWT on sign-in/refresh.
 - **Company management** (PRD 5.3.5) — no verified badge. Pending companies
   appear in `/admin/queue`; admin create/edit/merge and per-company managers
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
-- **Keyword search** on questions (PRD 5.2.3) — filters exist, no text search.
 - **Roadmaps in DB** — prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); move to an
   admin-curated table when content needs editing without a deploy.
@@ -118,7 +124,10 @@ the user's JWT on sign-in/refresh.
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,
   id/URL/date validation, admin-discipline and password-change guards, rate-limit
-  keying). Four end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
+  keying, embedding/search fallbacks and caching, admin column whitelist). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
-  token refresh, My submissions, needs_edit → resubmit).
+  token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,
+  pending never searchable, noise and weak one-common-word queries → 0 results (also via the
+  keyword-only RPC path), warm-latency p50/p95 reported (`SEARCH_P95_MS=800` enforces it), duplicate check ≥ 0.95, no vector columns in responses,
+  re-embed on text resubmit; needs `GEMINI_API_KEY` and embeddings backfilled).

@@ -3,7 +3,7 @@ from postgrest.exceptions import APIError
 from src.config.supabase import maybe_row, supabase
 from src.dependencies.exceptions import AppError
 from src.schemas.question_schema import FlagSchema, QuestionEditSchema, QuestionSchema
-from src.services import email_service
+from src.services import email_service, embedding_service
 from src.utils.sanitize import clean_text
 
 # Whitelist, not "*": keeps submitted_by (even on non-anonymous posts),
@@ -60,11 +60,20 @@ def get_question(question_id: str) -> dict:
     return {"data": row}
 
 
+def _embedding(text: str) -> str | None:
+    """Vector for search + the admin duplicate check; None when Gemini is
+    unavailable (scripts/embed_questions.py backfills it later)."""
+    vec = embedding_service.embed([text], "RETRIEVAL_DOCUMENT")
+    return vec[0] if vec else None
+
+
 def submit_question(user: dict, data: QuestionSchema) -> dict:
     payload = data.model_dump()
+    text = clean_text(payload["question_text"])
     result = supabase.table("interview_questions").insert({
         **payload,
-        "question_text": clean_text(payload["question_text"]),
+        "question_text": text,
+        "embedding":     _embedding(text),   # pending rows too: the duplicate check needs them
         "notes":         clean_text(payload["notes"]) if payload.get("notes") else None,
         "submitted_by":  user["sub"],
         "status":        "pending",
@@ -94,6 +103,8 @@ def resubmit_question(user: dict, question_id: str, data: QuestionEditSchema) ->
     changes = {k: clean_text(v) for k, v in data.model_dump(exclude_none=True).items()}
     if not changes:
         raise AppError(400, {"error": "No changes submitted"})
+    if "question_text" in changes:
+        changes["embedding"] = _embedding(changes["question_text"])
 
     result = (
         supabase.table("interview_questions")

@@ -31,6 +31,14 @@ def moderate_question(
     return admin_service.moderate_question(user, question_id, body)
 
 
+
+@router.get("/questions/{question_id}/similar")
+def similar_questions(
+    question_id: UUIDStr,
+    _user: Annotated[dict, Depends(require_admin)],
+) -> dict:
+    return admin_service.similar_questions(question_id)
+
 @router.patch("/reviews/{review_id}")
 def moderate_review(
     review_id: UUIDStr,
