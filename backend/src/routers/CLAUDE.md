@@ -12,7 +12,7 @@ One file per domain, each exporting `router`; `__init__.py` mounts them all unde
 | `reviews.py` | `/reviews` | list/get public | submit (5/h per user), resubmit (10/h), flag (10/h) |
 | `companies.py` | `/companies` | list/get public | submit proposal (pending, 5/h), `/managed`, `/{id}/edit-request` (company manager, 10/h) |
 | `applications.py` | `/applications` | JWT | CRUD on the caller's own rows |
-| `prep.py` | `/prep` | JWT | roadmap topics + score; `ToggleSchema` is defined inline here |
+| `prep.py` | `/prep` | JWT | roadmap topics + score; `POST /topics` add, `DELETE /topics?topic=` remove, `POST /topics/reset` (30/min, reset 10/min). `ToggleSchema` and `TopicSchema` (trimmed, 1–80 chars, `clean_text`) are inline here |
 | `resume.py` | `/resume` | JWT | `POST /analyze` multipart upload (3/h per user). Plain `def` on purpose — it blocks for ~15 s; reads at most 5 MB + 1 byte |
 | `sandbox.py` | `/sandbox` | JWT | `GET /problems` (all, title + level + caller's last edit), `GET /problems/{id}` (+ caller's attempt), `PUT /attempts/{problem_id}` autosave upsert (30/min per user) |
 | `search.py` | `/search` | JWT | `GET /search/?q=&limit=` hybrid question search (30/min per user; `q` 2–200 chars after trimming — raw param capped at 1000; `limit` 1–50). Plain `def`: the query embedding blocks |

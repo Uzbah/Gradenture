@@ -143,10 +143,10 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Container size="1" px="4" py="9">
-      <Flex align="center" justify="center" gap="2" mb="5">
+      <RouterLink to="/" className="landing-brand" style={{ justifyContent: "center", marginBottom: "var(--space-5)" }}>
         <img className="logo-mark" src="/logo.png" alt="" />
         <Heading size="5">Gradenture</Heading>
-      </Flex>
+      </RouterLink>
       <Card size="4">
         <Heading size="7" mb="5">{title}</Heading>
         {children}

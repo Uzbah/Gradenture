@@ -103,17 +103,46 @@ TOPICS: dict[str, list[str]] = {
 
 def _get_user_domain(user_id: str) -> tuple[str, str]:
     row = maybe_row(
-        supabase.table("users").select("domain_id, domains(slug)").eq("id", user_id)
+        # Explicit FK: prep_topic_overrides is a second users<->domains path, so a
+        # bare domains(...) embed is ambiguous to PostgREST (PGRST201 -> 500).
+        supabase.table("users").select("domain_id, domains!users_domain_id_fkey(slug)").eq("id", user_id)
     )
     if not row or not row.get("domain_id"):
         raise AppError(400, {"error": "Complete onboarding first"})
     return row["domain_id"], row["domains"]["slug"]
 
 
+MAX_CUSTOM_TOPICS = 25
+
+
+def effective_topics(defaults: list[str], overrides: list[dict]) -> list[tuple[str, bool]]:
+    """A user's roadmap as (topic, is_custom): defaults minus the ones they
+    removed, then the ones they added, oldest first."""
+    removed = {o["topic"] for o in overrides if o["action"] == "removed"}
+    added = sorted((o for o in overrides if o["action"] == "added"), key=lambda o: o["created_at"])
+    return [(t, False) for t in defaults if t not in removed] + [(o["topic"], True) for o in added]
+
+
+def _overrides(user_id: str, domain_id: str) -> list[dict]:
+    return (
+        supabase.table("prep_topic_overrides")
+        .select("topic, action, created_at")
+        .eq("user_id", user_id)
+        .eq("domain_id", domain_id)
+        .execute()
+    ).data
+
+
+def _roadmap(user_id: str) -> tuple[str, list[str], list[dict], list[tuple[str, bool]]]:
+    domain_id, slug = _get_user_domain(user_id)
+    defaults = TOPICS.get(slug, [])
+    overrides = _overrides(user_id, domain_id)
+    return domain_id, defaults, overrides, effective_topics(defaults, overrides)
+
+
 def get_prep(user: dict) -> dict:
     user_id = user["sub"]
-    domain_id, slug = _get_user_domain(user_id)
-    topics = TOPICS.get(slug, [])
+    domain_id, _defaults, overrides, topics = _roadmap(user_id)
 
     rows = (
         supabase.table("prep_progress")
@@ -124,18 +153,21 @@ def get_prep(user: dict) -> dict:
     ).data
     done = {r["topic"] for r in rows if r["completed"]}
 
-    topic_list = [{"topic": t, "completed": t in done} for t in topics]
+    topic_list = [{"topic": t, "completed": t in done, "custom": custom} for t, custom in topics]
     completed_count = sum(1 for t in topic_list if t["completed"])
-    score = round(100 * completed_count / len(topics)) if topics else 0
+    score = round(100 * completed_count / len(topic_list)) if topic_list else 0
 
-    return {"data": {"domain_id": domain_id, "topics": topic_list, "score": score}}
+    return {"data": {
+        "domain_id": domain_id, "topics": topic_list, "score": score,
+        "customized": bool(overrides),
+    }}
 
 
 def toggle_topic(user: dict, topic: str, completed: bool) -> dict:
     user_id = user["sub"]
-    domain_id, slug = _get_user_domain(user_id)
-    if topic not in TOPICS.get(slug, []):
-        raise AppError(400, {"error": "Unknown topic for your domain"})
+    domain_id, _defaults, _ov, topics = _roadmap(user_id)
+    if topic not in {t for t, _ in topics}:
+        raise AppError(400, {"error": "That topic is not on your roadmap"})
 
     supabase.table("prep_progress").upsert(
         {
@@ -147,6 +179,62 @@ def toggle_topic(user: dict, topic: str, completed: bool) -> dict:
         on_conflict="user_id,domain_id,topic",
     ).execute()
 
+    return get_prep(user)
+
+
+def add_topic(user: dict, topic: str) -> dict:
+    """Add a topic to the caller's roadmap. Re-adding a removed default restores it."""
+    user_id = user["sub"]
+    domain_id, defaults, _ov, topics = _roadmap(user_id)
+    if any(t.lower() == topic.lower() for t, _ in topics):
+        raise AppError(409, {"error": "That topic is already on your roadmap"})
+
+    default = next((d for d in defaults if d.lower() == topic.lower()), None)
+    overrides = supabase.table("prep_topic_overrides")
+    if default:
+        overrides.delete().eq("user_id", user_id).eq("domain_id", domain_id).eq("topic", default).execute()
+    else:
+        if sum(1 for _, custom in topics if custom) >= MAX_CUSTOM_TOPICS:
+            raise AppError(400, {"error": f"You can add up to {MAX_CUSTOM_TOPICS} topics of your own"})
+        overrides.insert({
+            "user_id": user_id, "domain_id": domain_id, "topic": topic, "action": "added",
+        }).execute()
+
+    return get_prep(user)
+
+
+def remove_topic(user: dict, topic: str) -> dict:
+    """Remove a topic from the caller's roadmap (their own or a default) and its progress."""
+    user_id = user["sub"]
+    domain_id, _defaults, _ov, topics = _roadmap(user_id)
+    is_custom = next((custom for t, custom in topics if t == topic), None)
+    if is_custom is None:
+        raise AppError(404, {"error": "That topic is not on your roadmap"})
+
+    overrides = supabase.table("prep_topic_overrides")
+    if is_custom:  # their own topic: forget it entirely
+        overrides.delete().eq("user_id", user_id).eq("domain_id", domain_id).eq("topic", topic).execute()
+    else:          # a default: remember that they removed it
+        overrides.upsert(
+            {"user_id": user_id, "domain_id": domain_id, "topic": topic, "action": "removed"},
+            on_conflict="user_id,domain_id,topic",
+        ).execute()
+    supabase.table("prep_progress").delete() \
+        .eq("user_id", user_id).eq("domain_id", domain_id).eq("topic", topic).execute()
+
+    return get_prep(user)
+
+
+def reset_topics(user: dict) -> dict:
+    """Back to the default roadmap: drop all edits, and progress on the caller's own topics."""
+    user_id = user["sub"]
+    domain_id, _defaults, _ov, topics = _roadmap(user_id)
+    supabase.table("prep_topic_overrides").delete() \
+        .eq("user_id", user_id).eq("domain_id", domain_id).execute()
+    custom = [t for t, is_custom in topics if is_custom]
+    if custom:
+        supabase.table("prep_progress").delete() \
+            .eq("user_id", user_id).eq("domain_id", domain_id).in_("topic", custom).execute()
     return get_prep(user)
 
 

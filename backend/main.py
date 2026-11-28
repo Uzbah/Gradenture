@@ -31,6 +31,19 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# Registered before CORSMiddleware so CORS wraps it: an unhandled error then
+# still carries CORS headers, and the browser shows "Internal server error"
+# instead of an opaque "Failed to fetch". (The Exception handler further down
+# runs outside CORS, so on its own it can't do that.)
+@app.middleware("http")
+async def catch_unhandled(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as exc:
+        logger.exception(exc)
+        return JSONResponse(status_code=500, content={"error": "Internal server error"})
+
+
 # Same-origin (backend serves the UI) needs none; a separately hosted frontend
 # (e.g. Vercel) is listed in CORS_ORIGINS, comma-separated.
 _origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]

@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { Box, Button, Card, Flex, Grid, Heading, Text } from "@radix-ui/themes";
+import { Badge, Box, Button, Card, Flex, Grid, Heading, IconButton, Text, TextField } from "@radix-ui/themes";
 import { api, Application, BankQuestion, Question } from "../api";
 import { useAuth } from "../auth";
-import { CheckField, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
+import Icon from "../components/Icon";
+import { CheckField, ConfirmDialog, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
 import { useLookups } from "../lookups";
 
 const ACTIONS = [
@@ -15,8 +16,10 @@ const ACTIONS = [
 
 interface PrepData {
   domain_id: string;
-  topics: { topic: string; completed: boolean }[];
+  // custom = added by this user (not one of the domain's default topics)
+  topics: { topic: string; completed: boolean; custom: boolean }[];
   score: number;
+  customized: boolean; // user has added or removed topics, so "reset" applies
 }
 
 const PRACTICE_PREVIEW = 5;
@@ -47,15 +50,37 @@ export default function Dashboard() {
       .then((r) => setBank(r.data)).catch(() => {});
   }, [prep?.domain_id]);
 
-  const toggle = async (topic: string, completed: boolean) => {
-    // optimistic update
-    setPrep((d) => d && { ...d, topics: d.topics.map((t) => (t.topic === topic ? { ...t, completed } : t)) });
+  // Every roadmap call returns the whole updated roadmap; reconcile from it.
+  const prepCall = async (path: string, opts: { method: string; body?: object }) => {
+    setPrepError("");
     try {
-      const res = await api<{ data: PrepData }>("/prep/", { method: "PATCH", body: { topic, completed } });
-      setPrep(res.data);
+      setPrep((await api<{ data: PrepData }>(path, opts)).data);
+      return true;
     } catch (err: any) {
       setPrepError(err.message);
+      return false;
     }
+  };
+
+  const toggle = (topic: string, completed: boolean) => {
+    // optimistic update
+    setPrep((d) => d && { ...d, topics: d.topics.map((t) => (t.topic === topic ? { ...t, completed } : t)) });
+    prepCall("/prep/", { method: "PATCH", body: { topic, completed } });
+  };
+
+  const [newTopic, setNewTopic] = useState("");
+  const [adding, setAdding] = useState(false);
+  const addTopic = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newTopic.trim()) return;
+    setAdding(true);
+    if (await prepCall("/prep/topics", { method: "POST", body: { topic: newTopic } })) setNewTopic("");
+    setAdding(false);
+  };
+
+  const removeTopic = (topic: string) => {
+    setPrep((d) => d && { ...d, topics: d.topics.filter((t) => t.topic !== topic) });
+    prepCall(`/prep/topics?topic=${encodeURIComponent(topic)}`, { method: "DELETE" });
   };
 
   const count = (s: string) => apps.filter((a) => a.status === s).length;
@@ -87,18 +112,42 @@ export default function Dashboard() {
                   {prep.score === 100 ? " You're interview-ready!" : " Check off topics as you study them."}
                 </Text>
               </Flex>
+              {prep.topics.length === 0 && <Empty>Your roadmap is empty. Add the topics you want to study below.</Empty>}
               <div className="divided">
                 {prep.topics.map((t) => (
-                  <Box key={t.topic} py="2">
+                  <Flex key={t.topic} py="2" align="center" justify="between" gap="2" className="topic-row">
                     <CheckField checked={t.completed} onChange={(v) => toggle(t.topic, v)}>
                       <Text color={t.completed ? "gray" : undefined}
                             style={{ textDecoration: t.completed ? "line-through" : undefined }}>
                         {t.topic}
                       </Text>
+                      {t.custom && <Badge variant="surface" size="1">Yours</Badge>}
                     </CheckField>
-                  </Box>
+                    <IconButton size="1" variant="ghost" color="gray" className="topic-remove"
+                                aria-label={`Remove "${t.topic}" from your roadmap`}
+                                onClick={() => removeTopic(t.topic)}>
+                      <Icon name="x" size={14} />
+                    </IconButton>
+                  </Flex>
                 ))}
               </div>
+              <form onSubmit={addTopic}>
+                <Flex gap="2" mt="3">
+                  <TextField.Root style={{ flex: 1 }} value={newTopic} maxLength={80}
+                                  onChange={(e) => setNewTopic(e.target.value)}
+                                  placeholder="Add a topic, e.g. Docker basics" aria-label="New roadmap topic" />
+                  <Button type="submit" variant="soft" loading={adding} disabled={!newTopic.trim()}>Add</Button>
+                </Flex>
+              </form>
+              {prep.customized && (
+                <ConfirmDialog
+                  title="Reset your roadmap?"
+                  description="Removed default topics come back, and the topics you added are deleted along with their progress."
+                  confirmLabel="Reset"
+                  onConfirm={() => prepCall("/prep/topics/reset", { method: "POST" })}
+                  trigger={<Button mt="3" size="1" variant="ghost" color="gray">Reset to default roadmap</Button>}
+                />
+              )}
             </>
           )}
         </Card>

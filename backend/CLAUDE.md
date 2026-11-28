@@ -24,7 +24,7 @@ scripts/
 └── data/               # reviewed import CSVs; file stem = `source` tag (undo: DELETE ... WHERE source = stem)
 ```
 
-`main.py` also: CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
+`main.py` also: `catch_unhandled` middleware (registered before CORS, so unhandled 500s keep CORS headers and the browser shows the error instead of "Failed to fetch"), CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
 in development), and `SPAStaticFiles` serving `../frontend/dist` with an
 `index.html` fallback for client routes (API paths and missing files still 404).
 
@@ -59,6 +59,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261018..._user_full_name.sql` — `users.full_name`
    - `20261121..._question_search.sql` + `20261121..._search_relevance.sql` — pgvector `embedding` columns, `search_questions` /
      `similar_questions` RPCs (hybrid search + admin duplicate check)
+   - `20261122..._prep_topic_overrides.sql` — personal roadmap add/remove
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
@@ -113,9 +114,10 @@ the user's JWT on sign-in/refresh.
 - **Company management** (PRD 5.3.5) — no verified badge. Pending companies
   appear in `/admin/queue`; admin create/edit/merge and per-company managers
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
-- **Roadmaps in DB** — prep topics are a static dict in
+- **Roadmaps in DB** — default prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); move to an
-  admin-curated table when content needs editing without a deploy.
+  admin-curated table when content needs editing without a deploy. Users can
+  already add/remove topics on their own roadmap (`prep_topic_overrides`).
 - **Google OAuth** (PRD 5.1.1) — email/password only today.
 - **Sandbox follow-ups** (agreed, not built): AI-generated problems and AI review
   of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for
