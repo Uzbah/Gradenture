@@ -1,8 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  Box, Button, Card, DataList, Dialog, Flex, Heading, Strong, Table, Tabs, Text, TextField,
+  Box, Button, Card, DataList, Dialog, Flex, Heading, SegmentedControl, Strong, Table, Tabs, Text, TextField,
 } from "@radix-ui/themes";
-import { api, Company, CompanyEdit, CompanyManager, Flag, Question, Review, SimilarQuestion, User } from "../api";
+import { api, Company, CompanyEdit, CompanyManager, Feedback, Flag, Question, Review, SimilarQuestion, User } from "../api";
 import { useAuth } from "../auth";
 import {
   Choice, ConfirmDialog, Empty, Field, FormDialog, Notice, ReasonDialog, Tag,
@@ -17,12 +17,14 @@ export default function Admin() {
         <Tabs.List>
           <Tabs.Trigger value="queue">Moderation queue</Tabs.Trigger>
           <Tabs.Trigger value="flags">Flags</Tabs.Trigger>
+          <Tabs.Trigger value="feedback">Feedback</Tabs.Trigger>
           <Tabs.Trigger value="companies">Companies</Tabs.Trigger>
           <Tabs.Trigger value="users">Users</Tabs.Trigger>
         </Tabs.List>
         <Box pt="5">
           <Tabs.Content value="queue"><Queue /></Tabs.Content>
           <Tabs.Content value="flags"><Flags /></Tabs.Content>
+          <Tabs.Content value="feedback"><FeedbackInbox /></Tabs.Content>
           <Tabs.Content value="companies"><CompaniesAdmin /></Tabs.Content>
           <Tabs.Content value="users"><Users /></Tabs.Content>
         </Box>
@@ -255,6 +257,66 @@ function Flags() {
           <Flex gap="2" mt="3">
             <Button size="1" onClick={() => act(f.id, "resolved")}>Resolve</Button>
             <Button size="1" variant="soft" color="gray" onClick={() => act(f.id, "dismissed")}>Dismiss</Button>
+          </Flex>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+// Suggestions and bug reports sent from the sidebar's Feedback dialog.
+function FeedbackInbox() {
+  const [status, setStatus] = useState<Feedback["status"]>("open");
+  const [items, setItems] = useState<Feedback[] | null>(null);
+  const [error, setError] = useState("");
+
+  const load = () => {
+    setError("");
+    api<{ data: Feedback[] }>(`/admin/feedback?status=${status}`).then((r) => setItems(r.data)).catch((e) => setError(e.message));
+  };
+  useEffect(load, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const act = async (id: string, next: Feedback["status"]) => {
+    setError("");
+    setItems((list) => list && list.filter((f) => f.id !== id)); // optimistic: it leaves this view
+    try {
+      await api(`/admin/feedback/${id}`, { method: "PATCH", body: { status: next } });
+    } catch (err: any) {
+      setError(err.message);
+      load();
+    }
+  };
+
+  return (
+    <>
+      <Notice error={error} />
+      <Flex justify="between" align="center" gap="3" mb="3" wrap="wrap">
+        <Heading size="5">Feedback {items && `(${items.length})`}</Heading>
+        <SegmentedControl.Root value={status} onValueChange={(v) => setStatus(v as Feedback["status"])} aria-label="Show">
+          <SegmentedControl.Item value="open">Open</SegmentedControl.Item>
+          <SegmentedControl.Item value="resolved">Resolved</SegmentedControl.Item>
+        </SegmentedControl.Root>
+      </Flex>
+      {items?.length === 0 && <Empty>{status === "open" ? "No open feedback." : "Nothing resolved yet."}</Empty>}
+      {items?.map((f) => (
+        <Card size="2" key={f.id} mb="3">
+          <Flex gap="2" align="center" mb="2" wrap="wrap">
+            <Tag value={f.kind} />
+            <Text size="1" color="gray">
+              {f.users ? (f.users.full_name || f.users.email) : "Deleted user"} · {new Date(f.created_at).toLocaleString()}
+              {f.page && <> · on <code>{f.page}</code></>}
+            </Text>
+          </Flex>
+          <Text as="p" size="2" style={{ whiteSpace: "pre-wrap" }}>{f.message}</Text>
+          <Flex gap="2" mt="3">
+            {f.status === "open"
+              ? <Button size="1" onClick={() => act(f.id, "resolved")}>Mark resolved</Button>
+              : <Button size="1" variant="soft" color="gray" onClick={() => act(f.id, "open")}>Reopen</Button>}
+            {f.users?.email && (
+              <Button size="1" variant="soft" color="gray" asChild>
+                <a href={`mailto:${encodeURIComponent(f.users.email)}?subject=${encodeURIComponent("Your Gradenture feedback")}`}>Reply by email</a>
+              </Button>
+            )}
           </Flex>
         </Card>
       ))}

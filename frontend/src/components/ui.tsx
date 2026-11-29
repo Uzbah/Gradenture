@@ -4,7 +4,7 @@ import { ComponentProps, FormEvent, ReactNode, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   AlertDialog, Badge, Box, Button, Callout, Card, Checkbox, Container, Dialog,
-  Flex, Heading, IconButton, Link, Select, Spinner, Text, TextArea, TextField,
+  Flex, Heading, IconButton, Link, Select, Text, TextArea, TextField,
 } from "@radix-ui/themes";
 import Icon from "./Icon";
 
@@ -19,7 +19,7 @@ export const humanize = (s: string) =>
 const TONE: Record<string, ComponentProps<typeof Badge>["color"]> = {
   easy: "green", medium: "amber", hard: "red", expert: "purple",
   approved: "green", pending: "amber", needs_edit: "amber", rejected: "red",
-  offer: "green", suspended: "red",
+  offer: "green", suspended: "red", bug: "red",
 };
 
 // Enum values (difficulty, status, outcome…) get a tone + readable label;
@@ -134,7 +134,15 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
   );
 }
 
-export const Loading = () => <Flex justify="center" py="9"><Spinner size="3" /></Flex>;
+// Page placeholder: grey blocks with a shimmer that ripples down them (.skeleton in index.css).
+export const Loading = () => (
+  <div className="skeleton" role="status" aria-live="polite">
+    <span className="sr-only">Loading…</span>
+    <i className="sk-title" /><i /><i className="sk-short" />
+    <div className="sk-cards"><i /><i /><i /></div>
+    <i /><i className="sk-short" />
+  </div>
+);
 
 export const Empty = ({ children }: { children: ReactNode }) => (
   <Text as="p" size="2" color="gray" mb="3">{children}</Text>

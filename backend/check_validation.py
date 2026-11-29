@@ -23,6 +23,9 @@ from src.schemas.sandbox_schema import Difficulty, SceneSchema
 from src.schemas.user import OnboardingSchema
 from src.routers.prep import TopicSchema
 from src.services.prep_service import effective_topics
+from src.services.roadmap_service import ROADMAPS, score, validate_roadmap
+from src.routers.roadmaps import ProgressSchema
+from src.schemas.feedback_schema import FeedbackSchema
 from src.services.admin_service import _require_can_discipline
 from src.services.auth_service import reset_password
 from src.services.sandbox_service import EXPERIENCE
@@ -387,6 +390,44 @@ def test_search_length_checked_after_trim():
     finally:
         app.dependency_overrides.clear()
         restore()
+
+def test_role_roadmaps():
+    qa = ROADMAPS["quality-assurance"]  # loading already validated every file
+    ids = [n["id"] for s in qa["sections"] for n in s["nodes"]]
+    assert score(qa, {}) == 0 and score(qa, {i: "done" for i in ids}) == 100
+    assert score(qa, {i: "doing" for i in ids}) == 0
+    assert score(qa, {"gone-from-file": "done"}) == 0  # stale progress rows are ignored
+    must = next(n["id"] for s in qa["sections"] for n in s["nodes"] if n["priority"] == "must")
+    opt = next(n["id"] for s in qa["sections"] for n in s["nodes"] if n["priority"] == "optional")
+    assert score(qa, {must: "done"}) > score(qa, {opt: "done"})  # must-know weighs more
+    bad = {**qa, "sections": [{"id": "s", "title": "S", "nodes": [
+        {"id": "a", "title": "A", "summary": "x", "priority": "must",
+         "resources": [{"title": "t", "url": "javascript:alert(1)"}]}]}]}
+    raises(ValueError, validate_roadmap, bad, "quality-assurance")
+    raises(ValueError, validate_roadmap, qa, "other-slug")
+    dup = {**qa, "sections": [{"id": "s", "title": "S", "nodes": [qa["sections"][0]["nodes"][0]] * 2}]}
+    raises(ValueError, validate_roadmap, dup, "quality-assurance")
+    assert ProgressSchema(node_id="sdlc", status=None).status is None
+    raises(ValidationError, ProgressSchema, node_id="sdlc", status="skipped")
+    raises(ValidationError, ProgressSchema, node_id="x" * 61, status="done")
+    assert client.get("/api/v1/roadmaps/").status_code == 401
+    assert client.put("/api/v1/roadmaps/quality-assurance/progress",
+                      json={"node_id": "sdlc", "status": "done"}).status_code == 401
+
+
+def test_feedback():
+    f = FeedbackSchema(kind="bug", message="  Save button \x00does nothing  ", page=" /roadmaps/qa ")
+    assert f.message == "Save button does nothing" and f.page == "/roadmaps/qa"
+    assert FeedbackSchema(kind="suggestion", message="x" * 10, page="   ").page is None
+    assert FeedbackSchema(kind="suggestion", message="x" * 10).page is None
+    assert len(FeedbackSchema(kind="bug", message="x" * 10, page="/" + "a" * 400).page) == 300
+    raises(ValidationError, FeedbackSchema, kind="bug", message="   too short  ")
+    raises(ValidationError, FeedbackSchema, kind="bug", message="x" * 2001)
+    raises(ValidationError, FeedbackSchema, kind="praise", message="x" * 20)
+    assert client.post("/api/v1/feedback/", json={"kind": "bug", "message": "x" * 20}).status_code == 401
+    assert client.get("/api/v1/admin/feedback").status_code == 401
+    assert client.patch(f"/api/v1/admin/feedback/{UID}", json={"status": "resolved"}).status_code == 401
+
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]

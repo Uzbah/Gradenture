@@ -86,7 +86,10 @@ export async function api<T = any>(
       setToken(null);
       window.location.href = "/login";
     }
-    throw new ApiError(res.status, extractError(json));
+    // 5xx bodies are a bare "Internal server error": say what the user can do instead.
+    throw new ApiError(res.status, res.status >= 500
+      ? "Something went wrong on our side. Please try again in a moment."
+      : extractError(json));
   }
   return json as T;
 }
@@ -168,4 +171,31 @@ export interface CompanyEdit {
   id: string; company_id: string; requested_by: string;
   changes: Record<string, string>; status: string; created_at: string;
   companies?: { name: string } | null;
+}
+
+// Role roadmaps (GET /roadmaps/, /roadmaps/:slug). Content comes from backend/src/roadmaps/*.json.
+export type RoadmapStatus = "doing" | "done";
+export interface RoadmapSummary {
+  slug: string; title: string; description: string;
+  node_count: number; done: number; score: number;
+  yours: boolean; // the roadmap for the user's career domain
+}
+export interface RoadmapNode {
+  id: string; title: string; priority: "must" | "good" | "optional"; summary: string;
+  topics?: string[];
+  resources?: { title: string; url: string }[];
+  search?: string; // query for "Practise questions"; defaults to the title
+}
+export interface Roadmap {
+  slug: string; title: string; description: string; reviewed: string;
+  sections: { id: string; title: string; intro?: string; nodes: RoadmapNode[] }[];
+  progress: Record<string, RoadmapStatus>; // node id → status; missing = not started
+  score: number;
+}
+
+// Feedback to the developers (POST /feedback/; admins: GET/PATCH /admin/feedback).
+export interface Feedback {
+  id: string; kind: "suggestion" | "bug"; message: string; page: string | null;
+  status: "open" | "resolved"; created_at: string;
+  users: { email: string; full_name: string | null } | null;
 }

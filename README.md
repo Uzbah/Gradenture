@@ -60,10 +60,14 @@ terminals: one for the backend, one for the frontend.
 
 ```powershell
 cd backend
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+Activate it (`.\.venv\Scripts\Activate.ps1`) in every new terminal before
+`python main.py` or `python check_validation.py`. If PowerShell blocks the
+script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
 Copy `.env.example` to `.env` and fill in:
 

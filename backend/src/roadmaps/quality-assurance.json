@@ -1,0 +1,377 @@
+{
+  "slug": "quality-assurance",
+  "title": "QA Engineer",
+  "domain": "quality-assurance",
+  "description": "From manual testing to test automation: what SQA teams in Pakistan hire for, in the order to learn it.",
+  "reviewed": "2026-11-29",
+  "sections": [
+    {
+      "id": "foundations",
+      "title": "How software gets built",
+      "intro": "Testers work inside a delivery process. Know it before you test inside it.",
+      "nodes": [
+        {
+          "id": "sdlc", "title": "SDLC and its models", "priority": "must",
+          "summary": "The stages software goes through, from requirements to release, and the common models (Waterfall, V-model, Agile). Interviewers ask where testing fits in each.",
+          "topics": ["Waterfall", "V-model", "Agile", "Where testing starts in each"]
+        },
+        {
+          "id": "stlc", "title": "STLC", "priority": "must",
+          "summary": "The software testing life cycle: requirement analysis, test planning, test case design, environment setup, execution and closure. A favourite first interview question.",
+          "topics": ["Entry and exit criteria", "Test closure report"]
+        },
+        {
+          "id": "agile-scrum", "title": "Agile and Scrum", "priority": "must",
+          "summary": "Most teams here run two-week sprints. Know the ceremonies and what a tester does in each one.",
+          "topics": ["Sprint planning", "Daily stand-up", "Review and retrospective", "User stories and acceptance criteria", "Definition of done"],
+          "resources": [{ "title": "Atlassian: Scrum guide", "url": "https://www.atlassian.com/agile/scrum" }]
+        },
+        {
+          "id": "qa-vs-qc", "title": "QA vs QC vs testing", "priority": "good",
+          "summary": "Quality assurance improves the process, quality control checks the product, and testing is one activity inside QC. Short question, often asked.",
+          "search": "difference between QA and QC"
+        },
+        {
+          "id": "testing-principles", "title": "The seven testing principles", "priority": "good",
+          "summary": "Testing shows defects but cannot prove there are none, exhaustive testing is impossible, test early, defects cluster, the pesticide paradox, context matters, and the absence-of-errors fallacy.",
+          "resources": [{ "title": "ISTQB glossary", "url": "https://glossary.istqb.org/" }]
+        }
+      ]
+    },
+    {
+      "id": "test-design",
+      "title": "Test design",
+      "intro": "The core of the job: deciding what to test and writing it down so anyone can run it.",
+      "nodes": [
+        {
+          "id": "test-levels", "title": "Test levels", "priority": "must",
+          "summary": "Unit, integration, system and acceptance testing: who does each, and what each one catches.",
+          "topics": ["Unit", "Integration", "System", "User acceptance (UAT)"]
+        },
+        {
+          "id": "test-types", "title": "Test types", "priority": "must",
+          "summary": "Functional vs non-functional, plus the terms every interview uses: smoke, sanity, regression and retesting.",
+          "topics": ["Smoke vs sanity", "Regression vs retesting", "Functional vs non-functional", "Black box vs white box"],
+          "search": "smoke vs sanity testing"
+        },
+        {
+          "id": "test-cases", "title": "Writing test cases and scenarios", "priority": "must",
+          "summary": "Clear steps, test data and expected results, positive and negative cases. Expect to write test cases live in an interview, for a login page or an ATM.",
+          "topics": ["Test scenario vs test case", "Positive and negative cases", "Preconditions and test data"],
+          "search": "write test cases for login page"
+        },
+        {
+          "id": "bva-ep", "title": "Boundary values and equivalence classes", "priority": "must",
+          "summary": "The two techniques that cut hundreds of possible inputs down to a handful of tests that still find bugs.",
+          "topics": ["Equivalence partitioning", "Boundary value analysis"],
+          "search": "boundary value analysis"
+        },
+        {
+          "id": "decision-tables", "title": "Decision tables and state transitions", "priority": "good",
+          "summary": "Black-box techniques for features with many rules (discounts, permissions) or many states (orders, accounts).",
+          "topics": ["Decision table testing", "State transition testing"]
+        },
+        {
+          "id": "exploratory", "title": "Exploratory testing", "priority": "must",
+          "summary": "Learning the product and testing it at the same time, guided by a goal (a charter) and a time box. This is how many real bugs get found.",
+          "topics": ["Test charters", "Session-based testing", "Error guessing"]
+        },
+        {
+          "id": "test-plan", "title": "Test plans and strategy", "priority": "good",
+          "summary": "Scope, approach, environments, risks and schedule. Juniors rarely write one, but they are expected to read one and follow it.",
+          "search": "test plan vs test strategy"
+        },
+        {
+          "id": "rtm", "title": "Traceability matrix", "priority": "good",
+          "summary": "A table linking each requirement to the test cases that cover it, so nothing is left untested.",
+          "search": "requirement traceability matrix"
+        }
+      ]
+    },
+    {
+      "id": "bugs",
+      "title": "Bugs and the tools around them",
+      "intro": "A bug nobody can reproduce never gets fixed. Reporting well is half the job.",
+      "nodes": [
+        {
+          "id": "bug-lifecycle", "title": "Bug life cycle", "priority": "must",
+          "summary": "New, assigned, open, fixed, retest, verified, closed, plus reopened, deferred, duplicate and rejected. Be ready to draw it.",
+          "search": "bug life cycle"
+        },
+        {
+          "id": "bug-reports", "title": "Writing bug reports", "priority": "must",
+          "summary": "Title, steps to reproduce, expected vs actual, environment and evidence. Know severity vs priority and give an example of each combination.",
+          "topics": ["Severity vs priority", "Steps to reproduce", "Screenshots, videos and logs"],
+          "search": "severity vs priority"
+        },
+        {
+          "id": "jira", "title": "Jira", "priority": "must",
+          "summary": "Where most teams track stories and bugs. Learn to file, link and search issues, and to read a sprint board.",
+          "topics": ["Issues and workflows", "Boards and sprints", "Filters"],
+          "resources": [{ "title": "Atlassian: Jira guides", "url": "https://www.atlassian.com/software/jira/guides" }]
+        },
+        {
+          "id": "test-management", "title": "Test management tools", "priority": "good",
+          "summary": "TestRail, Zephyr or Xray: where test cases, runs and results live. They all work alike, so learning one is enough.",
+          "topics": ["Test suites and runs", "Linking results to Jira"]
+        }
+      ]
+    },
+    {
+      "id": "technical-basics",
+      "title": "Technical basics",
+      "intro": "What separates a tester who reports symptoms from one who finds the cause.",
+      "nodes": [
+        {
+          "id": "http", "title": "How the web works: HTTP", "priority": "must",
+          "summary": "Requests and responses, methods, headers, cookies and status codes. You will use these every day in DevTools and API testing.",
+          "topics": ["GET, POST, PUT, PATCH, DELETE", "Status codes 2xx, 4xx, 5xx", "Headers and cookies"],
+          "resources": [
+            { "title": "MDN: An overview of HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview" },
+            { "title": "MDN: HTTP status codes", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" }
+          ]
+        },
+        {
+          "id": "devtools", "title": "Browser DevTools", "priority": "must",
+          "summary": "The Network and Console tabs tell you whether a bug is in the frontend or the backend, and that makes your bug reports far more useful.",
+          "topics": ["Network tab", "Console errors", "Device mode for mobile sizes", "Throttling"],
+          "resources": [{ "title": "Chrome DevTools docs", "url": "https://developer.chrome.com/docs/devtools" }]
+        },
+        {
+          "id": "sql", "title": "SQL for testers", "priority": "must",
+          "summary": "Checking that the data was really saved is a daily task, and SQL questions show up in most SQA interviews.",
+          "topics": ["SELECT, WHERE, ORDER BY", "JOINs", "GROUP BY and aggregates", "INSERT, UPDATE, DELETE"],
+          "resources": [{ "title": "SQLBolt: interactive SQL lessons", "url": "https://sqlbolt.com/" }]
+        },
+        {
+          "id": "git", "title": "Git and GitHub", "priority": "must",
+          "summary": "Automation code lives in Git. Clone, branch, commit, push and open a pull request.",
+          "topics": ["Clone, commit, push", "Branches and pull requests", "Resolving a merge conflict"],
+          "resources": [{ "title": "Pro Git (free book)", "url": "https://git-scm.com/book/en/v2" }]
+        },
+        {
+          "id": "html-css", "title": "HTML and CSS basics", "priority": "good",
+          "summary": "Enough to read a page's structure. Every UI automation locator is built on it.",
+          "resources": [{ "title": "MDN: Learn web development", "url": "https://developer.mozilla.org/en-US/docs/Learn" }]
+        },
+        {
+          "id": "command-line", "title": "Command line basics", "priority": "good",
+          "summary": "Moving around folders, running scripts and installing packages. Every automation tool is started from a terminal."
+        }
+      ]
+    },
+    {
+      "id": "api-testing",
+      "title": "API testing",
+      "intro": "Most bugs live behind the UI. API testing finds them faster, and many job ads ask for Postman.",
+      "nodes": [
+        {
+          "id": "rest-basics", "title": "REST and JSON", "priority": "must",
+          "summary": "Resources, endpoints, request bodies and JSON. Know what makes an API RESTful and how to read a response.",
+          "topics": ["Endpoints and resources", "JSON structure", "Idempotency"],
+          "search": "REST API testing"
+        },
+        {
+          "id": "postman", "title": "Postman", "priority": "must",
+          "summary": "Send requests, organise them into collections, switch between environments and chain requests with variables.",
+          "topics": ["Collections", "Environments and variables", "Collection runner"],
+          "resources": [{ "title": "Postman Learning Center", "url": "https://learning.postman.com/docs/introduction/overview/" }]
+        },
+        {
+          "id": "api-assertions", "title": "Assertions and scripts in Postman", "priority": "good",
+          "summary": "Small JavaScript tests that check status codes, response times and fields, so a collection becomes an automated test suite.",
+          "topics": ["pm.test and pm.expect", "Pre-request scripts", "Running collections with Newman"]
+        },
+        {
+          "id": "api-docs", "title": "Reading API docs (OpenAPI / Swagger)", "priority": "good",
+          "summary": "Most teams document APIs with OpenAPI. Read a spec to find endpoints, required fields and error responses to test.",
+          "resources": [{ "title": "OpenAPI: getting started", "url": "https://learn.openapis.org/" }]
+        },
+        {
+          "id": "auth-testing", "title": "Authentication and authorisation", "priority": "good",
+          "summary": "Tokens, sessions and roles. Test that users cannot see or change what is not theirs. This is where serious bugs hide.",
+          "topics": ["Bearer tokens", "Sessions and cookies", "Testing roles and permissions"]
+        }
+      ]
+    },
+    {
+      "id": "programming",
+      "title": "Programming for automation",
+      "intro": "You do not need to be a developer, but automation is code. Pick one language and stick with it.",
+      "nodes": [
+        {
+          "id": "language", "title": "Pick one language", "priority": "must",
+          "summary": "JavaScript/TypeScript (Cypress, Playwright), Java (Selenium, still common in Pakistani companies) or Python. Check local job ads, then choose one.",
+          "topics": ["JavaScript / TypeScript", "Java", "Python"],
+          "resources": [
+            { "title": "The Modern JavaScript Tutorial", "url": "https://javascript.info/" },
+            { "title": "dev.java: Learn Java", "url": "https://dev.java/learn/" },
+            { "title": "The Python tutorial", "url": "https://docs.python.org/3/tutorial/" }
+          ]
+        },
+        {
+          "id": "prog-basics", "title": "Programming fundamentals", "priority": "must",
+          "summary": "Variables, conditions, loops, functions, arrays and objects. Expect a small coding question in automation interviews.",
+          "topics": ["Loops and conditions", "Functions", "Arrays, lists and maps", "Reading error messages"]
+        },
+        {
+          "id": "oop", "title": "OOP basics", "priority": "good",
+          "summary": "Classes, objects, inheritance and encapsulation. Page objects are built from these.",
+          "search": "OOP concepts"
+        },
+        {
+          "id": "async", "title": "Async code", "priority": "good",
+          "summary": "Promises and async/await in JavaScript. Most flaky tests come from not waiting for the right thing.",
+          "topics": ["Promises", "async / await"]
+        }
+      ]
+    },
+    {
+      "id": "ui-automation",
+      "title": "UI test automation",
+      "intro": "The skill that moves you from manual tester to SQA automation engineer, and the biggest step up in pay.",
+      "nodes": [
+        {
+          "id": "test-pyramid", "title": "The test pyramid: what to automate", "priority": "must",
+          "summary": "Many fast unit tests, fewer API tests, a few UI tests. Automate stable, repeated and high-risk flows, not everything.",
+          "resources": [{ "title": "Martin Fowler: The practical test pyramid", "url": "https://martinfowler.com/articles/practical-test-pyramid.html" }],
+          "search": "what test cases should be automated"
+        },
+        {
+          "id": "locators", "title": "Locators: CSS and XPath", "priority": "must",
+          "summary": "How a test finds a button or field. Prefer stable attributes such as test ids or roles over long, brittle XPaths.",
+          "topics": ["CSS selectors", "XPath", "Test ids and roles"],
+          "search": "xpath vs css selector"
+        },
+        {
+          "id": "ui-framework", "title": "Learn one UI framework", "priority": "must",
+          "summary": "Selenium WebDriver is still the most requested in local job ads; Cypress and Playwright are growing fast. Learn one well and the others come quickly.",
+          "topics": ["Selenium WebDriver", "Cypress", "Playwright"],
+          "resources": [
+            { "title": "Selenium documentation", "url": "https://www.selenium.dev/documentation/" },
+            { "title": "Cypress documentation", "url": "https://docs.cypress.io/" },
+            { "title": "Playwright: getting started", "url": "https://playwright.dev/docs/intro" }
+          ],
+          "search": "selenium"
+        },
+        {
+          "id": "pom", "title": "Page Object Model", "priority": "must",
+          "summary": "Keep each page's locators and actions in one class, so a UI change means one fix instead of fifty.",
+          "resources": [{ "title": "Martin Fowler: PageObject", "url": "https://martinfowler.com/bliki/PageObject.html" }],
+          "search": "page object model"
+        },
+        {
+          "id": "waits", "title": "Waits and flaky tests", "priority": "must",
+          "summary": "Implicit vs explicit waits, and why sleep() is a bug. Expect to be asked how you would fix a test that sometimes fails.",
+          "topics": ["Explicit vs implicit waits", "Retries", "Finding the cause of flakiness"],
+          "search": "flaky tests"
+        },
+        {
+          "id": "test-runners", "title": "Test runners and assertions", "priority": "good",
+          "summary": "TestNG or JUnit (Java), Mocha or Jest (JavaScript), pytest (Python): grouping tests, setup and teardown, and data-driven runs.",
+          "topics": ["Hooks: before and after", "Data-driven tests", "Tags and groups"]
+        },
+        {
+          "id": "reporting", "title": "Reports, screenshots and videos", "priority": "good",
+          "summary": "A failing test should explain itself. Attach screenshots, videos and logs to the report."
+        },
+        {
+          "id": "bdd", "title": "BDD and Gherkin", "priority": "optional",
+          "summary": "Given / When / Then scenarios with Cucumber. Some companies use it so non-technical people can read the tests.",
+          "resources": [{ "title": "Cucumber: Gherkin reference", "url": "https://cucumber.io/docs/gherkin/reference/" }]
+        }
+      ]
+    },
+    {
+      "id": "ci",
+      "title": "CI/CD and environments",
+      "intro": "Tests that only run on your laptop do not protect anyone.",
+      "nodes": [
+        {
+          "id": "ci-basics", "title": "CI/CD concepts", "priority": "good",
+          "summary": "Every push builds the app and runs the tests automatically. Know where your tests fit in the pipeline.",
+          "search": "CI/CD"
+        },
+        {
+          "id": "github-actions", "title": "Run tests in GitHub Actions", "priority": "good",
+          "summary": "A small YAML file that runs your suite on every pull request. It looks great on a portfolio project.",
+          "resources": [{ "title": "GitHub Actions documentation", "url": "https://docs.github.com/en/actions" }]
+        },
+        {
+          "id": "environments", "title": "Environments and test data", "priority": "good",
+          "summary": "Dev, staging and production, and how to create, reset and isolate test data so tests do not break each other."
+        },
+        {
+          "id": "docker", "title": "Docker basics", "priority": "optional",
+          "summary": "Run the app or a browser grid in containers. Useful, not required for a first job.",
+          "resources": [{ "title": "Docker: get started", "url": "https://docs.docker.com/get-started/" }]
+        }
+      ]
+    },
+    {
+      "id": "beyond-functional",
+      "title": "Beyond functional testing",
+      "intro": "Specialities that make your profile stand out once the basics are solid.",
+      "nodes": [
+        {
+          "id": "cross-browser", "title": "Cross-browser and responsive testing", "priority": "good",
+          "summary": "Chrome, Safari, Firefox and phone screen sizes. Know which combinations matter for your users and how to cover them cheaply."
+        },
+        {
+          "id": "mobile", "title": "Mobile app testing", "priority": "good",
+          "summary": "Android and iOS apps: installs, permissions, interruptions, network changes. Appium for automation.",
+          "topics": ["Real devices vs emulators", "Interruptions and network changes", "Appium"],
+          "resources": [{ "title": "Appium documentation", "url": "https://appium.io/docs/en/latest/" }],
+          "search": "mobile app testing"
+        },
+        {
+          "id": "performance", "title": "Performance testing", "priority": "good",
+          "summary": "Load, stress and spike tests with JMeter or k6. Know response time, throughput and error rate.",
+          "topics": ["Load vs stress testing", "JMeter", "k6"],
+          "resources": [
+            { "title": "Apache JMeter user manual", "url": "https://jmeter.apache.org/usermanual/index.html" },
+            { "title": "Grafana k6 documentation", "url": "https://grafana.com/docs/k6/latest/" }
+          ],
+          "search": "performance testing"
+        },
+        {
+          "id": "security", "title": "Security testing basics", "priority": "optional",
+          "summary": "The common web vulnerabilities and the quick checks a tester can do: injection, broken access control, exposed data.",
+          "resources": [{ "title": "OWASP Top 10", "url": "https://owasp.org/www-project-top-ten/" }]
+        },
+        {
+          "id": "accessibility", "title": "Accessibility testing", "priority": "optional",
+          "summary": "Keyboard-only use, screen readers, colour contrast and the WCAG guidelines.",
+          "resources": [{ "title": "W3C: WCAG overview", "url": "https://www.w3.org/WAI/standards-guidelines/wcag/" }]
+        }
+      ]
+    },
+    {
+      "id": "getting-hired",
+      "title": "Getting hired",
+      "intro": "Turn what you learned into interviews and an offer.",
+      "nodes": [
+        {
+          "id": "portfolio", "title": "A public automation project", "priority": "must",
+          "summary": "One GitHub repo that tests a real demo site: UI tests with page objects, a Postman collection and a CI run. Put the link at the top of your CV.",
+          "topics": ["UI suite with page objects", "API collection", "CI badge and a clear README"]
+        },
+        {
+          "id": "interview-practice", "title": "Practise real QA interview questions", "priority": "must",
+          "summary": "Go through the questions candidates were actually asked at companies here, then say your answers out loud.",
+          "search": "QA interview"
+        },
+        {
+          "id": "star", "title": "Behavioural answers (STAR)", "priority": "must",
+          "summary": "Situation, task, action, result. Prepare stories about a bug you found, a disagreement with a developer and a deadline you met.",
+          "search": "tell me about a time"
+        },
+        {
+          "id": "istqb", "title": "ISTQB Foundation certificate", "priority": "optional",
+          "summary": "Not required, but some companies here list it in job ads, and studying for it covers most theory interview questions.",
+          "resources": [{ "title": "ISTQB", "url": "https://www.istqb.org/" }]
+        }
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ src/
 ├── schemas/            # Pydantic request models (common.py: UUIDStr, HttpUrlStr, DateStr, MonthStr)
 ├── dependencies/       # auth.py (JWT), rate_limit.py, exceptions.py
 ├── config/supabase.py  # Supabase client (service role key)
+├── roadmaps/           # role roadmap content, one reviewed <slug>.json per role (validated at startup)
 └── utils/sanitize.py   # clean_text(): strips control chars (no HTML stripping)
 check_validation.py     # offline checks (no server/DB): python check_validation.py
 scripts/
@@ -60,6 +61,8 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261121..._question_search.sql` + `20261121..._search_relevance.sql` — pgvector `embedding` columns, `search_questions` /
      `similar_questions` RPCs (hybrid search + admin duplicate check)
    - `20261122..._prep_topic_overrides.sql` — personal roadmap add/remove
+   - `20261129..._roadmap_progress.sql` — per-user status on role roadmap topics
+   - `20261130..._feedback.sql` — suggestions and bug reports to the developers
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
@@ -87,10 +90,12 @@ session refresh), onboarding (also the profile update), `GET /users/me/submissio
 (own content in every status), questions (submit/list/filter/upvote/flag,
 owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit), companies (user-submitted,
 admin-approved), applications tracker, prep roadmaps + preparedness score
-(`/prep`), curated question bank (`GET /prep/questions`, filters +
+(`/prep`), role roadmaps (`/roadmaps`: sectioned topics with priority, resources and a
+weighted readiness score; content in `src/roadmaps/*.json`, progress in `roadmap_progress`), curated question bank (`GET /prep/questions`, filters +
 full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), hybrid question search (`GET /search/`: keyword + Gemini embeddings over approved community + bank questions, see `docs/search-prd.md`), admin moderation queue,
 user/role management, rate limiting, JWT verification (HS256 + JWKS),
-system design sandbox (`/sandbox`: curated problem list with derived experience
+feedback to the developers (`POST /feedback/`: suggestion or bug report + the page it was sent from;
+admins read and resolve it at `/admin/feedback`), system design sandbox (`/sandbox`: curated problem list with derived experience
 level, problem detail, private Excalidraw attempts autosaved per problem).
 
 Email (`services/email_service.py`, Resend SMTP): submission receipts, every
@@ -115,9 +120,12 @@ the user's JWT on sign-in/refresh.
   appear in `/admin/queue`; admin create/edit/merge and per-company managers
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
 - **Roadmaps in DB** — default prep topics are a static dict in
-  `services/prep_service.py` (`ponytail:` comment there); move to an
-  admin-curated table when content needs editing without a deploy. Users can
-  already add/remove topics on their own roadmap (`prep_topic_overrides`).
+  `services/prep_service.py` (`ponytail:` comment there); role roadmaps are
+  JSON files in `src/roadmaps/` (only QA so far). Move both to admin-curated
+  tables when content needs editing without a deploy. Users can already
+  add/remove topics on their own prep checklist (`prep_topic_overrides`).
+  The dashboard preparedness score still comes from the prep checklist, not
+  the role roadmap; merge them once students have used the roadmap.
 - **Google OAuth** (PRD 5.1.1) — email/password only today.
 - **Sandbox follow-ups** (agreed, not built): AI-generated problems and AI review
   of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for

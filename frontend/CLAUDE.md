@@ -65,7 +65,7 @@ for when supabase-js is introduced, e.g. Google OAuth or Realtime). Only
 ## Implemented pages
 
 Landing (public home at `/` for logged-out visitors, links to login/sign-up), Login (+ resend verification), Register, ForgotPassword, ResetPassword,
-Onboarding, Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
+Onboarding, Roadmaps (role roadmaps: list → sectioned topic chips, topic dialog with resources, status and a practice-questions link; dashboard links to the one for the user's field), Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
 checklist, domain practice questions — latest questions, quick actions; old
 `/prep` redirects here), Sandbox (system
 design practice: scenario list filtered by level → scenario detail + Excalidraw

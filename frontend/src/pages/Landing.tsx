@@ -1,19 +1,31 @@
-import { CSSProperties, ReactNode } from "react";
+import { CSSProperties, ReactNode, useEffect } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { Box, Button, Card, Flex, Heading, Progress, Text } from "@radix-ui/themes";
+import { Box, Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Icon from "../components/Icon";
-import { Tag } from "../components/ui";
+import { RLink, Tag } from "../components/ui";
 
 // Public home page for logged-out visitors (App.tsx renders it at "/").
 // Layout follows a Mintlify-style framed column: full-width bands separated by
-// hairlines, with vertical rails on the content column. Facts only — no
-// invented user counts or testimonials.
+// hairlines, with vertical rails on the content column. Features are
+// alternating rows (copy one side, animated illustration the other) that
+// animate when scrolled into view. Facts only — no invented user counts or testimonials.
 
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` }) as CSSProperties;
+// stagger index for the illustration animations (read by CSS as --i)
+const nth = (i: number) => ({ "--i": i }) as CSSProperties;
 
 const Chevron = () => <Icon name="chevron" size={16} strokeWidth={2.2} />;
 
 export default function Landing() {
+  // .reveal elements fade up, and start their illustration animations, once on screen
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }), { threshold: 0.2 });
+    document.querySelectorAll(".landing .reveal").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <div className="landing">
       <header className="l-nav">
@@ -55,7 +67,16 @@ export default function Landing() {
             </Flex>
             <p className="l-mono-note rise" style={delay(320)}>Free · No credit card · Moderated by humans</p>
           </div>
-          <AppPreview />
+          <div className="l-hero-art">
+            <AppPreview />
+            <div className="l-float f1" aria-hidden="true">
+              <Tag value="offer" /><span>Software Engineer Intern</span>
+            </div>
+            <div className="l-float f2" aria-hidden="true">
+              <span className="accent-text"><Icon name="up" size={14} strokeWidth={2.4} /></span>
+              <b>14</b><span className="art-meta">upvotes · rate limiter question</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -73,37 +94,49 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------------- features (bento) ---------------- */}
+      {/* ---------------- features: alternating copy / illustration rows ---------------- */}
       <section className="l-band" id="features">
-        <div className="l-wrap l-pad">
+        <div className="l-wrap l-pad-top">
           <SectionTitle eyebrow="Features" lead="Everything between applied and hired."
                         rest="Six tools in one account, built around how hiring actually works here." />
-          <div className="bento">
-            <Bento span="wide" title="Real interview questions" body="Asked at real companies, shared by people who sat the interview.">
-              <QuestionsArt />
-            </Bento>
-            <Bento title="Honest company reviews" body="Rounds, difficulty and outcome. Anonymous if you like.">
-              <ReviewsArt />
-            </Bento>
-            <Bento title="Prep roadmaps" body="A checklist for your field and a preparedness score.">
-              <PrepArt />
-            </Bento>
-            <Bento span="wide" title="System design sandbox" body="Enterprise scenarios by level, with a whiteboard to design them on.">
-              <SandboxArt />
-            </Bento>
-            <Bento span="half" title="Opportunity tracker" body="Every application on one board, applied to offer.">
-              <TrackerArt />
-            </Bento>
-            <Bento span="half" title="AI resume feedback" body="A score, strengths, gaps and the keywords a job expects.">
-              <ResumeArt />
-            </Bento>
-          </div>
+        </div>
+        <div className="l-wrap">
+          <Feature eyebrow="Interview questions" title="Know what they'll ask before they ask it."
+            body="Questions asked at real companies, shared by people who sat the interview."
+            points={["Filter by company, role and difficulty", "Upvote the ones that helped you", "Search every question from any page"]}>
+            <QuestionsArt />
+          </Feature>
+          <Feature flip eyebrow="Company reviews" title="Know the process before you walk in."
+            body="Rounds, difficulty and outcome from candidates who have been there."
+            points={["How many rounds, and how hard", "The outcome, offer or not", "Post anonymously if you like"]}>
+            <ReviewsArt />
+          </Feature>
+          <Feature eyebrow="Prep roadmaps" title="A roadmap for your field, and a score to beat."
+            body="A checklist of topics for your career domain, with practice questions to match."
+            points={["Tick topics off as you study", "Preparedness score on your dashboard", "Practice questions for your domain"]}>
+            <PrepArt />
+          </Feature>
+          <Feature flip eyebrow="System design sandbox" title="Design systems on a real whiteboard."
+            body="Enterprise scenarios from intern to architect level, each with a board to design it on."
+            points={["20 scenarios, filtered by level", "Building blocks ready to drag in", "Your board saves as you draw"]}>
+            <SandboxArt />
+          </Feature>
+          <Feature eyebrow="Opportunity tracker" title="Every application on one board."
+            body="Move each application from applied to offer and see where you stand at a glance."
+            points={["One column per stage, applied to offer", "Job links kept with each application", "Private to you"]}>
+            <TrackerArt />
+          </Feature>
+          <Feature flip eyebrow="AI resume feedback" title="Find out what your resume is missing."
+            body="Upload your resume and get a score, strengths, gaps and the keywords a job expects."
+            points={["A score for your resume", "Strengths and gaps, in plain words", "Keywords to add for the role"]}>
+            <ResumeArt />
+          </Feature>
         </div>
       </section>
 
       {/* ---------------- statement ---------------- */}
       <section className="l-band" id="trust">
-        <div className="l-wrap l-pad l-statement">
+        <div className="l-wrap l-pad l-statement reveal">
           <Heading size={{ initial: "7", sm: "8" }} className="l-two-tone">
             Real questions from real interviews.{" "}
             <span>Every one is checked by a moderator before anyone sees it.</span>
@@ -130,7 +163,7 @@ export default function Landing() {
             ["Prepare with real material", "Work through your roadmap, practise real questions and design systems in the sandbox."],
             ["Apply with confidence", "Read company reviews before you interview and track every application to the offer."],
           ].map(([t, b], i) => (
-            <div key={t} className="l-cell">
+            <div key={t} className="l-cell reveal" style={{ transitionDelay: `${i * 120}ms` }}>
               <code className="l-step-num">0{i + 1}</code>
               <Heading size="4" mt="4" mb="2">{t}</Heading>
               <Text as="p" size="2" color="gray">{b}</Text>
@@ -186,24 +219,36 @@ function SectionTitle({ eyebrow, lead, rest }: { eyebrow: string; lead: string; 
   );
 }
 
-function Bento({ span, title, body, children }: { span?: "wide" | "half"; title: string; body: string; children: ReactNode }) {
+function Feature({ flip, eyebrow, title, body, points, children }: {
+  flip?: boolean; eyebrow: string; title: string; body: string; points: string[]; children: ReactNode;
+}) {
   return (
-    <Card size="3" className={"bento-card" + (span ? ` bento-${span}` : "")}>
-      <div className="bento-art" aria-hidden="true">{children}</div>
-      <Heading size="4" mb="1">{title}</Heading>
-      <Text as="p" size="2" color="gray">{body}</Text>
-    </Card>
+    <div className={"l-feature reveal" + (flip ? " flip" : "")}>
+      <div>
+        <code className="l-feature-eyebrow">{eyebrow}</code>
+        <Heading size={{ initial: "6", sm: "7" }} mt="3" mb="3" className="l-two-tone">{title}</Heading>
+        <Text as="p" size="3" color="gray" mb="5">{body}</Text>
+        <Flex direction="column" gap="3" mb="5">
+          {points.map((t) => (
+            <Flex key={t} gap="2" align="center"><span className="tick" aria-hidden="true" /><Text size="2">{t}</Text></Flex>
+          ))}
+        </Flex>
+        <RLink to="/register" size="2" weight="medium">Get started <Chevron /></RLink>
+      </div>
+      <div className="l-stage" aria-hidden="true">{children}</div>
+    </div>
   );
 }
 
-/* ---------- small UI illustrations (static, decorative) ---------- */
+/* ---------- feature illustrations (decorative; CSS-animated once their row is .in) ---------- */
 
 function QuestionsArt() {
   return (
     <div className="art-stack">
       {[["hard", "Design a rate limiter for a public API."], ["medium", "Second highest fare per city, in SQL."], ["easy", "Tell me about a disagreement with a teammate."]].map(([d, q], i) => (
-        <div key={q} className="art-row" style={{ marginLeft: i * 18 }}>
-          <Tag value={d} /><span className="art-text">{q}</span><code className="art-meta">▲ {14 - i * 4}</code>
+        <div key={q} className="art-row a-in" style={{ ...nth(i), marginLeft: i * 18 }}>
+          <Tag value={d} /><span className="art-text">{q}</span>
+          <code className={"art-meta" + (i === 0 ? " pulse" : "")}>▲ {14 - i * 4}</code>
         </div>
       ))}
     </div>
@@ -213,8 +258,12 @@ function QuestionsArt() {
 function ReviewsArt() {
   return (
     <div className="art-col">
-      <div className="art-row"><Tag value="offer" /><span className="art-text">3 rounds · Medium</span></div>
-      <div className="art-row"><span className="art-text">Post anonymously</span><span className="art-toggle" /></div>
+      <div className="art-row a-in" style={nth(0)}><Tag value="offer" /><span className="art-text">Software Engineer Intern · 3 rounds</span></div>
+      <div className="art-row a-in" style={nth(1)}>
+        <span className="art-text">Difficulty</span>
+        {[0, 1, 2, 3, 4].map((i) => <span key={i} className={"art-dot" + (i < 3 ? " on" : "")} style={nth(i)} />)}
+      </div>
+      <div className="art-row a-in" style={nth(2)}><span className="art-text">Post anonymously</span><span className="art-toggle" /></div>
     </div>
   );
 }
@@ -222,10 +271,16 @@ function ReviewsArt() {
 function PrepArt() {
   return (
     <div className="art-col">
-      {[["Data structures", true], ["Databases & SQL", true], ["System design", false]].map(([t, done]) => (
-        <div key={t as string} className="art-check"><span className={"art-box" + (done ? " on" : "")} /><span className={done ? "art-done" : ""}>{t}</span></div>
+      {[["Data structures", true], ["Databases & SQL", true], ["System design", false]].map(([t, done], i) => (
+        <div key={t as string} className="art-row" style={nth(i)}>
+          <span className={"art-box" + (done ? " on" : "")} />
+          <span className={"art-text" + (done ? " art-done" : "")}>{t}</span>
+        </div>
       ))}
-      <Progress value={66} size="1" mt="2" />
+      <div className="art-progress">
+        <div className="art-bar"><i /></div>
+        <code className="art-meta">66% prepared</code>
+      </div>
     </div>
   );
 }
@@ -235,36 +290,48 @@ function SandboxArt() {
     <div className="art-flow">
       {["Client", "Load balancer", "Service"].map((b, i) => (
         <div key={b} className="art-node-wrap">
-          <span className={"art-node" + (i === 1 ? " hot" : "")}>{b}</span>
-          <span className="art-arrow" />
+          <span className={"art-node a-pop" + (i === 1 ? " hot" : "")} style={nth(i)}>{b}</span>
+          <span className="art-arrow" style={nth(i)} />
         </div>
       ))}
       <div className="art-node-col">
-        <span className="art-node">Cache</span>
-        <span className="art-node">Database</span>
+        <span className="art-node a-pop" style={nth(3)}>Cache</span>
+        <span className="art-node a-pop" style={nth(4)}>Database</span>
       </div>
     </div>
   );
 }
 
 function TrackerArt() {
+  // each lane starts with an empty slot; the moving card travels through those slots
   return (
     <div className="art-kanban">
-      {[["Applied", 2], ["Interview", 1], ["Offer", 1]].map(([c, n]) => (
+      {[["Applied", 1], ["Interview", 1], ["Offer", 0]].map(([c, n]) => (
         <div key={c as string} className="art-lane">
           <code>{c}</code>
-          {Array.from({ length: n as number }, (_, i) => <span key={i} className={"art-card" + (c === "Offer" ? " hot" : "")} />)}
+          <span className="art-slot" />
+          {Array.from({ length: n as number }, (_, i) => <span key={i} className="art-card" />)}
         </div>
       ))}
+      <span className="art-mover" />
     </div>
   );
 }
 
 function ResumeArt() {
   return (
-    <div className="art-col">
-      <div className="art-row"><span className="art-score">8/10</span><span className="art-text">Strong projects, weak metrics</span></div>
-      <div className="art-row"><code className="art-meta">missing</code><Tag>Docker</Tag><Tag>SQL</Tag><Tag>REST</Tag></div>
+    <div className="art-resume">
+      <div className="art-doc">
+        {["60%", "100%", "85%", "92%", "40%", "100%", "78%", "88%", "55%"].map((w, i) => <i key={i} style={{ width: w }} />)}
+        <span className="art-scan" />
+      </div>
+      <div className="art-col">
+        <div className="art-row a-pop" style={nth(0)}><span className="art-score">8/10</span><span className="art-text">Strong projects</span></div>
+        <div className="art-row a-pop" style={nth(1)}><code className="art-meta">gap</code><span className="art-text">Results lack numbers</span></div>
+        <div className="art-row a-pop" style={nth(2)}>
+          <code className="art-meta">missing</code><Tag>Docker</Tag><Tag>SQL</Tag>
+        </div>
+      </div>
     </div>
   );
 }

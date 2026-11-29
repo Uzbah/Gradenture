@@ -1,8 +1,9 @@
-import { FormEvent, lazy, Suspense } from "react";
+import { FormEvent, lazy, Suspense, useState } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { IconButton, TextField, Tooltip } from "@radix-ui/themes";
+import { Button, Flex, IconButton, SegmentedControl, Text, TextArea, TextField, Tooltip } from "@radix-ui/themes";
+import { api } from "./api";
 import { useAuth } from "./auth";
-import { Loading } from "./components/ui";
+import { Field, FormDialog, Loading, Notice } from "./components/ui";
 import Icon from "./components/Icon";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -20,6 +21,7 @@ import Resume from "./pages/Resume";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
 import Search from "./pages/Search";
+import Roadmaps from "./pages/Roadmaps";
 // Excalidraw is ~1 MB: only downloaded when the sandbox is opened.
 const Sandbox = lazy(() => import("./pages/Sandbox"));
 
@@ -28,6 +30,7 @@ type NavItem = { to: string; end?: boolean; icon: string; label: string; hidden?
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Prepare", items: [
     { to: "/", end: true, icon: "home", label: "Dashboard" },
+    { to: "/roadmaps", icon: "prep", label: "Roadmaps" },
     { to: "/sandbox", icon: "sandbox", label: "Sandbox" },
     { to: "/questions", icon: "questions", label: "Questions" },
     { to: "/reviews", icon: "reviews", label: "Reviews", hidden: true },
@@ -63,6 +66,81 @@ function SearchBar() {
   );
 }
 
+// "Feedback" in the sidebar: a suggestion or bug report to the developers, read in Admin → Feedback.
+const FEEDBACK_KINDS = {
+  suggestion: { label: "Suggestion", placeholder: "What would make Gradenture more useful for you?" },
+  bug: { label: "Report a bug", placeholder: "What happened, and what did you expect? The steps to make it happen again help us fix it fast." },
+} as const;
+
+function FeedbackButton() {
+  const { pathname, search } = useLocation();
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<keyof typeof FEEDBACK_KINDS>("suggestion");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const onOpenChange = (o: boolean) => {
+    setOpen(o);
+    if (o) { setSent(false); setError(""); }
+  };
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    setError("");
+    try {
+      await api("/feedback/", { method: "POST", body: { kind, message, page: pathname + search } });
+      setMessage("");
+      setSent(true);
+    } catch (err: any) {
+      setError(err.message);
+    }
+    setSending(false);
+  };
+  const tooShort = message.trim().length < 10;
+
+  return (
+    <>
+      <button type="button" className="sidebar-link" onClick={() => onOpenChange(true)}>
+        <Icon name="feedback" size={18} />
+        <span>Feedback</span>
+      </button>
+      <FormDialog open={open} onOpenChange={onOpenChange} title="Send feedback to the team">
+        {sent ? (
+          <Flex direction="column" gap="4">
+            <Notice success="Thanks! Your feedback was sent. The team reads every message." />
+            <Flex justify="end"><Button onClick={() => onOpenChange(false)}>Close</Button></Flex>
+          </Flex>
+        ) : (
+          <form onSubmit={submit}>
+            <Flex direction="column" gap="4">
+              <SegmentedControl.Root value={kind} onValueChange={(v) => setKind(v as keyof typeof FEEDBACK_KINDS)}
+                                     aria-label="Type of feedback">
+                {Object.entries(FEEDBACK_KINDS).map(([k, v]) => (
+                  <SegmentedControl.Item key={k} value={k}>{v.label}</SegmentedControl.Item>
+                ))}
+              </SegmentedControl.Root>
+              <Field label={kind === "bug" ? "What went wrong?" : "Your idea"}
+                     hint={`${message.trim().length} / 2000 · We include the page you're on (${pathname}) to help us find it.`}>
+                <TextArea rows={6} value={message} maxLength={2000} required
+                          placeholder={FEEDBACK_KINDS[kind].placeholder}
+                          onChange={(e) => setMessage(e.target.value)} />
+              </Field>
+              <Notice error={error} />
+              <Flex gap="3" justify="end" align="center">
+                {tooShort && message && <Text size="1" color="gray">At least 10 characters</Text>}
+                <Button type="button" variant="soft" color="gray" onClick={() => onOpenChange(false)}>Cancel</Button>
+                <Button type="submit" loading={sending} disabled={tooShort}>Send</Button>
+              </Flex>
+            </Flex>
+          </form>
+        )}
+      </FormDialog>
+    </>
+  );
+}
+
 function Layout() {
   const { user, loading, logout } = useAuth();
   const { pathname } = useLocation();
@@ -92,6 +170,7 @@ function Layout() {
                   <span>{item.label}</span>
                 </NavLink>
               ))}
+              {g.label === "Account" && <FeedbackButton />}
             </div>
           ))}
         </nav>
@@ -129,6 +208,7 @@ export default function App() {
         {/* prep was merged into the dashboard; keep old links working */}
         <Route path="/prep" element={<Navigate to="/" replace />} />
         <Route path="/sandbox/:problemId?" element={<Suspense fallback={<Loading />}><Sandbox /></Suspense>} />
+        <Route path="/roadmaps/:slug?" element={<Roadmaps />} />
         <Route path="/search" element={<Search />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/reviews" element={<Reviews />} />

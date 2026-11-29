@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Badge, Box, Button, Card, Flex, Grid, Heading, IconButton, Text, TextField } from "@radix-ui/themes";
-import { api, Application, BankQuestion, Question } from "../api";
+import { api, Application, BankQuestion, Question, RoadmapSummary } from "../api";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
 import { CheckField, ConfirmDialog, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
@@ -34,8 +34,10 @@ export default function Dashboard() {
   const [prepError, setPrepError] = useState("");
   const [bank, setBank] = useState<BankQuestion[]>([]);
   const [showAllBank, setShowAllBank] = useState(false);
+  const [roadmap, setRoadmap] = useState<RoadmapSummary | null>(null); // full role roadmap for the user's field, if one exists
 
   useEffect(() => {
+    api<{ data: RoadmapSummary[] }>("/roadmaps/").then((r) => setRoadmap(r.data.find((m) => m.yours) ?? null)).catch(() => {});
     api<{ data: Application[] }>("/applications/?limit=50").then((r) => setApps(r.data)).catch(() => {});
     api<{ data: Question[]; count: number }>("/questions/?limit=5")
       .then((r) => { setRecent(r.data); setQuestionCount(r.count); })
@@ -102,6 +104,15 @@ export default function Dashboard() {
       <Grid columns={{ initial: "1", md: "2" }} gap="4" mb="4">
         <Card size="3">
           <Heading size="5" mb="3">Interview prep</Heading>
+          {roadmap && (
+            <Flex align="center" justify="between" gap="3" mb="4" p="3" className="roadmap-cta">
+              <Box>
+                <Text as="div" size="2" weight="medium">{roadmap.title} roadmap</Text>
+                <Text size="1" color="gray">{roadmap.node_count} topics with free resources · {roadmap.score}% ready</Text>
+              </Box>
+              <Button asChild size="1"><RouterLink to={`/roadmaps/${roadmap.slug}`}>Open</RouterLink></Button>
+            </Flex>
+          )}
           <Notice error={prepError} />
           {prep && (
             <>

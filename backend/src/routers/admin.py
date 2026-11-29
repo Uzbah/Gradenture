@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
 
@@ -12,6 +12,7 @@ from src.schemas.company_schema import (
     CompanyUpdateSchema,
 )
 from src.schemas.common import UUIDStr
+from src.schemas.feedback_schema import FeedbackActionSchema
 from src.services import admin_service
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
@@ -97,6 +98,23 @@ def resolve_flag(
     user: Annotated[dict, Depends(require_admin)],
 ) -> dict:
     return admin_service.resolve_flag(user, flag_id, body)
+
+
+@router.get("/feedback")
+def list_feedback(
+    _user: Annotated[dict, Depends(require_admin)],
+    status: Literal["open", "resolved"] = "open",
+) -> dict:
+    return admin_service.list_feedback(status)
+
+
+@router.patch("/feedback/{feedback_id}")
+def set_feedback_status(
+    feedback_id: UUIDStr,
+    body: FeedbackActionSchema,
+    user: Annotated[dict, Depends(require_admin)],
+) -> dict:
+    return admin_service.set_feedback_status(user, feedback_id, body)
 
 
 @router.get("/users")

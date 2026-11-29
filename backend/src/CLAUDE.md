@@ -17,6 +17,7 @@ dependencies/  schemas/          utils/ (sanitize)
 | `schemas/` | Pydantic request models | validation only, no I/O |
 | `dependencies/` | JWT auth, rate limiter, `AppError` | shared FastAPI `Depends` |
 | `config/` | Supabase client singleton | the only place the service-role key is read |
+| `roadmaps/` | role roadmap content: `<slug>.json` (sections → nodes with `id`, `title`, `priority` must/good/optional, `summary`, optional `topics`, `resources` (https only), `search`) | loaded and validated by `services/roadmap_service.py` at import; a bad file fails startup. Node ids are stored in `roadmap_progress`, so never rename one |
 | `utils/` | `clean_text()` | strip control chars from user text before insert (no HTML stripping; React escapes) |
 
 `__init__.py` is empty. Conventions: responses are `{"data": ...}` or `{"message": ...}`; errors are `raise AppError(status, {"error": msg})`; every admin mutation calls `admin_service._audit()`.

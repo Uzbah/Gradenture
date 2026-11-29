@@ -1,6 +1,7 @@
 from src.config.supabase import maybe_row, supabase
 from src.dependencies.exceptions import AppError
 from src.schemas.admin_schema import FlagActionSchema, ModerateSchema, UpdateRoleSchema
+from src.schemas.feedback_schema import FeedbackActionSchema
 from src.schemas.company_schema import (
     CompanyAdminCreateSchema,
     CompanyEditDecisionSchema,
@@ -283,6 +284,27 @@ def resolve_flag(user: dict, flag_id: str, data: FlagActionSchema) -> dict:
 
     _audit(user["sub"], f"flag_{data.status}", "flag", flag_id)
     return {"message": f"Flag {data.status}"}
+
+
+def list_feedback(status: str = "open") -> dict:
+    # shortcut: newest 100 only; add paging if the inbox outgrows that
+    rows = (
+        supabase.table("feedback")
+        .select("id, kind, message, page, status, created_at, users(email, full_name)")
+        .eq("status", status)
+        .order("created_at", desc=True)
+        .limit(100)
+        .execute()
+    ).data
+    return {"data": rows}
+
+
+def set_feedback_status(user: dict, feedback_id: str, data: FeedbackActionSchema) -> dict:
+    result = supabase.table("feedback").update({"status": data.status}).eq("id", feedback_id).execute()
+    if not result.data:
+        raise AppError(404, {"error": "Feedback not found"})
+    _audit(user["sub"], f"feedback_{data.status}", "feedback", feedback_id)
+    return {"message": f"Feedback marked {data.status}"}
 
 
 def list_users(page: int = 1, limit: int = 20) -> dict:
