@@ -1,6 +1,9 @@
+import os
+from datetime import datetime, timezone
+
 from src.config.supabase import maybe_row, supabase
 from src.dependencies.exceptions import AppError
-from src.schemas.admin_schema import FlagActionSchema, ModerateSchema, UpdateRoleSchema
+from src.schemas.admin_schema import FlagActionSchema, IssueActionSchema, ModerateSchema, UpdateRoleSchema
 from src.schemas.feedback_schema import FeedbackActionSchema
 from src.schemas.company_schema import (
     CompanyAdminCreateSchema,
@@ -305,6 +308,76 @@ def set_feedback_status(user: dict, feedback_id: str, data: FeedbackActionSchema
         raise AppError(404, {"error": "Feedback not found"})
     _audit(user["sub"], f"feedback_{data.status}", "feedback", feedback_id)
     return {"message": f"Feedback marked {data.status}"}
+
+
+ISSUE_COLUMNS = "id, level, source, message, detail, count, status, first_seen, last_seen, resolved_at"
+
+
+def list_issues(status: str = "open") -> dict:
+    """Platform issues (issues_service), most recent first."""
+    # shortcut: newest 100 only; issues are grouped, so that is 100 distinct failures
+    rows = (
+        supabase.table("platform_issues").select(ISSUE_COLUMNS)
+        .eq("status", status).order("last_seen", desc=True).limit(100).execute()
+    ).data
+    return {"data": rows}
+
+
+def set_issue_status(user: dict, issue_id: str, data: IssueActionSchema) -> dict:
+    resolved_at = datetime.now(timezone.utc).isoformat() if data.status == "resolved" else None
+    result = (
+        supabase.table("platform_issues")
+        .update({"status": data.status, "resolved_at": resolved_at}).eq("id", issue_id).execute()
+    )
+    if not result.data:
+        raise AppError(404, {"error": "Issue not found"})
+    _audit(user["sub"], f"issue_{data.status}", "issue", issue_id)
+    return {"message": f"Issue marked {data.status}"}
+
+
+QUEUE_STALE_HOURS = 48  # a pending submission older than this is flagged as waiting too long
+
+
+def _count(query) -> int:
+    return query.execute().count or 0
+
+
+def platform_health() -> dict:
+    """Problems that never log an error: missing keys, unindexed questions, a stale queue."""
+    def head(table: str):
+        return supabase.table(table).select("id", count="exact", head=True)
+
+    unindexed = (
+        _count(head("interview_questions").is_("embedding", "null").in_("status", ["approved", "pending"]))
+        + _count(head("question_bank").is_("embedding", "null"))
+    )
+    pending = [
+        r[0]["created_at"] for r in (
+            supabase.table(t).select("created_at").eq("status", "pending")
+            .order("created_at").limit(1).execute().data
+            for t in ("interview_questions", "interview_reviews", "companies")
+        ) if r
+    ]
+    oldest = min((datetime.fromisoformat(c) for c in pending), default=None)
+    waiting_h = (datetime.now(timezone.utc) - oldest).total_seconds() / 3600 if oldest else 0
+    flags = _count(head("content_flags").eq("status", "open"))
+    gemini = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    smtp = bool(os.getenv("SMTP_PASS", "").strip())
+
+    checks = [
+        {"key": "gemini", "label": "Gemini API key", "ok": gemini,
+         "detail": "Set" if gemini else "Not set: resume analysis fails and search is keyword-only"},
+        {"key": "email", "label": "Email sending", "ok": smtp,
+         "detail": "SMTP_PASS set" if smtp else "SMTP_PASS not set: no emails or issue alerts are sent"},
+        {"key": "embeddings", "label": "Search index", "ok": unindexed == 0,
+         "detail": "Every question is indexed" if unindexed == 0 else
+                   f"{unindexed} questions can't be found by meaning; run scripts/embed_questions.py --commit"},
+        {"key": "queue", "label": "Moderation queue", "ok": waiting_h < QUEUE_STALE_HOURS,
+         "detail": "Empty" if not oldest else f"Oldest item waiting {round(waiting_h)} h"},
+        {"key": "flags", "label": "Flagged content", "ok": flags == 0,
+         "detail": "None open" if flags == 0 else f"{flags} open flag{'s' if flags != 1 else ''}"},
+    ]
+    return {"data": checks}
 
 
 def list_users(page: int = 1, limit: int = 20) -> dict:

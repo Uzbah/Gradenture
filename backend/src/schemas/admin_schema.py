@@ -14,3 +14,7 @@ class UpdateRoleSchema(BaseModel):
 
 class FlagActionSchema(BaseModel):
     status: Literal["resolved", "dismissed"]
+
+
+class IssueActionSchema(BaseModel):
+    status: Literal["open", "resolved"]  # keep in sync with platform_issues.status CHECK

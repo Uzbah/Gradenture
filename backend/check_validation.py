@@ -4,6 +4,7 @@ No server and no database needed (requests are rejected before any query).
 Also collectable by pytest if it is ever installed. The smoke_*.py scripts
 cover the DB-backed flows against a live dev server.
 """
+import logging
 import os
 import time
 from typing import get_args
@@ -427,6 +428,91 @@ def test_feedback():
     assert client.post("/api/v1/feedback/", json={"kind": "bug", "message": "x" * 20}).status_code == 401
     assert client.get("/api/v1/admin/feedback").status_code == 401
     assert client.patch(f"/api/v1/admin/feedback/{UID}", json={"status": "resolved"}).status_code == 401
+
+
+def _log_record(name, msg, args=(), level=logging.WARNING, exc=None):
+    exc_info = (type(exc), exc, exc.__traceback__) if exc else None
+    return logging.LogRecord(name, level, __file__, 1, msg, args, exc_info)
+
+
+def _raise_in(func_name):
+    """An exception whose innermost frame is a function called func_name."""
+    ns = {}
+    # compiled as if it lived in backend/, so it counts as "our code" for grouping
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src", f"{func_name}_fake.py")
+    exec(compile(f"def {func_name}(v):\n    return 1 / v", path, "exec"), ns)
+    try:
+        ns[func_name](0)
+    except ZeroDivisionError as e:
+        return e
+
+
+def test_issue_grouping_and_scrubbing():
+    from src.services.issues_service import fingerprint, to_issue
+    a = _log_record("src.services.auth_helpers", "rollback failed for %s", ("user-a",))
+    b = _log_record("src.services.auth_helpers", "rollback failed for %s", ("user-b",))
+    c = _log_record("src.services.auth_helpers", "role sync failed for %s", ("user-a",))
+    assert fingerprint(a) == fingerprint(b) != fingerprint(c)  # template groups, args don't split
+    e1, e2 = _raise_in("analyze"), _raise_in("analyze")
+    assert fingerprint(_log_record("main", e1, level=logging.ERROR, exc=e1)) == \
+        fingerprint(_log_record("main", e2, level=logging.ERROR, exc=e2))
+    e3 = _raise_in("embed")
+    assert fingerprint(_log_record("main", e1, exc=e1)) != fingerprint(_log_record("main", e3, exc=e3))
+
+    issue = to_issue(_log_record("main", e1, level=logging.ERROR, exc=e1))
+    assert issue["p_level"] == "error" and issue["p_message"].startswith("ZeroDivisionError")
+    assert "Traceback" in issue["p_detail"]
+    leak = to_issue(_log_record("x", "send to %s with %s", ("ali@uni.edu.pk", "eyJhbGc.eyJzdWIi.c2lnbmF0dXJl")))
+    assert leak["p_level"] == "warning"
+    assert "ali@uni.edu.pk" not in leak["p_message"] and "[email]" in leak["p_message"]
+    assert "eyJ" not in leak["p_message"] and "[token]" in leak["p_message"]
+    assert len(to_issue(_log_record("x", "y" * 5000))["p_message"]) == 2000
+
+
+def test_issue_handler_never_breaks_or_loops():
+    from src.services.issues_service import IssueHandler
+    seen = []
+    h = IssueHandler(lambda issue: seen.append(issue["p_source"]))
+    for name in ("httpx", "postgrest._sync", "supabase", "slowapi", "src.services.issues_service"):
+        h.emit(_log_record(name, "noise"))  # the DB/HTTP clients and rate-limit hits are never issues
+    h.emit(_log_record("src.services.email_service", "Email send failed (%s): %s", ("s", "e")))
+    h.emit(_log_record("x", "bad args %s %s", ("only-one",)))  # broken format args must not raise
+    for _ in range(200):
+        if len(seen) == 2:
+            break
+        time.sleep(0.01)
+    assert seen == ["src.services.email_service", "x"], seen
+
+    def broken_sink(issue):
+        raise RuntimeError("db down")
+    IssueHandler(broken_sink).emit(_log_record("x", "boom"))  # a failing write is swallowed
+
+
+def test_issue_alerts_skip_email_failures():
+    from types import SimpleNamespace as NS
+    import src.config.supabase as cfg
+    from src.services import email_service, issues_service
+    log, sent = [], []
+    saved = (cfg.supabase, email_service.send_issue_alert)
+    cfg.supabase = NS(rpc=lambda name, params: _FakeQuery(log, {"alert": True, "count": 1}),
+                      table=lambda name: _FakeQuery(log, [{"email": "boss@x.com"}]))
+    email_service.send_issue_alert = lambda to, issue, count: sent.append((to, issue["p_source"]))
+    try:
+        issues_service.record({"p_source": "src.services.email_service", "p_level": "error", "p_message": "m"})
+        assert sent == []  # a failed email never triggers another email
+        issues_service.record({"p_source": "main", "p_level": "error", "p_message": "m"})
+        assert sent == [(["boss@x.com"], "main")]
+    finally:
+        cfg.supabase, email_service.send_issue_alert = saved
+
+
+def test_issues_admin_only():
+    from src.schemas.admin_schema import IssueActionSchema
+    assert IssueActionSchema(status="resolved").status == "resolved"
+    raises(ValidationError, IssueActionSchema, status="ignored")
+    assert client.get("/api/v1/admin/issues").status_code == 401
+    assert client.get("/api/v1/admin/health").status_code == 401
+    assert client.patch(f"/api/v1/admin/issues/{UID}", json={"status": "resolved"}).status_code == 401
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ scripts/
 └── data/               # reviewed import CSVs; file stem = `source` tag (undo: DELETE ... WHERE source = stem)
 ```
 
-`main.py` also: `catch_unhandled` middleware (registered before CORS, so unhandled 500s keep CORS headers and the browser shows the error instead of "Failed to fetch"), CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
+`main.py` also: a `lifespan` that calls `issues_service.install()` at server start (not at import, so `check_validation.py` never writes to the DB), `catch_unhandled` middleware (registered before CORS, so unhandled 500s keep CORS headers and the browser shows the error instead of "Failed to fetch"), CORS from `CORS_ORIGINS` (comma-separated; `localhost:5173` added
 in development), and `SPAStaticFiles` serving `../frontend/dist` with an
 `index.html` fallback for client routes (API paths and missing files still 404).
 
@@ -63,13 +63,14 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261122..._prep_topic_overrides.sql` — personal roadmap add/remove
    - `20261129..._roadmap_progress.sql` — per-user status on role roadmap topics
    - `20261130..._feedback.sql` — suggestions and bug reports to the developers
+   - `20261205..._platform_issues.sql` — admin-only issues log + `record_platform_issue` RPC
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
    (dev: `http://localhost:5173/reset-password`) as a redirect URL. Forgot-password
    emails send `redirect_to` there; set `APP_URL` in `.env` for other hosts.
 5. Optional keys in `.env`:
-   - `SMTP_PASS` — Resend API key (email notifications; currently unused, see below)
+   - `SMTP_PASS` — Resend API key (email notifications and issue alerts, see below)
    - `GEMINI_API_KEY` — aistudio.google.com (required for `/resume/analyze`)
    - `GEMINI_MODEL` — defaults to `gemini-3.6-flash` (2.0 Flash was shut down 2026-06-01)
    - `GEMINI_EMBED_MODEL` — search embeddings, defaults to `gemini-embedding-001` (768 dims).
@@ -95,12 +96,12 @@ weighted readiness score; content in `src/roadmaps/*.json`, progress in `roadmap
 full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), hybrid question search (`GET /search/`: keyword + Gemini embeddings over approved community + bank questions, see `docs/search-prd.md`), admin moderation queue,
 user/role management, rate limiting, JWT verification (HS256 + JWKS),
 feedback to the developers (`POST /feedback/`: suggestion or bug report + the page it was sent from;
-admins read and resolve it at `/admin/feedback`), system design sandbox (`/sandbox`: curated problem list with derived experience
+admins read and resolve it at `/admin/feedback`), admin-only issues log (every backend WARNING+ log grouped into `platform_issues`, `/admin/issues`; super admins emailed on new/reopened/spiking issues; `/admin/health` checks for silent problems), system design sandbox (`/sandbox`: curated problem list with derived experience
 level, problem detail, private Excalidraw attempts autosaved per problem).
 
 Email (`services/email_service.py`, Resend SMTP): submission receipts, every
-moderation decision (with the note), company-edit decisions, warn, suspend, and
-deadline reminders via the script. Sends run on a background thread; with
+moderation decision (with the note), company-edit decisions, warn, suspend,
+platform issue alerts to super admins, and deadline reminders via the script. Sends run on a background thread; with
 `SMTP_PASS` empty they are skipped and logged, never fatal.
 
 User-session auth calls (sign-up, sign-in, refresh, resend, reset email) go
@@ -134,7 +135,7 @@ the user's JWT on sign-in/refresh.
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,
   id/URL/date validation, admin-discipline and password-change guards, rate-limit
-  keying, embedding/search fallbacks and caching, admin column whitelist). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
+  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
   token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,

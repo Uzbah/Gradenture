@@ -1,5 +1,6 @@
 import logging
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -15,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from src.dependencies.exceptions import AppError
 from src.dependencies.rate_limit import limiter
 from src.routers import api_router
+from src.services import issues_service
 
 # Explicit path: load_dotenv() alone resolves from the CWD, so starting the
 # server from another directory silently loads the wrong .env (or none).
@@ -22,10 +24,19 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 
 logger = logging.getLogger(__name__)
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # At startup, not import: the offline checks import `app` without starting
+    # it, so they never write issues to the database.
+    issues_service.install()
+    yield
+
+
 app = FastAPI(
     title="Gradenture API",
     description="Gradenture REST API",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.state.limiter = limiter

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends
 
 from src.dependencies.auth import require_admin, require_super_admin
-from src.schemas.admin_schema import FlagActionSchema, ModerateSchema, UpdateRoleSchema
+from src.schemas.admin_schema import FlagActionSchema, IssueActionSchema, ModerateSchema, UpdateRoleSchema
 from src.schemas.company_schema import (
     CompanyAdminCreateSchema,
     CompanyEditDecisionSchema,
@@ -115,6 +115,28 @@ def set_feedback_status(
     user: Annotated[dict, Depends(require_admin)],
 ) -> dict:
     return admin_service.set_feedback_status(user, feedback_id, body)
+
+
+@router.get("/issues")
+def list_issues(
+    _user: Annotated[dict, Depends(require_admin)],
+    status: Literal["open", "resolved"] = "open",
+) -> dict:
+    return admin_service.list_issues(status)
+
+
+@router.patch("/issues/{issue_id}")
+def set_issue_status(
+    issue_id: UUIDStr,
+    body: IssueActionSchema,
+    user: Annotated[dict, Depends(require_admin)],
+) -> dict:
+    return admin_service.set_issue_status(user, issue_id, body)
+
+
+@router.get("/health")
+def platform_health(_user: Annotated[dict, Depends(require_admin)]) -> dict:
+    return admin_service.platform_health()
 
 
 @router.get("/users")

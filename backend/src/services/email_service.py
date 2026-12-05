@@ -98,3 +98,14 @@ def send_warn(to: str | None) -> None:
 def send_suspend(to: str | None) -> None:
     _send(to, "Account suspended – Gradenture",
           "Your account has been suspended for violating community guidelines.")
+
+
+def send_issue_alert(to: list[str], issue: dict, count: int) -> None:
+    """Platform issue for super admins (issues_service). Message only: stack traces stay in the app."""
+    level = issue["p_level"].upper()
+    times = "first time" if count == 1 else f"{count} times so far"
+    app_url = os.getenv("APP_URL", "http://localhost:5173").rstrip("/")
+    for addr in to:
+        _send(addr, f"[{level}] Platform issue: {_excerpt(issue['p_message'], 60)} – Gradenture",
+              f"{issue['p_message']}\n\nSource: {issue['p_source']}\nSeen: {times}\n\n"
+              f"Details and stack trace: {app_url}/admin (Issues tab).")
