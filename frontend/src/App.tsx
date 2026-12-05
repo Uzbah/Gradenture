@@ -194,7 +194,7 @@ function Layout() {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <div className="sidebar-user">
+          <div className="sidebar-user ph-no-capture">
             <div className="sidebar-user-name">{user.full_name || "Your account"}</div>
             <div className="sidebar-user-email">{user.email}</div>
           </div>

@@ -21,6 +21,7 @@ src/
 ├── api.ts              # fetch wrapper (Bearer token, error extraction,
 │                       #   auto-logout on 401) + shared TS types
 ├── auth.tsx            # AuthProvider / useAuth (user, login, logout, refresh)
+├── analytics.ts        # PostHog (optional, lazy-loaded; off without VITE_POSTHOG_KEY)
 ├── lookups.ts          # useLookups(): domains + companies id→name maps (whole registry, session-cached)
 ├── radix-theme.css     # Generated lime + gray scales (overrides Radix's; load after it)
 ├── index.css           # Layout only (shell/sidebar, stat tiles, kanban column)
@@ -59,8 +60,9 @@ environment, set in `.env`:
 - `VITE_API_BASE_URL=http://localhost:3001/api/v1` (dev; already set)
 
 Note: the two `VITE_SUPABASE_*` vars are currently unused by the code (kept
-for when supabase-js is introduced, e.g. Google OAuth or Realtime). Only
-`VITE_API_BASE_URL` matters today.
+for when supabase-js is introduced, e.g. Google OAuth or Realtime). `VITE_API_BASE_URL`
+is required; `VITE_POSTHOG_KEY` + `VITE_POSTHOG_HOST` are optional (empty = no analytics,
+see `src/analytics.ts`; public by design, may live in `.env.production`).
 
 ## Implemented pages
 

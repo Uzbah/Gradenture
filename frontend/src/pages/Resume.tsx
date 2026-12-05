@@ -62,7 +62,7 @@ export default function Resume() {
       </Card>
 
       {result && (
-        <Card size="3">
+        <Card size="3" className="ph-no-capture" /* resume feedback stays out of session replays */>
           <Flex align="center" gap="3" mb="3">
             <Heading size="6">Score</Heading>
             <Badge size="3" variant="solid">{result.score}/10</Badge>

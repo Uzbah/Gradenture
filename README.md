@@ -104,6 +104,8 @@ Copy `.env.example` to `.env` and fill in:
 VITE_SUPABASE_URL=           # currently unused by code, kept for future OAuth/Realtime
 VITE_SUPABASE_ANON_KEY=      # currently unused
 VITE_API_BASE_URL=http://localhost:3001/api/v1
+VITE_POSTHOG_KEY=            # optional: PostHog project API key (phc_...); empty = analytics off
+VITE_POSTHOG_HOST=           # https://us.i.posthog.com or https://eu.i.posthog.com
 ```
 
 ```powershell
@@ -170,7 +172,8 @@ instance is asleep. Supabase stays where it is.
    Render sets `PORT`; `main.py` reads it.
 2. **Vercel** → Add New → Project → this repo. Root directory `frontend`,
    framework Vite. Environment: `VITE_API_BASE_URL=https://<api>.onrender.com/api/v1`
-   (overrides `.env.production`). `frontend/vercel.json` sends every route to
+   (overrides `.env.production`), plus `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` to turn on
+   PostHog (page views, web vitals, frontend errors, session replay). `frontend/vercel.json` sends every route to
    `index.html` so deep links and refreshes work.
 3. **Supabase** → Authentication → URL Configuration: Site URL
    `https://<app>.vercel.app`; add `https://<app>.vercel.app/reset-password`

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { withPostHog } from "./analytics";
 import { api, getToken, setToken, User } from "./api";
 
 interface AuthCtx {
@@ -21,6 +22,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data);
   };
 
+  // Tie PostHog activity to the account by id only: no email or name leaves for analytics.
+  useEffect(() => {
+    if (user) withPostHog((ph) => ph.identify(user.id, {
+      role: user.role, domain_id: user.domain_id, skill_level: user.skill_level, goal: user.goal,
+    }));
+  }, [user?.id]);
+
   useEffect(() => {
     if (!getToken()) return;
     refresh()
@@ -41,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api("/auth/logout", { method: "POST" }).catch(() => {});
     setToken(null);
     setUser(null);
+    withPostHog((ph) => ph.reset()); // the next person on this browser starts anonymous
   };
 
   return (

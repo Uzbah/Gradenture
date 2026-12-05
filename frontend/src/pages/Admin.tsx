@@ -16,7 +16,7 @@ export default function Admin() {
   return (
     <>
       <Heading size="8" mb="5">Admin Panel</Heading>
-      <Tabs.Root defaultValue="queue">
+      <Tabs.Root defaultValue="queue" className="ph-no-capture" /* user emails stay out of session replays */>
         <Tabs.List>
           <Tabs.Trigger value="queue">Moderation queue</Tabs.Trigger>
           <Tabs.Trigger value="flags">Flags</Tabs.Trigger>

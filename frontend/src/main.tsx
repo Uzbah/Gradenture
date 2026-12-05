@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Theme } from "@radix-ui/themes";
+import "./analytics"; // starts PostHog when configured
 import App from "./App";
 import { AuthProvider } from "./auth";
 // Only the color scales the app uses (lime/gray theme + red/green/amber/purple tones)
