@@ -242,7 +242,7 @@ function Feature({ flip, eyebrow, title, body, points, children }: {
 
 /* ---------- feature illustrations (decorative; CSS-animated once their row is .in) ---------- */
 
-function QuestionsArt() {
+export function QuestionsArt() {
   return (
     <div className="art-stack">
       {[["hard", "Design a rate limiter for a public API."], ["medium", "Second highest fare per city, in SQL."], ["easy", "Tell me about a disagreement with a teammate."]].map(([d, q], i) => (
@@ -268,7 +268,7 @@ function ReviewsArt() {
   );
 }
 
-function PrepArt() {
+export function PrepArt() {
   return (
     <div className="art-col">
       {[["Data structures", true], ["Databases & SQL", true], ["System design", false]].map(([t, done], i) => (
@@ -285,7 +285,7 @@ function PrepArt() {
   );
 }
 
-function SandboxArt() {
+export function SandboxArt() {
   return (
     <div className="art-flow">
       {["Client", "Load balancer", "Service"].map((b, i) => (
@@ -302,7 +302,7 @@ function SandboxArt() {
   );
 }
 
-function TrackerArt() {
+export function TrackerArt() {
   // each lane starts with an empty slot; the moving card travels through those slots
   return (
     <div className="art-kanban">
@@ -318,7 +318,7 @@ function TrackerArt() {
   );
 }
 
-function ResumeArt() {
+export function ResumeArt() {
   return (
     <div className="art-resume">
       <div className="art-doc">

@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Box, Button, Card, Flex, Grid, Heading, Strong, Tabs, Text, TextArea, TextField } from "@radix-ui/themes";
 import { api, MySubmissions } from "../api";
 import { useAuth } from "../auth";
-import { Choice, Empty, Field, Loading, Notice, Stat, Tag, toOpts, PasswordInput } from "../components/ui";
+import { Choice, Empty, Field, Loading, Notice, RLink, Stat, Tag, toOpts, PasswordInput } from "../components/ui";
 import { GOALS, SKILL_LEVELS, useLookups } from "../lookups";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -15,7 +15,10 @@ const STATUS_LABEL: Record<string, string> = {
 export default function Profile() {
   return (
     <>
-      <Heading size="8" mb="5">Profile</Heading>
+      <Flex justify="between" align="center" gap="3" mb="5" wrap="wrap">
+        <Heading size="8">Profile</Heading>
+        <RLink to="/?tour=1" size="2">Take the tour again</RLink>
+      </Flex>
       <Tabs.Root defaultValue="submissions">
         <Tabs.List>
           <Tabs.Trigger value="submissions">My submissions</Tabs.Trigger>

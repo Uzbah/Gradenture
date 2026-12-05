@@ -515,6 +515,10 @@ def test_issues_admin_only():
     assert client.patch(f"/api/v1/admin/issues/{UID}", json={"status": "resolved"}).status_code == 401
 
 
+def test_tour_seen_requires_auth():
+    assert client.post("/api/v1/users/me/tour-seen").status_code == 401
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

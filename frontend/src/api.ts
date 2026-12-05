@@ -111,6 +111,8 @@ export interface User {
   id: string; email: string; role: "user" | "admin" | "super_admin"; full_name?: string | null;
   domain_id?: string; skill_level?: string; goal?: string; university?: string;
   onboarding_complete: boolean; suspended_at?: string | null;
+  tour_seen_at?: string | null; // null = the welcome tour still shows
+
 }
 export interface Flag {
   id: string; content_type: "question" | "review"; content_id: string;

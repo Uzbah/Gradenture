@@ -7,7 +7,7 @@ One file per domain, each exporting `router`; `__init__.py` mounts them all unde
 | File | Prefix | Auth | Notes |
 |------|--------|------|-------|
 | `auth.py` | `/auth` | mixed | register (10/h), login (20/h), logout, forgot/reset password, resend verification |
-| `users.py` | `/users`, `/domains` | JWT (domains public) | `GET /users/me`, `PATCH /users/onboarding` |
+| `users.py` | `/users`, `/domains` | JWT (domains public) | `GET /users/me`, `PATCH /users/onboarding`, `POST /users/me/tour-seen` (10/min per user) |
 | `questions.py` | `/questions` | list/get public | submit (5/h per user), resubmit (10/h), upvote (60/h), flag (10/h) |
 | `reviews.py` | `/reviews` | list/get public | submit (5/h per user), resubmit (10/h), flag (10/h) |
 | `companies.py` | `/companies` | list/get public | submit proposal (pending, 5/h), `/managed`, `/{id}/edit-request` (company manager, 10/h) |

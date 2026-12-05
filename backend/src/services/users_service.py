@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from src.config.supabase import maybe_row, supabase
 from src.dependencies.exceptions import AppError
 from src.schemas.user import OnboardingSchema
@@ -34,6 +36,13 @@ def get_my_submissions(user: dict) -> dict:
         .execute()
     ).data
     return {"data": {"questions": questions, "reviews": reviews}}
+
+
+def mark_tour_seen(user: dict) -> dict:
+    """The welcome tour was finished or skipped: don't show it again (idempotent)."""
+    supabase.table("users").update({"tour_seen_at": datetime.now(timezone.utc).isoformat()}) \
+        .eq("id", user["sub"]).execute()
+    return {"message": "Tour marked as seen"}
 
 
 def get_domains() -> dict:

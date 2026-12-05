@@ -341,7 +341,8 @@ html { scroll-padding-top: 72px; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 /* reduced motion: no animation, everything shown in its finished state */
 @media (prefers-reduced-motion: reduce) {
-  .rise, .l-float, .landing .in *, .landing .in *::before, .landing .in *::after { animation: none !important; }
+  .rise, .l-float, .landing .in *, .landing .in *::before, .landing .in *::after,
+  .tour .in *, .tour .in *::before, .tour .in *::after, .tour-glow { animation: none !important; }
   .reveal, .a-in, .a-pop { opacity: 1; transform: none; transition: none; }
   .art-arrow, .art-bar i { transform: none; }
   .art-box.on, .art-dot.on, .art-toggle { background: var(--accent-9); border-color: var(--accent-9); }
@@ -438,3 +439,16 @@ html { scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
 /* the sidebar's Feedback item is a <button>, styled like the nav links */
 button.sidebar-link { border: 0; background: none; font-family: inherit; cursor: pointer; width: 100%; text-align: left; }
+
+/* welcome tour (components/Tour.tsx): a floating card, not a modal, so the links it points at stay visible */
+.tour { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 50; width: min(400px, calc(100vw - 32px)); box-shadow: var(--shadow-5); }
+.tour-stage { min-height: 170px; padding: var(--space-4); }
+.tour-stage .art-node { padding: 7px 9px; }
+.tour-stage .art-arrow { width: 18px; }
+.tour-glow { border-radius: var(--radius-3); box-shadow: 0 0 0 2px var(--accent-9); animation: tour-glow 1.6s ease-in-out infinite; }
+@keyframes tour-glow { 50% { box-shadow: 0 0 0 2px var(--accent-9), 0 0 18px 2px var(--accent-a7); } }
+@media (max-width: 1023px) {
+  /* above the bottom bar, full width */
+  .tour { left: var(--space-4); right: var(--space-4); width: auto; bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .tour-stage { min-height: 130px; }
+}

@@ -1,8 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from src.dependencies.auth import get_current_user
+from src.dependencies.rate_limit import limiter, user_rate_key
 from src.schemas.user import OnboardingSchema
 from src.services import users_service
 
@@ -17,6 +18,12 @@ def get_me(user: Annotated[dict, Depends(get_current_user)]) -> dict:
 @router.get("/users/me/submissions")
 def get_my_submissions(user: Annotated[dict, Depends(get_current_user)]) -> dict:
     return users_service.get_my_submissions(user)
+
+
+@router.post("/users/me/tour-seen")
+@limiter.limit("10/minute", key_func=user_rate_key)
+def mark_tour_seen(request: Request, user: Annotated[dict, Depends(get_current_user)]) -> dict:
+    return users_service.mark_tour_seen(user)
 
 
 @router.get("/domains", tags=["Domains"])

@@ -5,6 +5,8 @@ import { api } from "./api";
 import { useAuth } from "./auth";
 import { Field, FormDialog, Loading, Notice } from "./components/ui";
 import Icon from "./components/Icon";
+import Tour from "./components/Tour";
+import { useLookups } from "./lookups";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -141,9 +143,17 @@ function FeedbackButton() {
   );
 }
 
+// The tour needs the user's field (slug) to decide whether to show the Sandbox step.
+function WelcomeTour({ domainId, onEnd }: { domainId?: string; onEnd: () => void }) {
+  const { domains } = useLookups();
+  return <Tour field={domains.find((d) => d.id === domainId)?.slug} onEnd={onEnd} />;
+}
+
 function Layout() {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, refresh } = useAuth();
   const { pathname } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const [tourDone, setTourDone] = useState(false);
   if (loading) return <Loading />;
   // Logged-out visitors get the landing page at "/", and the login page anywhere else.
   if (!user) return pathname === "/" ? <Landing /> : <Navigate to="/login" replace />;
@@ -151,6 +161,15 @@ function Layout() {
   const isAdmin = user.role === "admin" || user.role === "super_admin";
   const groups = NAV_GROUPS.map((g) =>
     g.label === "Account" && isAdmin ? { ...g, items: [...g.items, ADMIN_ITEM] } : g);
+  // Welcome tour: once for new users, or on demand via ?tour (Profile → Take the tour again).
+  // === null, not falsy: undefined means the tour_seen_at migration isn't applied, so never nag everyone.
+  const showTour = params.has("tour") || (!tourDone && user.tour_seen_at === null);
+  const endTour = () => {
+    setTourDone(true);
+    if (params.has("tour")) { params.delete("tour"); setParams(params, { replace: true }); }
+    // shortcut: if this call fails the tour shows again next visit, which is harmless
+    if (user.tour_seen_at === null) api("/users/me/tour-seen", { method: "POST" }).then(refresh).catch(() => {});
+  };
 
   return (
     <div className="shell">
@@ -190,6 +209,7 @@ function Layout() {
         <SearchBar />
         <Outlet />
       </main>
+      {showTour && <WelcomeTour domainId={user.domain_id} onEnd={endTour} />}
     </div>
   );
 }

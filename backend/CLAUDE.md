@@ -64,6 +64,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261129..._roadmap_progress.sql` — per-user status on role roadmap topics
    - `20261130..._feedback.sql` — suggestions and bug reports to the developers
    - `20261205..._platform_issues.sql` — admin-only issues log + `record_platform_issue` RPC
+   - `20261206..._user_tour_seen.sql` — `users.tour_seen_at` for the one-time welcome tour
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
@@ -88,7 +89,7 @@ auto-reload when `NODE_ENV=development`). Swagger: `/docs`.
 
 Auth (register/login/logout/forgot/reset, email verification, `POST /auth/refresh`
 session refresh), onboarding (also the profile update), `GET /users/me/submissions`
-(own content in every status), questions (submit/list/filter/upvote/flag,
+(own content in every status), `POST /users/me/tour-seen` (welcome tour done), questions (submit/list/filter/upvote/flag,
 owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit), companies (user-submitted,
 admin-approved), applications tracker, prep roadmaps + preparedness score
 (`/prep`), role roadmaps (`/roadmaps`: sectioned topics with priority, resources and a
@@ -135,7 +136,7 @@ the user's JWT on sign-in/refresh.
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,
   id/URL/date validation, admin-discipline and password-change guards, rate-limit
-  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
+  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules, auth on tour-seen). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
   token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,
