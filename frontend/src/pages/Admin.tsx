@@ -1,8 +1,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  Box, Button, Card, DataList, Dialog, Flex, Heading, SegmentedControl, Strong, Table, Tabs, Text, TextField,
+  Badge, Box, Button, Card, DataList, Dialog, Flex, Heading, SegmentedControl, Strong, Table, Tabs, Text, TextField,
 } from "@radix-ui/themes";
-import { api, Company, CompanyEdit, CompanyManager, Feedback, Flag, Question, Review, SimilarQuestion, User } from "../api";
+import {
+  api, Company, CompanyEdit, CompanyManager, Feedback, Flag, HealthCheck, PlatformIssue, Question, Review,
+  SimilarQuestion, User,
+} from "../api";
 import { useAuth } from "../auth";
 import {
   Choice, ConfirmDialog, Empty, Field, FormDialog, Notice, ReasonDialog, Tag,
@@ -18,6 +21,7 @@ export default function Admin() {
           <Tabs.Trigger value="queue">Moderation queue</Tabs.Trigger>
           <Tabs.Trigger value="flags">Flags</Tabs.Trigger>
           <Tabs.Trigger value="feedback">Feedback</Tabs.Trigger>
+          <Tabs.Trigger value="issues">Issues</Tabs.Trigger>
           <Tabs.Trigger value="companies">Companies</Tabs.Trigger>
           <Tabs.Trigger value="users">Users</Tabs.Trigger>
         </Tabs.List>
@@ -25,6 +29,7 @@ export default function Admin() {
           <Tabs.Content value="queue"><Queue /></Tabs.Content>
           <Tabs.Content value="flags"><Flags /></Tabs.Content>
           <Tabs.Content value="feedback"><FeedbackInbox /></Tabs.Content>
+          <Tabs.Content value="issues"><Issues /></Tabs.Content>
           <Tabs.Content value="companies"><CompaniesAdmin /></Tabs.Content>
           <Tabs.Content value="users"><Users /></Tabs.Content>
         </Box>
@@ -317,6 +322,89 @@ function FeedbackInbox() {
                 <a href={`mailto:${encodeURIComponent(f.users.email)}?subject=${encodeURIComponent("Your Gradenture feedback")}`}>Reply by email</a>
               </Button>
             )}
+          </Flex>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+// Backend warnings and errors (grouped repeats) plus health checks for silent problems.
+function Issues() {
+  const [status, setStatus] = useState<PlatformIssue["status"]>("open");
+  const [items, setItems] = useState<PlatformIssue[] | null>(null);
+  const [health, setHealth] = useState<HealthCheck[] | null>(null);
+  const [error, setError] = useState("");
+
+  const load = () => {
+    setError("");
+    api<{ data: PlatformIssue[] }>(`/admin/issues?status=${status}`).then((r) => setItems(r.data)).catch((e) => setError(e.message));
+  };
+  useEffect(load, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    api<{ data: HealthCheck[] }>("/admin/health").then((r) => setHealth(r.data)).catch((e) => setError(e.message));
+  }, []);
+
+  const act = async (id: string, next: PlatformIssue["status"]) => {
+    setError("");
+    setItems((list) => list && list.filter((i) => i.id !== id)); // optimistic: it leaves this view
+    try {
+      await api(`/admin/issues/${id}`, { method: "PATCH", body: { status: next } });
+    } catch (err: any) {
+      setError(err.message);
+      load();
+    }
+  };
+
+  return (
+    <>
+      <Notice error={error} />
+      {health && (
+        <Card size="2" mb="5">
+          <Heading size="4" mb="3">Health</Heading>
+          <DataList.Root>
+            {health.map((c) => (
+              <DataList.Item key={c.key}>
+                <DataList.Label minWidth="160px">{c.label}</DataList.Label>
+                <DataList.Value>
+                  <Flex gap="2" align="center">
+                    <Badge color={c.ok ? "green" : "amber"}>{c.ok ? "OK" : "Check"}</Badge>
+                    <Text size="2">{c.detail}</Text>
+                  </Flex>
+                </DataList.Value>
+              </DataList.Item>
+            ))}
+          </DataList.Root>
+        </Card>
+      )}
+      <Flex justify="between" align="center" gap="3" mb="3" wrap="wrap">
+        <Heading size="5">Issues {items && `(${items.length})`}</Heading>
+        <SegmentedControl.Root value={status} onValueChange={(v) => setStatus(v as PlatformIssue["status"])} aria-label="Show">
+          <SegmentedControl.Item value="open">Open</SegmentedControl.Item>
+          <SegmentedControl.Item value="resolved">Resolved</SegmentedControl.Item>
+        </SegmentedControl.Root>
+      </Flex>
+      {items?.length === 0 && <Empty>{status === "open" ? "No open issues. The platform is running clean." : "Nothing resolved yet."}</Empty>}
+      {items?.map((i) => (
+        <Card size="2" key={i.id} mb="3">
+          <Flex gap="2" align="center" mb="2" wrap="wrap">
+            <Badge color={i.level === "error" ? "red" : "amber"}>{i.level}</Badge>
+            <Text size="1" color="gray">
+              <code>{i.source}</code> · {i.count}× · last {new Date(i.last_seen).toLocaleString()}
+              {i.count > 1 && <> · first {new Date(i.first_seen).toLocaleString()}</>}
+            </Text>
+          </Flex>
+          <Text as="p" size="2" style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{i.message}</Text>
+          {i.detail && (
+            <details style={{ marginTop: 8 }}>
+              <summary><Text size="1" color="gray">Stack trace</Text></summary>
+              <pre style={{ fontSize: 12, overflowX: "auto", whiteSpace: "pre", margin: "8px 0 0" }}>{i.detail}</pre>
+            </details>
+          )}
+          <Flex gap="2" mt="3">
+            {i.status === "open"
+              ? <Button size="1" onClick={() => act(i.id, "resolved")}>Mark resolved</Button>
+              : <Button size="1" variant="soft" color="gray" onClick={() => act(i.id, "open")}>Reopen</Button>}
           </Flex>
         </Card>
       ))}

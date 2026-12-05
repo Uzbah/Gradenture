@@ -193,6 +193,15 @@ export interface Roadmap {
   score: number;
 }
 
+// Backend warnings/errors grouped by fingerprint (GET/PATCH /admin/issues).
+export interface PlatformIssue {
+  id: string; level: "warning" | "error"; source: string; message: string;
+  detail: string | null; count: number; status: "open" | "resolved";
+  first_seen: string; last_seen: string; resolved_at: string | null;
+}
+// GET /admin/health — checks for problems that never log an error.
+export interface HealthCheck { key: string; label: string; ok: boolean; detail: string }
+
 // Feedback to the developers (POST /feedback/; admins: GET/PATCH /admin/feedback).
 export interface Feedback {
   id: string; kind: "suggestion" | "bug"; message: string; page: string | null;
