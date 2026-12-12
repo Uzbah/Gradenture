@@ -10,7 +10,7 @@ flat `--panel` cards with hairline borders, no glows/gradients; small labels in 
 headings in Geist — light for page titles — body in Manrope), styled after the
 Radix custom-palette preview. Brand palette (design file) pinned on top in `index.css`: step 9 of lime/violet/teal/tomato(coral)/green/amber/red/blue, page/card/raised/text colors per mode. Talks only to the FastAPI backend
 (`VITE_API_BASE_URL`); supabase-js is NOT used (auth flows go through the API,
-the password-recovery token is read from the URL hash in `ResetPassword.tsx`).
+the password-recovery token is read from the URL hash in `ResetPassword.tsx`, and Google sign-in tokens likewise in `AuthCallback.tsx`).
 
 ## Layout
 
@@ -60,14 +60,14 @@ environment, set in `.env`:
 - `VITE_SUPABASE_ANON_KEY` — anon key
 - `VITE_API_BASE_URL=http://localhost:3001/api/v1` (dev; already set)
 
-Note: the two `VITE_SUPABASE_*` vars are currently unused by the code (kept
-for when supabase-js is introduced, e.g. Google OAuth or Realtime). `VITE_API_BASE_URL`
+`VITE_SUPABASE_URL` builds the "Continue with Google" link (Supabase hosted OAuth → `/auth/callback`;
+empty = button hidden). `VITE_SUPABASE_ANON_KEY` is still unused (kept for supabase-js, e.g. Realtime). `VITE_API_BASE_URL`
 is required; `VITE_POSTHOG_KEY` + `VITE_POSTHOG_HOST` are optional (empty = no analytics,
 see `src/analytics.ts`; public by design, may live in `.env.production`).
 
 ## Implemented pages
 
-Landing (public home at `/` for logged-out visitors, links to login/sign-up), Login (+ resend verification), Register, ForgotPassword, ResetPassword,
+Landing (public home at `/` for logged-out visitors, links to login/sign-up), Privacy Policy and Terms (`/privacy`, `/terms`, public), Login (+ resend verification and Continue with Google), Register, ForgotPassword, ResetPassword,
 Onboarding, Roadmaps (role roadmaps: list → top-to-bottom graph of sections with topics branching off (numbered list on phones), topic dialog with resources, status and a practice-questions link; dashboard links to the one for the user's field), Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
 checklist, domain practice questions — latest questions, quick actions; old
 `/prep` redirects here), Sandbox (system

@@ -599,6 +599,26 @@ def test_activity_recorded_once_per_day_on_writes_only():
         act._recorded.clear()
 
 
+def test_get_me_creates_profile_on_first_google_sign_in():
+    from types import SimpleNamespace as NS
+    from src.services import users_service as us
+    log, rows = [], iter([None, {"id": UID, "onboarding_complete": False}])
+    saved = (us.supabase, us.maybe_row)
+    us.supabase = NS(table=lambda name: _FakeQuery(log, []))
+    us.maybe_row = lambda q: next(rows)
+    try:
+        assert us.get_me({"sub": UID, "email": "New@Example.test"})["data"]["id"] == UID
+        upsert = [a for n, a in log if n == "upsert"]
+        assert upsert == [({"id": UID, "email": "new@example.test", "role": "user", "onboarding_complete": False},)]
+        log.clear(); us.maybe_row = lambda q: {"id": UID}
+        us.get_me({"sub": UID, "email": "x@example.test"})
+        assert not any(n == "upsert" for n, _ in log)  # existing users are never rewritten
+        us.maybe_row = lambda q: None
+        raises(AppError, us.get_me, {"sub": UID})      # no email in the token: no row made
+    finally:
+        us.supabase, us.maybe_row = saved
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

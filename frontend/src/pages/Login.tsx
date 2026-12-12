@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, Flex, Text, TextField } from "@radix-ui/themes";
 import { useAuth } from "../auth";
 import { api } from "../api";
-import { AuthShell, Field, Notice, RLink, PasswordInput } from "../components/ui";
+import { AuthShell, Field, GoogleButton, Notice, RLink, PasswordInput } from "../components/ui";
 
 export default function Login() {
   const { login } = useAuth();
@@ -58,6 +58,7 @@ export default function Login() {
           <Button size="3" loading={busy}>Log in</Button>
         </Flex>
       </form>
+      <GoogleButton />
       <Text as="p" size="2" color="gray" mt="4">
         No account? <RLink to="/register">Register</RLink> · <RLink to="/forgot-password">Forgot password?</RLink>
       </Text>

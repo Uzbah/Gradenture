@@ -90,7 +90,7 @@ auto-reload when `NODE_ENV=development`). Swagger: `/docs`.
 ## Implemented
 
 Auth (register/login/logout/forgot/reset, email verification, `POST /auth/refresh`
-session refresh), onboarding (also the profile update), `GET /users/me/submissions`
+session refresh; Google sign-in goes straight to Supabase Auth from the browser, and the first `GET /users/me` creates the `public.users` row), onboarding (also the profile update), `GET /users/me/submissions`
 (own content in every status), `POST /users/me/tour-seen` (welcome tour done), daily streak (`GET /users/me/streak`; any signed-in write marks the day active, recorded in `get_current_user`), questions (submit/list/filter/upvote/flag,
 owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit), companies (user-submitted,
 admin-approved), applications tracker, prep roadmaps + preparedness score
@@ -130,7 +130,6 @@ the user's JWT on sign-in/refresh.
   add/remove topics on their own prep checklist (`prep_topic_overrides`).
   The dashboard preparedness score still comes from the prep checklist, not
   the role roadmap; merge them once students have used the roadmap.
-- **Google OAuth** (PRD 5.1.1) — email/password only today.
 - **Sandbox follow-ups** (agreed, not built): AI-generated problems and AI review
   of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for
   `design_problems` (today: add rows by migration).

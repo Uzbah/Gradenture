@@ -9,6 +9,14 @@ from src.utils.sanitize import clean_text
 def get_me(user: dict) -> dict:
     user_id = user["sub"]
     row = maybe_row(supabase.table("users").select("*").eq("id", user_id))
+    if not row and user.get("email"):
+        # First Google sign-in: Supabase Auth made the account, but only /auth/register
+        # creates our profile row. ignore_duplicates: two tabs racing here are both fine.
+        supabase.table("users").upsert(
+            {"id": user_id, "email": user["email"].lower(), "role": "user", "onboarding_complete": False},
+            on_conflict="id", ignore_duplicates=True,
+        ).execute()
+        row = maybe_row(supabase.table("users").select("*").eq("id", user_id))
     if not row:
         raise AppError(404, {"error": "User not found"})
     return {"data": row}

@@ -16,7 +16,8 @@ The dev project is `bbwoasmiqxuasjokmrpe` (live). For a fresh environment:
 1. Create a project at [supabase.com](https://supabase.com)
 2. Run all migrations in `supabase/migrations/` in filename order by pasting each into the SQL editor (`supabase db push` needs `supabase migration repair` first; see `supabase/CLAUDE.md`)
 3. Fill in `backend/.env` and `frontend/.env` (keys below)
-4. Auth → URL Configuration: add `http://localhost:5173/reset-password` (or `<APP_URL>/reset-password` in prod) as a redirect URL
+4. Auth → URL Configuration: add `http://localhost:5173/reset-password` and `http://localhost:5173/auth/callback` (or the same paths on `<APP_URL>` in prod) as redirect URLs
+   - Optional, **Sign in with Google**: in Google Cloud Console create an OAuth client (Web application) with the authorized redirect URI `https://<project>.supabase.co/auth/v1/callback` (consent screen: External, scopes email/profile/openid, then Publish), and paste its client ID and secret into Supabase → Authentication → Providers → Google. To publish the consent screen (Google Auth Platform → Branding), use `<APP_URL>/privacy` and `<APP_URL>/terms` as the policy links and add both your app domain and `<project>.supabase.co` as authorized domains; leave the logo empty to skip brand verification. The button shows whenever `VITE_SUPABASE_URL` is set; the secret lives only in Supabase.
 5. Create your first super admin — register through the app, then in the SQL editor:
    ```sql
    UPDATE public.users SET role = 'super_admin' WHERE email = 'you@example.com';
@@ -101,7 +102,7 @@ npm install
 Copy `.env.example` to `.env` and fill in:
 
 ```
-VITE_SUPABASE_URL=           # currently unused by code, kept for future OAuth/Realtime
+VITE_SUPABASE_URL=           # https://<project>.supabase.co, for "Continue with Google" (empty = button hidden)
 VITE_SUPABASE_ANON_KEY=      # currently unused
 VITE_API_BASE_URL=http://localhost:3001/api/v1
 VITE_POSTHOG_KEY=            # optional: PostHog project API key (phc_...); empty = analytics off
@@ -172,12 +173,12 @@ instance is asleep. Supabase stays where it is.
    Render sets `PORT`; `main.py` reads it.
 2. **Vercel** → Add New → Project → this repo. Root directory `frontend`,
    framework Vite. Environment: `VITE_API_BASE_URL=https://<api>.onrender.com/api/v1`
-   (overrides `.env.production`), plus `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` to turn on
+   (overrides `.env.production`), `VITE_SUPABASE_URL` for Google sign-in, plus `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` to turn on
    PostHog (page views, web vitals, frontend errors, session replay). `frontend/vercel.json` sends every route to
    `index.html` so deep links and refreshes work.
 3. **Supabase** → Authentication → URL Configuration: Site URL
-   `https://<app>.vercel.app`; add `https://<app>.vercel.app/reset-password`
-   to Redirect URLs.
+   `https://<app>.vercel.app`; add `https://<app>.vercel.app/reset-password` and
+   `https://<app>.vercel.app/auth/callback` to Redirect URLs.
 4. **Keep it awake**: a free cron-job.org / UptimeRobot check on
    `https://<api>.onrender.com/api/v1/domains` every 10 minutes keeps Render
    from sleeping (one always-on service fits the 750 free hours/month) and

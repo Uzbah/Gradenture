@@ -205,6 +205,10 @@ export default function Landing() {
             <div className="l-footer-head">Account</div>
             <RouterLink to="/login">Log in</RouterLink><RouterLink to="/register">Sign up</RouterLink>
           </div>
+          <div>
+            <div className="l-footer-head">Legal</div>
+            <RouterLink to="/privacy">Privacy</RouterLink><RouterLink to="/terms">Terms</RouterLink>
+          </div>
         </div>
         <Text as="p" size="1" color="gray" className="l-copy">© {new Date().getFullYear()} Gradenture</Text>
       </footer>
