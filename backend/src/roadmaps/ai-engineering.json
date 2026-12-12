@@ -1,0 +1,982 @@
+{
+  "slug": "ai-engineering",
+  "title": "AI Engineer",
+  "domain": "data-science-ai",
+  "description": "From ML basics to transformers, LLMs, RAG and serving with FastAPI: what AI engineering interviews ask, in the order to learn it.",
+  "reviewed": "2026-12-12",
+  "sections": [
+    {
+      "id": "foundations",
+      "title": "AI, ML and deep learning",
+      "intro": "Every AI interview opens here. Get the vocabulary exact before anything else.",
+      "nodes": [
+        {
+          "id": "ai-ml-dl",
+          "title": "AI vs ML vs deep learning",
+          "priority": "must",
+          "summary": "AI is the broad goal: machines doing tasks that need human-like intelligence, including rule-based systems. Machine learning is the part of AI where the system learns patterns from data instead of following hand-written rules. Deep learning is the part of ML that uses neural networks with many layers; it learns its own features from raw data (pixels, text) and needs more data and compute. Each is a subset of the one before: AI ⊃ ML ⊃ DL. LLMs sit inside deep learning.",
+          "topics": [
+            "AI ⊃ ML ⊃ deep learning",
+            "Rules vs learned patterns",
+            "Hand-made features vs learned features",
+            "Where LLMs and generative AI fit"
+          ],
+          "search": "difference between AI ML and deep learning",
+          "resources": [
+            {
+              "title": "Google: Machine Learning Crash Course",
+              "url": "https://developers.google.com/machine-learning/crash-course"
+            }
+          ]
+        },
+        {
+          "id": "supervised-unsupervised",
+          "title": "Supervised vs unsupervised learning",
+          "priority": "must",
+          "summary": "Supervised learning trains on labelled examples (input + correct answer) and learns to predict the label: classification (spam or not) and regression (house price). Unsupervised learning gets no labels and finds structure on its own: clustering (k-means customer segments), dimensionality reduction (PCA) and anomaly detection. Also know semi-supervised (few labels), self-supervised (labels made from the data itself, which is how LLMs are pretrained: predict the next word) and reinforcement learning (learn from rewards).",
+          "topics": [
+            "Labelled vs unlabelled data",
+            "Classification and regression",
+            "Clustering and PCA",
+            "Self-supervised: how LLMs pretrain",
+            "Reinforcement learning in one line"
+          ],
+          "search": "supervised and unsupervised learning"
+        },
+        {
+          "id": "ml-workflow",
+          "title": "The ML project lifecycle",
+          "priority": "must",
+          "summary": "Frame the problem and the metric, collect and clean data, split it into train, validation and test sets, train a baseline, improve it, evaluate on the untouched test set, deploy, then monitor for drift and retrain. Interviewers want to hear that you start with a simple baseline and that the test set is used once, at the end.",
+          "topics": [
+            "Problem framing and success metric",
+            "Train / validation / test split",
+            "Baseline first",
+            "Deploy, monitor, retrain"
+          ]
+        },
+        {
+          "id": "overfitting",
+          "title": "Overfitting, underfitting and regularization",
+          "priority": "must",
+          "summary": "Overfitting: the model memorises the training data and fails on new data (low training error, high validation error). Underfitting: too simple to learn the pattern. This is the bias-variance trade-off. Fixes for overfitting: more data, simpler model, regularization (L1/L2, dropout), early stopping and cross-validation to measure it honestly.",
+          "topics": [
+            "Bias-variance trade-off",
+            "L1 vs L2 regularization",
+            "Dropout and early stopping",
+            "k-fold cross-validation"
+          ],
+          "search": "overfitting"
+        },
+        {
+          "id": "metrics",
+          "title": "Evaluation metrics",
+          "priority": "must",
+          "summary": "Accuracy misleads on imbalanced data (99% accuracy by always saying 'not fraud'). Know the confusion matrix, precision (of what I flagged, how much was right), recall (of what was there, how much I found), F1 and ROC-AUC for classification; MAE, MSE/RMSE and R² for regression. Say which one fits the business cost of each mistake.",
+          "topics": [
+            "Confusion matrix",
+            "Precision vs recall vs F1",
+            "ROC-AUC",
+            "MAE, RMSE, R²"
+          ],
+          "search": "precision and recall",
+          "resources": [
+            {
+              "title": "Google: accuracy, precision, recall",
+              "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+            }
+          ]
+        },
+        {
+          "id": "classic-algorithms",
+          "title": "Classic ML algorithms",
+          "priority": "good",
+          "summary": "Be able to explain in two sentences each and say when you would pick it: linear and logistic regression, decision trees, random forests, gradient boosting (XGBoost, LightGBM), k-nearest neighbours, SVM and k-means. For tabular data gradient boosting usually beats deep learning.",
+          "topics": [
+            "Linear and logistic regression",
+            "Trees, random forest, gradient boosting",
+            "kNN and SVM",
+            "k-means"
+          ],
+          "resources": [
+            {
+              "title": "scikit-learn user guide",
+              "url": "https://scikit-learn.org/stable/user_guide.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "python-math",
+      "title": "Python and the maths underneath",
+      "intro": "You will code in Python in every round. The maths only needs to be intuitive, not proof-level.",
+      "nodes": [
+        {
+          "id": "python-for-ai",
+          "title": "Python for AI work",
+          "priority": "must",
+          "summary": "Comfortable Python (functions, classes, list/dict comprehensions, type hints, virtual environments), NumPy for arrays, pandas for tables and Jupyter for exploring. Expect a small coding task: load a CSV, clean it, compute something.",
+          "topics": [
+            "NumPy arrays and broadcasting",
+            "pandas: filter, group, merge",
+            "venv / pip / requirements.txt",
+            "Type hints"
+          ],
+          "resources": [
+            {
+              "title": "pandas: 10 minutes to pandas",
+              "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+            }
+          ]
+        },
+        {
+          "id": "linear-algebra",
+          "title": "Vectors, matrices and similarity",
+          "priority": "good",
+          "summary": "Embeddings are vectors and attention is matrix multiplication, so know vectors, matrices, the dot product and cosine similarity (the angle between two vectors: 1 = same direction = similar meaning). That is enough to explain RAG search and attention.",
+          "topics": [
+            "Dot product",
+            "Cosine similarity",
+            "Matrix multiplication shapes"
+          ],
+          "resources": [
+            {
+              "title": "3Blue1Brown: Essence of linear algebra",
+              "url": "https://www.3blue1brown.com/topics/linear-algebra"
+            }
+          ]
+        },
+        {
+          "id": "probability-stats",
+          "title": "Probability and statistics",
+          "priority": "good",
+          "summary": "Mean, variance, standard deviation, common distributions, conditional probability and Bayes' rule. Softmax turns a model's raw scores into probabilities that sum to 1; an LLM picks each next token from such a distribution.",
+          "topics": [
+            "Mean, variance, standard deviation",
+            "Normal distribution",
+            "Bayes' rule",
+            "Softmax"
+          ]
+        },
+        {
+          "id": "gradient-descent",
+          "title": "Loss functions and gradient descent",
+          "priority": "must",
+          "summary": "Training means minimising a loss (MSE for regression, cross-entropy for classification). Gradient descent nudges each weight against its gradient, scaled by the learning rate; backpropagation computes those gradients layer by layer with the chain rule. Too high a learning rate diverges, too low is slow.",
+          "topics": [
+            "Loss: MSE and cross-entropy",
+            "Gradient descent and learning rate",
+            "Backpropagation",
+            "SGD vs mini-batch"
+          ],
+          "search": "gradient descent",
+          "resources": [
+            {
+              "title": "3Blue1Brown: Neural networks",
+              "url": "https://www.3blue1brown.com/topics/neural-networks"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Data preprocessing",
+      "intro": "Models are only as good as their data. This step is asked about in almost every AI interview.",
+      "nodes": [
+        {
+          "id": "data-preprocessing",
+          "title": "The data preprocessing process",
+          "priority": "must",
+          "summary": "The steps, in order: 1) collect and understand the data (EDA: shapes, types, distributions); 2) clean it: handle missing values (drop or impute with mean/median/mode), remove duplicates, fix types and treat outliers; 3) transform: encode categories (one-hot, label encoding), scale numbers (normalization or standardization), and for text tokenize, lowercase, remove noise; 4) feature engineering; 5) split into train, validation and test. Fit every transform on the training set only, then apply it to the others, or you leak test data into training.",
+          "topics": [
+            "EDA first",
+            "Missing values, duplicates, outliers",
+            "Encoding categorical data",
+            "Scaling",
+            "Train/test split and data leakage"
+          ],
+          "search": "data preprocessing process",
+          "resources": [
+            {
+              "title": "scikit-learn: preprocessing data",
+              "url": "https://scikit-learn.org/stable/modules/preprocessing.html"
+            }
+          ]
+        },
+        {
+          "id": "normalization-standardization",
+          "title": "Normalization vs standardization",
+          "priority": "must",
+          "summary": "Both put features on a similar scale so that large-valued features don't dominate distance- and gradient-based models (kNN, SVM, neural networks). Normalization (min-max scaling) maps values into 0–1: (x − min) / (max − min); it is sensitive to outliers. Standardization (z-score) gives mean 0 and standard deviation 1: (x − mean) / std; it copes better with outliers and suits roughly normal data. Tree models don't need either. In deep learning, batch norm and layer norm apply the same idea inside the network.",
+          "topics": [
+            "Min-max formula",
+            "Z-score formula",
+            "Which models need scaling",
+            "Fit the scaler on train only",
+            "Batch norm vs layer norm"
+          ],
+          "search": "normalization and standardization"
+        },
+        {
+          "id": "feature-engineering",
+          "title": "Feature engineering",
+          "priority": "good",
+          "summary": "Creating better inputs from raw data: dates into day-of-week, text into counts or embeddings, ratios between columns, binning. Good features often beat a fancier model on tabular problems.",
+          "topics": [
+            "Derived and ratio features",
+            "Date and text features",
+            "Feature selection"
+          ]
+        },
+        {
+          "id": "imbalanced-data",
+          "title": "Imbalanced data",
+          "priority": "good",
+          "summary": "When one class is rare (fraud, defects), use a stratified split, judge with precision/recall or F1 rather than accuracy, and rebalance with class weights, undersampling or oversampling such as SMOTE.",
+          "topics": [
+            "Stratified split",
+            "Class weights",
+            "Over/undersampling, SMOTE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "title": "Deep learning",
+      "intro": "The building blocks every transformer and LLM is made of.",
+      "nodes": [
+        {
+          "id": "neural-networks",
+          "title": "Neural networks",
+          "priority": "must",
+          "summary": "A network is layers of neurons; each computes a weighted sum of its inputs plus a bias and passes it through an activation function (ReLU, sigmoid, tanh, softmax at the output). Without the non-linear activation, any stack of layers collapses into one linear function. The forward pass makes a prediction, the loss scores it, backpropagation updates the weights.",
+          "topics": [
+            "Neuron: weights, bias, activation",
+            "ReLU, sigmoid, softmax",
+            "Forward and backward pass",
+            "Why non-linearity matters"
+          ],
+          "search": "neural network"
+        },
+        {
+          "id": "training-dl",
+          "title": "Training deep networks",
+          "priority": "must",
+          "summary": "Epochs, batches and batch size; optimizers (SGD with momentum, Adam/AdamW); learning-rate schedules and warm-up; dropout, weight decay, batch normalization and early stopping against overfitting; vanishing/exploding gradients and why residual connections help.",
+          "topics": [
+            "Epoch vs batch vs iteration",
+            "Adam / AdamW",
+            "Dropout and batch norm",
+            "Vanishing gradients",
+            "GPU training basics"
+          ]
+        },
+        {
+          "id": "pytorch",
+          "title": "PyTorch",
+          "priority": "must",
+          "summary": "The framework most AI teams and research code use. Know tensors, autograd, nn.Module, Dataset/DataLoader and a plain training loop (forward, loss, backward, optimizer step, zero grad). Be ready to say how PyTorch differs from TensorFlow/Keras.",
+          "topics": [
+            "Tensors and autograd",
+            "nn.Module",
+            "DataLoader",
+            "The training loop"
+          ],
+          "resources": [
+            {
+              "title": "PyTorch: Learn the basics",
+              "url": "https://pytorch.org/tutorials/beginner/basics/intro.html"
+            }
+          ]
+        },
+        {
+          "id": "cnn-rnn",
+          "title": "CNNs, RNNs and why transformers replaced RNNs",
+          "priority": "good",
+          "summary": "CNNs slide learned filters over images and are still strong for vision. RNNs and LSTMs read a sequence one step at a time, which is slow (no parallelism) and forgets long-range context. Transformers look at all tokens at once through attention, train in parallel on GPUs and handle long context, so they replaced RNNs for language.",
+          "topics": [
+            "Convolutions and pooling",
+            "RNN and LSTM",
+            "Long-range dependency problem",
+            "Parallelism of transformers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transformers",
+      "title": "Transformers",
+      "intro": "The most-asked topic in AI engineering interviews. Be able to draw the architecture from memory.",
+      "nodes": [
+        {
+          "id": "tokenization",
+          "title": "Tokenization",
+          "priority": "must",
+          "summary": "Models read tokens, not words. A tokenizer splits text into sub-word pieces from a fixed vocabulary (BPE in GPT models, WordPiece in BERT, SentencePiece in Llama/T5) and maps each to an integer id. Sub-words let the model handle new or rare words ('unhappiness' → 'un', 'happi', 'ness'). Token count drives context-window limits, latency and API cost; roughly 1 token ≈ 4 English characters, and Urdu or Roman Urdu usually costs more tokens per word.",
+          "topics": [
+            "Why sub-word tokens",
+            "BPE, WordPiece, SentencePiece",
+            "Vocabulary and token ids",
+            "Special tokens",
+            "Context window and token cost"
+          ],
+          "search": "tokenization",
+          "resources": [
+            {
+              "title": "Hugging Face: tokenizers summary",
+              "url": "https://huggingface.co/docs/transformers/tokenizer_summary"
+            }
+          ]
+        },
+        {
+          "id": "embeddings",
+          "title": "Embeddings",
+          "priority": "must",
+          "summary": "An embedding is a dense vector of numbers that represents meaning: similar texts get vectors that point in similar directions (high cosine similarity). Inside a transformer each token id is looked up in an embedding matrix, then made contextual by the layers. Sentence/document embedding models (e.g. from OpenAI, Gemini or sentence-transformers) turn whole chunks into one vector, which is what semantic search and RAG store in a vector database. Older static embeddings: word2vec, GloVe.",
+          "topics": [
+            "Token embeddings vs sentence embeddings",
+            "Static (word2vec) vs contextual",
+            "Cosine similarity",
+            "Embedding dimensions",
+            "Used for search, RAG, clustering"
+          ],
+          "search": "embeddings"
+        },
+        {
+          "id": "what-is-transformer",
+          "title": "What is a transformer",
+          "priority": "must",
+          "summary": "A neural network architecture introduced in 'Attention Is All You Need' (2017). Instead of reading text word by word like an RNN, it processes all tokens in parallel and uses self-attention to let every token look at every other token and decide which ones matter for its meaning. It is the architecture behind BERT, GPT, Llama, Gemini and Claude, and is also used for images (ViT), speech and more.",
+          "topics": [
+            "Attention instead of recurrence",
+            "Parallel processing of tokens",
+            "Stacked layers",
+            "What it powers today"
+          ],
+          "search": "what is a transformer",
+          "resources": [
+            {
+              "title": "The Illustrated Transformer",
+              "url": "https://jalammar.github.io/illustrated-transformer/"
+            },
+            {
+              "title": "Attention Is All You Need (paper)",
+              "url": "https://arxiv.org/abs/1706.03762"
+            }
+          ]
+        },
+        {
+          "id": "self-attention-qkv",
+          "title": "Self-attention and the Q, K, V system",
+          "priority": "must",
+          "summary": "Each token's vector is multiplied by three learned matrices to get a Query (what I am looking for), a Key (what I contain) and a Value (what I pass on). Scores = Q·Kᵀ / √dₖ (scaling keeps softmax stable), softmax turns scores into weights, and the output is the weighted sum of the Values. So 'it' in 'the cat sat because it was tired' can attend strongly to 'cat'. Multi-head attention runs several of these in parallel so each head learns a different relation. Decoders add a causal mask so a token cannot see future tokens; cross-attention takes Q from the decoder and K, V from the encoder.",
+          "topics": [
+            "Q, K, V projections",
+            "Scaled dot-product formula",
+            "Softmax weights",
+            "Multi-head attention",
+            "Causal masking",
+            "Cross-attention"
+          ],
+          "search": "self attention mechanism QKV",
+          "resources": [
+            {
+              "title": "Andrej Karpathy: Let's build GPT",
+              "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY"
+            }
+          ]
+        },
+        {
+          "id": "transformer-components",
+          "title": "Key components of a transformer",
+          "priority": "must",
+          "summary": "1) Tokenizer and token embeddings; 2) positional encoding, because attention alone has no sense of order (sinusoidal, learned or RoPE); 3) multi-head self-attention; 4) a position-wise feed-forward network (two linear layers with an activation) applied to each token; 5) residual (skip) connections around each sub-layer; 6) layer normalization; 7) the stack of N identical layers; 8) the output head: a linear layer + softmax over the vocabulary to predict the next token.",
+          "topics": [
+            "Embeddings + positional encoding",
+            "Multi-head attention",
+            "Feed-forward network",
+            "Residual connections",
+            "Layer normalization",
+            "Linear + softmax output"
+          ],
+          "search": "components of a transformer"
+        },
+        {
+          "id": "transformer-layer",
+          "title": "What a layer (block) is in a transformer",
+          "priority": "must",
+          "summary": "One transformer layer is a block of two sub-layers: multi-head self-attention, then a feed-forward network, each wrapped in a residual connection and layer normalization. A decoder layer in an encoder-decoder model adds a third, cross-attention sub-layer. Identical layers are stacked (BERT-base 12, GPT-3 96); early layers capture syntax and nearby words, later layers more abstract meaning. Parameter counts and fine-tuning choices (e.g. freezing lower layers, LoRA on attention layers) are described per layer.",
+          "topics": [
+            "Attention sub-layer + FFN sub-layer",
+            "Add & norm",
+            "Stacking N layers",
+            "Pre-norm vs post-norm"
+          ],
+          "search": "layer in transformer"
+        },
+        {
+          "id": "encoder-decoder",
+          "title": "The encoder-decoder module",
+          "priority": "must",
+          "summary": "The original transformer has two halves. The encoder reads the whole input at once (bidirectional attention) and turns it into contextual vectors. The decoder generates the output one token at a time: masked self-attention over what it has written so far, plus cross-attention over the encoder's vectors, so every output token can look back at the relevant input. It suits tasks that map one sequence to another: translation, summarization, speech-to-text.",
+          "topics": [
+            "Encoder: bidirectional, understands input",
+            "Decoder: autoregressive, generates output",
+            "Cross-attention connects them",
+            "Seq2seq tasks"
+          ],
+          "search": "encoder decoder"
+        },
+        {
+          "id": "transformer-types",
+          "title": "Types of transformers",
+          "priority": "must",
+          "summary": "Encoder-only (BERT, RoBERTa): read text both ways, best for understanding — classification, named-entity recognition, embeddings for search. Decoder-only (GPT, Llama, Mistral, Claude, Gemini): predict the next token, best for generation and chat; most LLMs today are this type. Encoder-decoder (T5, BART, original transformer, Whisper): map an input sequence to an output sequence — translation, summarization. Also vision transformers (ViT) that treat image patches as tokens.",
+          "topics": [
+            "Encoder-only: BERT",
+            "Decoder-only: GPT, Llama",
+            "Encoder-decoder: T5, BART",
+            "Vision transformers"
+          ],
+          "search": "types of transformers encoder decoder",
+          "resources": [
+            {
+              "title": "Hugging Face LLM course: how transformers work",
+              "url": "https://huggingface.co/learn/llm-course/chapter1/4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llms",
+      "title": "Large language models",
+      "intro": "What AI engineers actually build with day to day.",
+      "nodes": [
+        {
+          "id": "what-are-llms",
+          "title": "What LLMs are",
+          "priority": "must",
+          "summary": "A large language model is a decoder-only transformer with billions of parameters, pretrained on huge amounts of text to predict the next token (self-supervised). It is then instruction-tuned and aligned with human feedback (RLHF/DPO) to follow requests. It generates text one token at a time by sampling from a probability distribution. Limits to mention: hallucination (confident but wrong), a knowledge cutoff, a fixed context window, cost and latency per token. Examples: GPT, Claude, Gemini, Llama, Mistral.",
+          "topics": [
+            "Next-token prediction",
+            "Pretraining → instruction tuning → RLHF",
+            "Parameters and context window",
+            "Hallucination and knowledge cutoff",
+            "Closed vs open-weight models"
+          ],
+          "search": "what are LLMs",
+          "resources": [
+            {
+              "title": "Hugging Face LLM course",
+              "url": "https://huggingface.co/learn/llm-course"
+            }
+          ]
+        },
+        {
+          "id": "generative-ai",
+          "title": "Generative AI",
+          "priority": "must",
+          "summary": "Generative models create new content — text, images, audio, video, code — by learning the distribution of their training data, while discriminative models only classify or predict a label. Families: LLMs for text and code, diffusion models for images (Stable Diffusion, DALL·E), GANs and VAEs (older image generation), and multimodal models that mix inputs. Typical business uses: chatbots, document Q&A with RAG, summarization, content and code generation.",
+          "topics": [
+            "Generative vs discriminative",
+            "LLMs, diffusion, GANs, VAEs",
+            "Multimodal models",
+            "Common products built on it"
+          ],
+          "search": "generative AI"
+        },
+        {
+          "id": "prompt-engineering",
+          "title": "Prompt engineering",
+          "priority": "must",
+          "summary": "Clear instructions, a system prompt for role and rules, few-shot examples, asking for step-by-step reasoning on hard tasks, and structured output (JSON with a schema) so code can parse it. Know sampling settings: temperature (randomness), top-p and max tokens. And know prompt injection: user or document text trying to override your instructions.",
+          "topics": [
+            "System vs user prompt",
+            "Zero-shot vs few-shot",
+            "Chain-of-thought",
+            "JSON / structured output",
+            "Temperature and top-p",
+            "Prompt injection"
+          ],
+          "search": "prompt engineering",
+          "resources": [
+            {
+              "title": "Prompt Engineering Guide",
+              "url": "https://www.promptingguide.ai/"
+            }
+          ]
+        },
+        {
+          "id": "llm-apis",
+          "title": "Using LLM APIs and open models",
+          "priority": "must",
+          "summary": "Hosted APIs (OpenAI, Anthropic Claude, Google Gemini) vs open-weight models you run yourself (Llama, Mistral, Qwen via Hugging Face, Ollama or vLLM). Know tokens and pricing, rate limits and retries, streaming responses, tool/function calling, and keeping API keys in environment variables, never in code.",
+          "topics": [
+            "Hosted vs self-hosted",
+            "Tokens, pricing, rate limits",
+            "Streaming",
+            "Function / tool calling",
+            "API keys in env vars"
+          ]
+        },
+        {
+          "id": "llm-fine-tuning",
+          "title": "LLM fine-tuning",
+          "priority": "must",
+          "summary": "Fine-tuning continues training a pretrained model on a smaller, task-specific dataset so it learns a style, format or domain behaviour. Types: supervised fine-tuning (SFT) on prompt–answer pairs; preference tuning (RLHF, DPO) to align with what people prefer. Full fine-tuning updates every weight and needs lots of GPU memory; parameter-efficient fine-tuning (PEFT) such as LoRA trains small low-rank adapter matrices, and QLoRA does it on a 4-bit quantized model so it fits on one GPU. Steps: prepare clean data in chat format, pick a base model, train with LoRA, evaluate on a held-out set, merge or serve the adapter. Rule of thumb: prompt first, use RAG for knowledge that changes, fine-tune for behaviour and format.",
+          "topics": [
+            "SFT vs RLHF / DPO",
+            "Full fine-tuning vs PEFT",
+            "LoRA and QLoRA",
+            "Dataset preparation",
+            "Fine-tuning vs RAG vs prompting",
+            "Catastrophic forgetting"
+          ],
+          "search": "LLM fine-tuning",
+          "resources": [
+            {
+              "title": "Hugging Face PEFT docs",
+              "url": "https://huggingface.co/docs/peft/index"
+            },
+            {
+              "title": "LoRA paper",
+              "url": "https://arxiv.org/abs/2106.09685"
+            }
+          ]
+        },
+        {
+          "id": "llm-evaluation",
+          "title": "Evaluating LLM output",
+          "priority": "good",
+          "summary": "LLM output can't be checked with accuracy alone. Build a small test set of real questions with expected answers, check for hallucination and grounding, use LLM-as-a-judge with a clear rubric, track latency and cost per request, and rerun the set whenever you change the prompt or model.",
+          "topics": [
+            "Golden test set",
+            "Hallucination and grounding",
+            "LLM-as-a-judge",
+            "Latency and cost tracking"
+          ]
+        },
+        {
+          "id": "cold-hot-start",
+          "title": "Cold start vs hot (warm) start",
+          "priority": "good",
+          "summary": "Ask which meaning they want, then answer both. 1) Serving: a cold start is the first request after a model server or serverless function spins up — it must load the model weights into (GPU) memory and initialise, so it is slow; a hot/warm start reuses an already-loaded instance and is fast. Fix cold starts by keeping minimum replicas warm, preloading models at startup, and smaller or quantized models. 2) Recommender systems: the cold-start problem is a new user or item with no history; handle it with content-based features, popularity defaults or onboarding questions. 3) Training: a warm start initialises from previously trained weights instead of random ones.",
+          "topics": [
+            "Cold vs warm model serving",
+            "Keeping instances warm",
+            "Recommender cold-start problem",
+            "Warm-start training"
+          ],
+          "search": "cold and hot start"
+        }
+      ]
+    },
+    {
+      "id": "rag",
+      "title": "Retrieval-augmented generation (RAG)",
+      "intro": "The most common AI engineering project in industry. Expect to explain it end to end.",
+      "nodes": [
+        {
+          "id": "rag-how-it-works",
+          "title": "What RAG is and how it works",
+          "priority": "must",
+          "summary": "An LLM doesn't know your private or recent data and may hallucinate. RAG fixes that by retrieving relevant text and putting it in the prompt. Indexing (offline): load documents, split them into chunks, embed each chunk, store the vectors with the text in a vector database. Query (online): embed the user's question, retrieve the top-k most similar chunks (optionally rerank them), build a prompt with those chunks as context plus the question, and the LLM answers grounded in them, ideally with citations. Benefits: fresh, private knowledge without retraining, fewer hallucinations, sources you can show.",
+          "topics": [
+            "Why LLMs need retrieval",
+            "Indexing: load, chunk, embed, store",
+            "Query: embed, retrieve, augment, generate",
+            "Citations",
+            "RAG vs fine-tuning"
+          ],
+          "search": "RAG",
+          "resources": [
+            {
+              "title": "RAG paper (Lewis et al.)",
+              "url": "https://arxiv.org/abs/2005.11401"
+            }
+          ]
+        },
+        {
+          "id": "rag-components",
+          "title": "Components of RAG",
+          "priority": "must",
+          "summary": "Document loaders (PDF, web, DB), a text splitter/chunker, an embedding model, a vector store, a retriever (similarity or hybrid search, top-k), an optional reranker, a prompt template that injects the context, the LLM (generator), and an output parser. Around them: metadata filters, caching and an evaluation set.",
+          "topics": [
+            "Loader and chunker",
+            "Embedding model",
+            "Vector store and retriever",
+            "Reranker",
+            "Prompt template and LLM",
+            "Evaluation"
+          ],
+          "search": "components of RAG"
+        },
+        {
+          "id": "vector-databases",
+          "title": "Vector databases",
+          "priority": "must",
+          "summary": "A database built to store embeddings and find the nearest ones to a query vector fast. Exact search compares against every vector, which is too slow at scale, so they use approximate nearest-neighbour (ANN) indexes such as HNSW or IVF. They support cosine, dot-product or Euclidean similarity and filtering on metadata. Examples: Pinecone, Weaviate, Qdrant, Milvus, Chroma, pgvector (Postgres extension); FAISS is a library rather than a database.",
+          "topics": [
+            "Why normal DBs aren't enough",
+            "ANN indexes: HNSW, IVF",
+            "Similarity metrics",
+            "Metadata filtering",
+            "Pinecone, Qdrant, Chroma, pgvector, FAISS"
+          ],
+          "search": "vector database",
+          "resources": [
+            {
+              "title": "Pinecone: what is a vector database",
+              "url": "https://www.pinecone.io/learn/vector-database/"
+            },
+            {
+              "title": "pgvector",
+              "url": "https://github.com/pgvector/pgvector"
+            }
+          ]
+        },
+        {
+          "id": "chunking-retrieval",
+          "title": "Chunking and better retrieval",
+          "priority": "good",
+          "summary": "Chunk size and overlap trade context against precision (a few hundred tokens with some overlap is a common start). Improve retrieval with hybrid search (keyword BM25 + vectors), reranking with a cross-encoder, query rewriting, and metadata filters.",
+          "topics": [
+            "Chunk size and overlap",
+            "Hybrid search (BM25 + vector)",
+            "Reranking",
+            "Query rewriting"
+          ]
+        },
+        {
+          "id": "rag-evaluation",
+          "title": "Evaluating a RAG system",
+          "priority": "good",
+          "summary": "Measure retrieval and generation separately: did the right chunks come back (context precision/recall), is the answer supported by them (faithfulness) and does it answer the question (answer relevance). Tools like RAGAS automate this.",
+          "topics": [
+            "Retrieval vs generation errors",
+            "Faithfulness",
+            "Answer relevance",
+            "RAGAS"
+          ],
+          "resources": [
+            {
+              "title": "RAGAS docs",
+              "url": "https://docs.ragas.io/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "LangChain, LangGraph and agents",
+      "intro": "The frameworks most job ads name. Know what each part is for, not every API.",
+      "nodes": [
+        {
+          "id": "langchain-langgraph",
+          "title": "What LangChain and LangGraph are",
+          "priority": "must",
+          "summary": "LangChain is an open-source framework for building LLM applications from ready-made, swappable parts — models, prompts, retrievers, tools, output parsers — composed into chains (LCEL: prompt | model | parser). It suits linear pipelines such as RAG. LangGraph, from the same team, builds stateful, multi-step agents as a graph: nodes are steps (an LLM call or a tool), edges decide what runs next, and a shared state flows through. Graphs can loop and branch, save checkpoints, resume and pause for human approval. Use LangChain for straight pipelines, LangGraph when the flow needs loops, decisions or several agents.",
+          "topics": [
+            "LangChain: components and chains",
+            "LCEL pipe syntax",
+            "LangGraph: nodes, edges, state",
+            "Cycles, checkpoints, human-in-the-loop",
+            "When to use which"
+          ],
+          "search": "LangChain and LangGraph",
+          "resources": [
+            {
+              "title": "LangChain on GitHub",
+              "url": "https://github.com/langchain-ai/langchain"
+            },
+            {
+              "title": "LangGraph on GitHub",
+              "url": "https://github.com/langchain-ai/langgraph"
+            }
+          ]
+        },
+        {
+          "id": "langchain-components",
+          "title": "Components of LangChain",
+          "priority": "must",
+          "summary": "Models (chat models, LLMs, embedding models), prompt templates, output parsers / structured output, document loaders, text splitters, vector stores, retrievers, tools and agents, memory (chat history), chains built with LCEL runnables, and callbacks for tracing (LangSmith). Be ready to map each one to a step of a RAG pipeline.",
+          "topics": [
+            "Models and embeddings",
+            "Prompt templates",
+            "Output parsers",
+            "Loaders, splitters, vector stores, retrievers",
+            "Tools and agents",
+            "Memory",
+            "LCEL and LangSmith"
+          ],
+          "search": "components of LangChain"
+        },
+        {
+          "id": "agents-tools",
+          "title": "Agents and tool calling",
+          "priority": "must",
+          "summary": "An agent is an LLM in a loop that decides which tool to call (search, calculator, database, API), reads the result and continues until done (the ReAct pattern). It relies on the model's function/tool calling. Know the risks: loops, cost, wrong tool calls, prompt injection from tool output; and the guards: step limits, validation, human approval. MCP is a standard way to plug tools into models.",
+          "topics": [
+            "ReAct loop",
+            "Function / tool calling",
+            "Multi-agent setups",
+            "Guardrails and step limits",
+            "MCP"
+          ]
+        },
+        {
+          "id": "hugging-face",
+          "title": "Hugging Face",
+          "priority": "good",
+          "summary": "The hub for open models and datasets. Know the transformers library (pipeline, AutoTokenizer, AutoModel), datasets, and how to load and run a model locally or fine-tune it with PEFT.",
+          "topics": [
+            "Model hub",
+            "pipeline()",
+            "AutoTokenizer / AutoModel",
+            "datasets"
+          ],
+          "resources": [
+            {
+              "title": "Hugging Face Transformers docs",
+              "url": "https://huggingface.co/docs/transformers/index"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serving",
+      "title": "Serving AI: APIs and production",
+      "intro": "A model nobody can call is a notebook. Most AI engineer roles are half backend.",
+      "nodes": [
+        {
+          "id": "rest-apis",
+          "title": "RESTful APIs",
+          "priority": "must",
+          "summary": "REST is a style for web APIs: everything is a resource with a URL (/users/42), HTTP methods say the action (GET read, POST create, PUT/PATCH update, DELETE remove), requests are stateless (each carries everything needed, e.g. an auth token), responses use status codes (200, 201, 400, 401, 404, 422, 500) and usually JSON. Also know idempotency (GET, PUT, DELETE are; POST isn't), versioning (/api/v1) and pagination.",
+          "topics": [
+            "Resources and URLs",
+            "HTTP methods",
+            "Status codes",
+            "Stateless requests",
+            "Idempotency",
+            "Versioning and pagination"
+          ],
+          "search": "RESTful APIs",
+          "resources": [
+            {
+              "title": "MDN: HTTP overview",
+              "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+            }
+          ]
+        },
+        {
+          "id": "fastapi",
+          "title": "What FastAPI is",
+          "priority": "must",
+          "summary": "A modern, fast Python web framework for building APIs, built on Starlette (web layer) and Pydantic (data validation). You write normal functions with type hints; FastAPI uses them to parse and validate requests, serialise responses and generate interactive OpenAPI docs at /docs automatically. It supports async for I/O-heavy work like calling LLM APIs, has dependency injection (Depends) for auth and DB sessions, and runs on an ASGI server such as Uvicorn. It is the common choice for serving ML models and LLM backends in Python.",
+          "topics": [
+            "Starlette + Pydantic",
+            "Type hints drive everything",
+            "Automatic docs at /docs",
+            "async / await",
+            "Depends() injection",
+            "Uvicorn"
+          ],
+          "search": "FastAPI",
+          "resources": [
+            {
+              "title": "FastAPI tutorial",
+              "url": "https://fastapi.tiangolo.com/tutorial/"
+            }
+          ]
+        },
+        {
+          "id": "fastapi-validation",
+          "title": "How FastAPI validates input",
+          "priority": "must",
+          "summary": "Declare the request body as a Pydantic model, and path and query parameters with type hints (plus Path/Query/Field constraints such as min_length, gt, le, regex). FastAPI parses the incoming JSON or parameters, converts types and validates them before your function runs. If anything fails it returns HTTP 422 Unprocessable Entity with a JSON list saying which field failed and why — your code never sees bad data. Custom rules go in @field_validator / @model_validator; response_model filters and validates what you send back.",
+          "topics": [
+            "Pydantic request models",
+            "Path / Query / Field constraints",
+            "Automatic 422 with error details",
+            "field_validator for custom rules",
+            "response_model for output"
+          ],
+          "search": "FastAPI input validation",
+          "resources": [
+            {
+              "title": "FastAPI: request body",
+              "url": "https://fastapi.tiangolo.com/tutorial/body/"
+            },
+            {
+              "title": "Pydantic docs",
+              "url": "https://docs.pydantic.dev/latest/"
+            }
+          ]
+        },
+        {
+          "id": "docker-deploy",
+          "title": "Docker and deployment",
+          "priority": "must",
+          "summary": "Package the API and model in a Docker image so it runs the same everywhere; pass secrets as environment variables; deploy to a cloud VM, container service or serverless platform. Know CPU vs GPU inference and how model size affects memory and cold starts.",
+          "topics": [
+            "Dockerfile basics",
+            "Environment variables for secrets",
+            "CPU vs GPU inference",
+            "Cloud deployment options"
+          ],
+          "resources": [
+            {
+              "title": "Docker: get started",
+              "url": "https://docs.docker.com/get-started/"
+            }
+          ]
+        },
+        {
+          "id": "scalability",
+          "title": "Making a system scalable so it doesn't crash",
+          "priority": "must",
+          "summary": "Make services stateless and scale horizontally: several instances behind a load balancer, with autoscaling on CPU, memory or queue length. Cache hot results (Redis; cache embeddings and repeated LLM answers). Move slow work such as LLM calls and document ingestion to a queue with background workers (Celery, RabbitMQ, Redis) instead of blocking requests. Protect the system with rate limiting, timeouts, retries with exponential backoff and circuit breakers for failing dependencies. Scale the database with indexes, connection pooling and read replicas. Batch model inference. Add health checks, monitoring and alerts, and load-test before launch to find the breaking point.",
+          "topics": [
+            "Horizontal vs vertical scaling",
+            "Load balancer and autoscaling",
+            "Caching",
+            "Queues and background workers",
+            "Rate limits, timeouts, retries, circuit breakers",
+            "Database scaling",
+            "Monitoring and load testing"
+          ],
+          "search": "scalable system",
+          "resources": [
+            {
+              "title": "System Design Primer",
+              "url": "https://github.com/donnemartin/system-design-primer"
+            }
+          ]
+        },
+        {
+          "id": "mlops",
+          "title": "MLOps and monitoring",
+          "priority": "good",
+          "summary": "Track experiments and model versions (MLflow, Weights & Biases), automate training and deployment with CI/CD, and monitor in production: data and model drift, latency, error rate and cost per request; for LLM apps, trace each call (LangSmith or similar).",
+          "topics": [
+            "Experiment tracking",
+            "Model registry and versions",
+            "Drift monitoring",
+            "LLM tracing and cost"
+          ],
+          "resources": [
+            {
+              "title": "MLflow docs",
+              "url": "https://mlflow.org/docs/latest/index.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "beyond",
+      "title": "Adjacent topics interviewers ask",
+      "intro": "Not core AI engineering, but they come up, especially at companies that do several kinds of projects.",
+      "nodes": [
+        {
+          "id": "augmented-reality",
+          "title": "Augmented reality (AR)",
+          "priority": "optional",
+          "summary": "AR overlays digital content on the real world in real time, through a phone camera or a headset (e.g. Snapchat filters, IKEA Place, Pokémon Go, Apple Vision Pro, HoloLens). Virtual reality (VR) replaces the real world completely; mixed reality (MR) lets virtual objects interact with real ones. AI's role in AR is computer vision: detecting surfaces and objects, tracking position (SLAM) and recognising faces or hands so the overlay sticks in place.",
+          "topics": [
+            "AR vs VR vs MR",
+            "Phone and headset AR",
+            "Computer vision and SLAM in AR",
+            "Common uses"
+          ],
+          "search": "augmented reality"
+        },
+        {
+          "id": "computer-vision",
+          "title": "Computer vision basics",
+          "priority": "optional",
+          "summary": "Image classification, object detection (YOLO), segmentation and OCR; CNNs and vision transformers; OpenCV for image processing. Useful for AR, document AI and multimodal LLM work.",
+          "topics": [
+            "Classification, detection, segmentation",
+            "YOLO",
+            "OpenCV",
+            "OCR"
+          ]
+        },
+        {
+          "id": "responsible-ai",
+          "title": "Responsible and secure AI",
+          "priority": "good",
+          "summary": "Bias in training data, privacy and personal data in prompts and logs, prompt injection and data leakage through LLM apps, and content safety. Mention how you would guard a real product: input/output filters, no secrets in prompts, logging without personal data.",
+          "topics": [
+            "Bias and fairness",
+            "Privacy and PII",
+            "Prompt injection",
+            "Guardrails"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "getting-hired",
+      "title": "Getting hired",
+      "intro": "Turn what you learned into interviews and an offer.",
+      "nodes": [
+        {
+          "id": "ai-portfolio",
+          "title": "A deployed RAG project",
+          "priority": "must",
+          "summary": "One project that covers most of this roadmap: a document Q&A or chatbot with a FastAPI backend, a vector database, an LLM, a small evaluation set and a clear README with an architecture diagram. Deploy it with a public demo link and put it at the top of your CV.",
+          "topics": [
+            "FastAPI + vector DB + LLM",
+            "Evaluation set and results",
+            "README with architecture",
+            "Live demo link"
+          ]
+        },
+        {
+          "id": "explain-projects",
+          "title": "Explaining your projects",
+          "priority": "must",
+          "summary": "For your FYP and each project, be ready to say the problem, the data, why you chose that model or approach, the metric and result, what failed and what you would change. Interviewers dig into one project for 10–15 minutes.",
+          "topics": [
+            "Problem → data → model → metric",
+            "Trade-offs you made",
+            "What you'd do differently"
+          ]
+        },
+        {
+          "id": "ai-interview-format",
+          "title": "What AI interviews look like",
+          "priority": "good",
+          "summary": "Usually a concept round (the questions in this roadmap: RAG, transformers, LLMs, preprocessing), a Python coding round, often a take-home task such as building a small RAG chatbot or API in a few days, sometimes a light system-design discussion, then HR.",
+          "topics": [
+            "Concept round",
+            "Python / DSA round",
+            "Take-home RAG or API task",
+            "System design light",
+            "HR round"
+          ]
+        },
+        {
+          "id": "behavioural",
+          "title": "Behavioural questions",
+          "priority": "good",
+          "summary": "Use STAR (situation, task, action, result) for teamwork, deadlines, conflict and failure questions. Prepare three stories from projects or internships you can reuse.",
+          "topics": [
+            "STAR method",
+            "Three reusable stories",
+            "Questions to ask them"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -125,7 +125,7 @@ the user's JWT on sign-in/refresh.
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
 - **Roadmaps in DB** — default prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); role roadmaps are
-  JSON files in `src/roadmaps/` (only QA so far). Move both to admin-curated
+  JSON files in `src/roadmaps/` (QA Engineer and AI Engineer, the latter shown as "your field" to Data Science & AI users). Move both to admin-curated
   tables when content needs editing without a deploy. Users can already
   add/remove topics on their own prep checklist (`prep_topic_overrides`).
   The dashboard preparedness score still comes from the prep checklist, not
