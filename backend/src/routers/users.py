@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from src.dependencies.auth import get_current_user
 from src.dependencies.rate_limit import limiter, user_rate_key
 from src.schemas.user import OnboardingSchema
-from src.services import users_service
+from src.services import activity_service, users_service
 
 router = APIRouter(tags=["Users"])
 
@@ -18,6 +18,11 @@ def get_me(user: Annotated[dict, Depends(get_current_user)]) -> dict:
 @router.get("/users/me/submissions")
 def get_my_submissions(user: Annotated[dict, Depends(get_current_user)]) -> dict:
     return users_service.get_my_submissions(user)
+
+
+@router.get("/users/me/streak")
+def get_streak(user: Annotated[dict, Depends(get_current_user)]) -> dict:
+    return activity_service.get_streak(user)
 
 
 @router.post("/users/me/tour-seen")

@@ -187,6 +187,14 @@ export interface RoadmapNode {
   topics?: string[];
   resources?: { title: string; url: string }[];
   search?: string; // query for "Practise questions"; defaults to the title
+  community?: boolean; // an approved user contribution, not part of the reviewed file
+}
+// A pending user-proposed roadmap topic, as the admin queue sees it.
+export interface RoadmapContribution {
+  id: string; roadmap: string; section_id: string; after_node: string | null;
+  title: string; summary: string; priority: RoadmapNode["priority"]; topics: string[];
+  resource_title: string | null; resource_url: string | null; created_at: string;
+  roadmap_title: string; section_title: string; after_title: string | null;
 }
 export interface Roadmap {
   slug: string; title: string; description: string; reviewed: string;
@@ -203,6 +211,9 @@ export interface PlatformIssue {
 }
 // GET /admin/health — checks for problems that never log an error.
 export interface HealthCheck { key: string; label: string; ok: boolean; detail: string }
+
+// GET /users/me/streak — days counted in Pakistan time; week = Monday..Sunday of this week.
+export interface Streak { current: number; best: number; active_today: boolean; week: boolean[]; today_index: number }
 
 // Feedback to the developers (POST /feedback/; admins: GET/PATCH /admin/feedback).
 export interface Feedback {

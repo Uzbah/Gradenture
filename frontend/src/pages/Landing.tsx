@@ -3,6 +3,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Icon from "../components/Icon";
 import { RLink, Tag } from "../components/ui";
+import { ThemeToggle } from "../theme";
 
 // Public home page for logged-out visitors (App.tsx renders it at "/").
 // Layout follows a Mintlify-style framed column: full-width bands separated by
@@ -39,7 +40,8 @@ export default function Landing() {
             <a href="#how">How it works</a>
             <a href="#trust">Trust</a>
           </nav>
-          <Flex gap="2">
+          <Flex gap="2" align="center">
+            <ThemeToggle />
             <Button asChild variant="outline" color="gray"><RouterLink to="/login">Log in</RouterLink></Button>
             <Button asChild><RouterLink to="/register">Sign up</RouterLink></Button>
           </Flex>

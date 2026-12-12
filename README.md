@@ -191,7 +191,7 @@ RAM and restarts on each deploy (in-memory rate limits reset).
 - **Auth & onboarding** — email/password + verification, forgot/reset password, domain/skill/goal/university wizard, then a one-time animated welcome tour of each section (replay from Profile)
 - **Community intel** — crowd-sourced interview questions and company reviews, filterable by domain/company/difficulty/type, upvotes, flagging, anonymous submissions; everything gated behind admin moderation
 - **Opportunity tracker** — 5-column kanban (Applied / Interview / Offer / Rejected / Closed)
-- **Interview prep** — per-domain topic roadmaps with a preparedness score (progress ring)
+- **Interview prep** — per-domain topic roadmaps with a preparedness score (progress ring), and a daily streak on the dashboard
 - **AI resume analyzer** — PDF/DOCX upload + optional job description → score, strengths, weaknesses, keyword gaps (3/hr)
 - **Admin panel** — moderation queue (approve / reject / request edit), user management, role assignment (super admin), issues log + health checks (super admins get emailed about new issues)
 
@@ -237,6 +237,7 @@ supabase/migrations/         # SQL migrations (run in filename order)
 | GET | `/api/v1/users/me` | JWT | Current user |
 | GET | `/api/v1/users/me/submissions` | JWT | Own questions + reviews, all statuses |
 | POST | `/api/v1/users/me/tour-seen` | JWT | Mark the welcome tour as seen |
+| GET | `/api/v1/users/me/streak` | JWT | Daily streak: current, best, this week (any write counts) |
 | PATCH | `/api/v1/users/onboarding` | JWT | Complete onboarding |
 | GET | `/api/v1/domains` | — | List domains |
 | GET | `/api/v1/questions` | — | List approved questions (filters) |

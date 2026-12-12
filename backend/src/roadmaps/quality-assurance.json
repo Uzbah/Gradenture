@@ -3,7 +3,7 @@
   "title": "QA Engineer",
   "domain": "quality-assurance",
   "description": "From manual testing to test automation: what SQA teams in Pakistan hire for, in the order to learn it.",
-  "reviewed": "2026-11-29",
+  "reviewed": "2026-12-12",
   "sections": [
     {
       "id": "foundations",
@@ -11,25 +11,28 @@
       "intro": "Testers work inside a delivery process. Know it before you test inside it.",
       "nodes": [
         {
-          "id": "sdlc", "title": "SDLC and its models", "priority": "must",
-          "summary": "The stages software goes through, from requirements to release, and the common models (Waterfall, V-model, Agile). Interviewers ask where testing fits in each.",
-          "topics": ["Waterfall", "V-model", "Agile", "Where testing starts in each"]
+          "id": "qa-vs-qc", "title": "What SQA is: QA vs QC vs testing", "priority": "must",
+          "summary": "Software Quality Assurance (SQA) is the set of processes that make sure software meets its requirements and quality standards, mainly by preventing defects: reviews, standards and a good process across the whole SDLC. QA is about the process and is preventive. Testing is about the product: it runs the software to find defects, and is one part of quality control (QC), which checks the finished product.",
+          "topics": ["SQA in one sentence", "QA: prevent defects (process)", "QC and testing: find defects (product)", "Testing is one activity inside QC"],
+          "search": "what is software quality assurance"
+        },
+        {
+          "id": "sdlc", "title": "SDLC: phases and models", "priority": "must",
+          "summary": "The SDLC (software development life cycle) is the process a team follows to build software. Its phases: requirement gathering and analysis, design, development, testing, deployment and maintenance. Models arrange those phases differently: Waterfall runs them once in order, the V-model pairs every build phase with a test phase, and Agile repeats all of them in short sprints. Interviewers ask where testing fits in each.",
+          "topics": ["Requirements and analysis", "Design", "Development", "Testing", "Deployment", "Maintenance", "Waterfall, V-model and Agile"],
+          "search": "phases of SDLC"
         },
         {
           "id": "stlc", "title": "STLC", "priority": "must",
-          "summary": "The software testing life cycle: requirement analysis, test planning, test case design, environment setup, execution and closure. A favourite first interview question.",
-          "topics": ["Entry and exit criteria", "Test closure report"]
+          "summary": "The STLC (software testing life cycle) is the set of steps testers follow inside the SDLC: requirement analysis (what can be tested), test planning (scope, effort, tools, risks), test case design, test environment setup, test execution (run the tests, log bugs) and test closure (summary report, lessons learned). Each phase has entry criteria (what must be ready to start) and exit criteria (what must be true to finish).",
+          "topics": ["Requirement analysis", "Test planning", "Test case design", "Environment setup", "Test execution", "Test closure", "Entry and exit criteria"],
+          "search": "STLC"
         },
         {
           "id": "agile-scrum", "title": "Agile and Scrum", "priority": "must",
           "summary": "Most teams here run two-week sprints. Know the ceremonies and what a tester does in each one.",
           "topics": ["Sprint planning", "Daily stand-up", "Review and retrospective", "User stories and acceptance criteria", "Definition of done"],
           "resources": [{ "title": "Atlassian: Scrum guide", "url": "https://www.atlassian.com/agile/scrum" }]
-        },
-        {
-          "id": "qa-vs-qc", "title": "QA vs QC vs testing", "priority": "good",
-          "summary": "Quality assurance improves the process, quality control checks the product, and testing is one activity inside QC. Short question, often asked.",
-          "search": "difference between QA and QC"
         },
         {
           "id": "testing-principles", "title": "The seven testing principles", "priority": "good",
@@ -44,20 +47,32 @@
       "intro": "The core of the job: deciding what to test and writing it down so anyone can run it.",
       "nodes": [
         {
+          "id": "manual-vs-automation", "title": "Manual vs automation testing", "priority": "must",
+          "summary": "Manual testing: a person runs the test steps and judges the result. It suits new features, exploratory and usability testing, and one-off checks. Automation testing: scripts and tools (Selenium, Cypress, Postman) run the steps and check the results. It suits regression suites that run again and again. Most teams use both: they automate stable, repeated flows and test new or changing features by hand.",
+          "topics": ["When manual testing is better", "When automation pays off", "The cost of writing and maintaining scripts"],
+          "search": "manual vs automation testing"
+        },
+        {
           "id": "test-levels", "title": "Test levels", "priority": "must",
           "summary": "Unit, integration, system and acceptance testing: who does each, and what each one catches.",
           "topics": ["Unit", "Integration", "System", "User acceptance (UAT)"]
         },
         {
           "id": "test-types", "title": "Test types", "priority": "must",
-          "summary": "Functional vs non-functional, plus the terms every interview uses: smoke, sanity, regression and retesting.",
-          "topics": ["Smoke vs sanity", "Regression vs retesting", "Functional vs non-functional", "Black box vs white box"],
+          "summary": "Functional testing checks what the system does (login, checkout); non-functional testing checks how well it does it (performance, security, usability). Regression testing re-runs existing tests after a change to make sure nothing that worked is now broken. Smoke testing is a quick, broad check that a new build is stable enough to test at all; sanity testing is a quick, narrow check that one fix or feature works. Retesting re-runs a failed test after its bug is fixed.",
+          "topics": ["Functional vs non-functional", "Smoke vs sanity", "Regression vs retesting", "Black box, white box and grey box"],
           "search": "smoke vs sanity testing"
         },
         {
+          "id": "requirements-to-tests", "title": "From requirements to test cases", "priority": "must",
+          "summary": "Read each requirement or user story and its acceptance criteria, and ask about anything unclear before you write a single test. List the scenarios first (the happy path, the errors, the edge cases), then break each scenario into test cases with steps, data and expected results. Link every test case back to its requirement in a traceability matrix so nothing is missed.",
+          "topics": ["Acceptance criteria", "Asking clarifying questions", "Scenarios first, then cases", "Positive, negative and edge cases"],
+          "search": "test cases from requirements"
+        },
+        {
           "id": "test-cases", "title": "Writing test cases and scenarios", "priority": "must",
-          "summary": "Clear steps, test data and expected results, positive and negative cases. Expect to write test cases live in an interview, for a login page or an ATM.",
-          "topics": ["Test scenario vs test case", "Positive and negative cases", "Preconditions and test data"],
+          "summary": "A test scenario is one thing to test, in one line: \"Check login with valid credentials\". A test case is the detailed check: ID, title, preconditions, steps, test data, expected result, actual result and status. One scenario usually becomes several test cases (valid login, wrong password, empty fields). Expect to write some live in an interview.",
+          "topics": ["Test scenario vs test case", "Test case fields", "Positive and negative cases", "Preconditions and test data"],
           "search": "write test cases for login page"
         },
         {
@@ -72,9 +87,10 @@
           "topics": ["Decision table testing", "State transition testing"]
         },
         {
-          "id": "exploratory", "title": "Exploratory testing", "priority": "must",
-          "summary": "Learning the product and testing it at the same time, guided by a goal (a charter) and a time box. This is how many real bugs get found.",
-          "topics": ["Test charters", "Session-based testing", "Error guessing"]
+          "id": "exploratory", "title": "Exploratory, ad-hoc and monkey testing", "priority": "must",
+          "summary": "Exploratory testing means learning the product and testing it at the same time, with a goal (a charter) and a time box. It finds bugs that scripted tests miss. Ad-hoc testing is the same idea with no plan at all. Monkey testing feeds the app random input (random clicks, taps and text) to see whether it crashes; tools such as Android's UI/Application Exerciser Monkey do it automatically.",
+          "topics": ["Test charters and time boxes", "Error guessing", "Ad-hoc testing", "Monkey testing"],
+          "search": "exploratory testing"
         },
         {
           "id": "test-plan", "title": "Test plans and strategy", "priority": "good",
@@ -89,25 +105,74 @@
       ]
     },
     {
+      "id": "common-features",
+      "title": "Testing common features",
+      "intro": "\"How would you test…?\" questions come up in almost every interview. Use these as worked examples.",
+      "nodes": [
+        {
+          "id": "test-login-page", "title": "Testing a login page", "priority": "must",
+          "summary": "Step by step: check the UI first (fields, labels, the password is masked, links such as Forgot password work), then a valid login. Then the errors: wrong username, wrong password, both wrong, either field empty. The message should not reveal which one was wrong (\"Invalid username or password\"). Then edge cases: extra spaces, case sensitivity, very long input, SQL-like input, the Enter key submits, the account locks after repeated failures, and after logout the back button does not show private pages.",
+          "topics": ["UI and field checks", "Valid login", "Wrong username or password", "Empty fields and edge cases", "Lockout, logout and session"],
+          "search": "test cases for login page"
+        },
+        {
+          "id": "test-forms", "title": "Testing forms and default values", "priority": "must",
+          "summary": "Check every default value matches the requirement (a pre-selected country, today's date, a ticked checkbox), that submitting without touching them saves exactly those values, and that the user can change or clear them. Then check validation: required fields, formats, minimum and maximum lengths, clear error messages, and that what was saved in the database is right (check it with SQL).",
+          "topics": ["Default values shown and saved", "Required fields and validation", "Field limits and formats", "Reset and cancel"],
+          "search": "form testing"
+        },
+        {
+          "id": "test-popups", "title": "Testing popups and alerts", "priority": "good",
+          "summary": "Check the popup opens at the right moment with the right text, every button (OK, Cancel, ×) does what it says, it closes with Esc or a click outside if it should, the page behind cannot be used while a modal is open, and it looks right on small screens. In automation, browser alerts need the tool's dialog API: switchTo().alert() in Selenium, cy.on('window:alert') in Cypress, page.on('dialog') in Playwright.",
+          "topics": ["When it opens and what it says", "Buttons and closing", "Focus and keyboard", "Browser alerts in automation"],
+          "search": "popup testing"
+        }
+      ]
+    },
+    {
       "id": "bugs",
       "title": "Bugs and the tools around them",
       "intro": "A bug nobody can reproduce never gets fixed. Reporting well is half the job.",
       "nodes": [
+        {
+          "id": "bug-terms", "title": "Error, bug, fault and failure", "priority": "must",
+          "summary": "An error (or mistake) is a human action, such as a developer misreading a requirement. It leaves a defect in the code, also called a bug or a fault. When that code runs and the software does the wrong thing, the user sees a failure. Not every defect causes a failure: the faulty code may never run.",
+          "topics": ["Error → defect → failure", "Bug, defect and fault mean the same", "A defect is not always a failure"],
+          "search": "difference between bug defect and failure"
+        },
         {
           "id": "bug-lifecycle", "title": "Bug life cycle", "priority": "must",
           "summary": "New, assigned, open, fixed, retest, verified, closed, plus reopened, deferred, duplicate and rejected. Be ready to draw it.",
           "search": "bug life cycle"
         },
         {
+          "id": "reproduce-bug", "title": "Reproducing a bug", "priority": "must",
+          "summary": "Note exactly what you did and the state you started from, then repeat it in a clean session. Narrow it down by changing one thing at a time (test data, browser, user role, environment) until you have the shortest set of steps that always triggers it. Check the Console and Network tabs for errors, note how often it happens (always, or 1 time in 5), and write those exact steps in the report.",
+          "topics": ["Start from a known state", "Change one thing at a time", "The shortest steps that always fail", "Console and network logs", "Bugs that happen only sometimes"],
+          "search": "steps to reproduce a bug"
+        },
+        {
           "id": "bug-reports", "title": "Writing bug reports", "priority": "must",
-          "summary": "Title, steps to reproduce, expected vs actual, environment and evidence. Know severity vs priority and give an example of each combination.",
-          "topics": ["Severity vs priority", "Steps to reproduce", "Screenshots, videos and logs"],
+          "summary": "A good bug report has a clear title, steps to reproduce, expected vs actual result, the environment (browser, device, build), severity, priority and evidence (screenshots, video, logs). Severity is how badly the bug hurts the system and is set by the tester. Priority is how soon it must be fixed and is set by the product owner or lead. In Jira, Priority is a built-in field (Highest to Lowest); severity is usually a custom field your team adds.",
+          "topics": ["Bug report fields", "Severity vs priority", "Crash on a rarely used page: high severity, low priority", "Company name misspelled on the home page: low severity, high priority", "Screenshots, videos and logs"],
           "search": "severity vs priority"
         },
         {
+          "id": "bug-triage", "title": "Prioritising bugs", "priority": "must",
+          "summary": "Judge each bug by impact (how many users, and how bad: data loss, payments, security, a blocked flow) and by urgency (the release date, a waiting client, whether a workaround exists). Crashes and blockers in core flows come first, cosmetic issues last. The final order is agreed in a triage meeting with the product owner and developers.",
+          "topics": ["Impact and urgency", "Blockers and core flows first", "Workarounds", "Triage meetings"],
+          "search": "how to prioritize bugs"
+        },
+        {
+          "id": "not-a-bug", "title": "When a developer says \"not a bug\"", "priority": "must",
+          "summary": "Stay calm and go back to the facts. Re-read the requirement or acceptance criteria and reproduce the bug again. Show your evidence (steps, screenshot, video, logs) and point to the line of the requirement it breaks. If the requirement is unclear, ask the product owner or business analyst to decide. If it is accepted as intended behaviour, close it or log it as an improvement. Keep it about the product, never the person.",
+          "topics": ["Check the requirement again", "Reproduce and show evidence", "Let the product owner decide", "Improvement vs bug"],
+          "search": "developer says not a bug"
+        },
+        {
           "id": "jira", "title": "Jira", "priority": "must",
-          "summary": "Where most teams track stories and bugs. Learn to file, link and search issues, and to read a sprint board.",
-          "topics": ["Issues and workflows", "Boards and sprints", "Filters"],
+          "summary": "Where most teams track stories and bugs. Learn to create a bug with the right fields (summary, steps, priority, severity if your team has it, attachments), link it to its story, move it through the workflow, and find issues with filters.",
+          "topics": ["Creating a bug", "Issues and workflows", "Boards and sprints", "Filters"],
           "resources": [{ "title": "Atlassian: Jira guides", "url": "https://www.atlassian.com/software/jira/guides" }]
         },
         {
@@ -173,14 +238,21 @@
         },
         {
           "id": "postman", "title": "Postman", "priority": "must",
-          "summary": "Send requests, organise them into collections, switch between environments and chain requests with variables.",
+          "summary": "Postman is a tool for testing APIs without a UI: you build GET, POST, PATCH and DELETE requests, send them and check the responses. Requests are organised into collections, environments switch between dev and staging, and variables chain one request's output into the next.",
           "topics": ["Collections", "Environments and variables", "Collection runner"],
           "resources": [{ "title": "Postman Learning Center", "url": "https://learning.postman.com/docs/introduction/overview/" }]
         },
         {
-          "id": "api-assertions", "title": "Assertions and scripts in Postman", "priority": "good",
-          "summary": "Small JavaScript tests that check status codes, response times and fields, so a collection becomes an automated test suite.",
-          "topics": ["pm.test and pm.expect", "Pre-request scripts", "Running collections with Newman"]
+          "id": "http-methods-testing", "title": "Testing GET, POST, PATCH and DELETE", "priority": "must",
+          "summary": "GET: check the status (200), the body and its fields, and a 404 for an item that does not exist. POST: send a valid body and expect 201 with the created item, then GET it to confirm it was saved; send missing or invalid fields and expect 400. PATCH: change one field, expect 200, then GET again to confirm only that field changed. DELETE: expect 200 or 204, then GET the item and expect 404. For every method also test without a token (401) and as the wrong user (403).",
+          "topics": ["GET: status, body, 404", "POST: 201, then GET to confirm", "PATCH: only the sent field changes", "DELETE: then GET returns 404", "401 and 403 for every method"],
+          "search": "API testing"
+        },
+        {
+          "id": "api-assertions", "title": "Assertions and scripts in Postman", "priority": "must",
+          "summary": "An assertion is a check that compares the actual result with the expected one and fails the test when they differ, for example \"status is 200\" or \"name equals Ali\". In Postman you write them in JavaScript with pm.test and pm.expect in the post-response script (once called the Tests tab), which runs after the response arrives. A pre-request script runs before the request is sent, for example to set a token.",
+          "topics": ["What an assertion is", "pm.test and pm.expect", "Pre-request vs post-response scripts", "Running collections with Newman"],
+          "search": "assertion"
         },
         {
           "id": "api-docs", "title": "Reading API docs (OpenAPI / Swagger)", "priority": "good",
@@ -245,8 +317,8 @@
         },
         {
           "id": "ui-framework", "title": "Learn one UI framework", "priority": "must",
-          "summary": "Selenium WebDriver is still the most requested in local job ads; Cypress and Playwright are growing fast. Learn one well and the others come quickly.",
-          "topics": ["Selenium WebDriver", "Cypress", "Playwright"],
+          "summary": "Selenium WebDriver is still the most requested in local job ads; Cypress and Playwright are growing fast. Cypress is a JavaScript tool for end-to-end testing of web apps: tests run inside the browser, it waits for elements automatically, and its runner shows every step so failures are easy to debug. It can also test APIs with cy.request. Learn one framework well and the others come quickly.",
+          "topics": ["Selenium WebDriver", "Cypress: what it is used for", "Playwright"],
           "resources": [
             { "title": "Selenium documentation", "url": "https://www.selenium.dev/documentation/" },
             { "title": "Cypress documentation", "url": "https://docs.cypress.io/" },
@@ -256,9 +328,16 @@
         },
         {
           "id": "pom", "title": "Page Object Model", "priority": "must",
-          "summary": "Keep each page's locators and actions in one class, so a UI change means one fix instead of fifty.",
+          "summary": "Page Object Model (POM) is a design pattern: each page gets a class that holds its locators and actions, such as LoginPage.login(user, password), and tests call those methods instead of touching locators. When the UI changes you fix one class instead of fifty tests, and the tests read like plain steps.",
+          "topics": ["One class per page", "Locators and actions in the page, assertions in the test", "Reuse across tests"],
           "resources": [{ "title": "Martin Fowler: PageObject", "url": "https://martinfowler.com/bliki/PageObject.html" }],
           "search": "page object model"
+        },
+        {
+          "id": "automate-login", "title": "Automating a login test", "priority": "must",
+          "summary": "Open the login page, type the username and password into fields found by stable locators, click Log in, then assert the result: the URL is now the dashboard and the user's name is shown. Add negative tests (a wrong password shows the error message). Keep credentials in config or environment variables, not in the test, and put the steps in a LoginPage page object. Other tests can log in once through the API and reuse the session to run faster.",
+          "topics": ["Locate fields, type, click", "Assert the URL and the welcome text", "Negative login tests", "Credentials outside the code", "Reusing a logged-in session"],
+          "search": "automate login"
         },
         {
           "id": "waits", "title": "Waits and flaky tests", "priority": "must",
@@ -326,13 +405,20 @@
         },
         {
           "id": "performance", "title": "Performance testing", "priority": "good",
-          "summary": "Load, stress and spike tests with JMeter or k6. Know response time, throughput and error rate.",
-          "topics": ["Load vs stress testing", "JMeter", "k6"],
+          "summary": "Load, stress and spike tests show how the system behaves when many people use it at once. Apache JMeter is a free tool that simulates many users sending requests (web pages, APIs, databases) and reports response time, throughput and error rate. k6 does the same with JavaScript scripts. Postman is for checking that each API works correctly; JMeter is for checking how it holds up under load.",
+          "topics": ["Load vs stress vs spike testing", "Response time, throughput, error rate", "JMeter vs Postman", "k6"],
           "resources": [
             { "title": "Apache JMeter user manual", "url": "https://jmeter.apache.org/usermanual/index.html" },
             { "title": "Grafana k6 documentation", "url": "https://grafana.com/docs/k6/latest/" }
           ],
           "search": "performance testing"
+        },
+        {
+          "id": "jmeter", "title": "JMeter basics", "priority": "good",
+          "summary": "A JMeter test plan holds thread groups (the virtual users, ramp-up time and loop count), samplers (the requests), listeners (result tables and graphs), assertions (checks on a response, such as status 200 or some text in the body) and timers (pauses between requests). A post-processor runs after a sampler: extractors such as the JSON Extractor or Regular Expression Extractor pull a value (a token, an id) out of the response into a variable the next request uses. A pre-processor runs before the request.",
+          "topics": ["Thread groups", "Samplers and listeners", "Assertions", "Pre- and post-processors", "Extracting a token for the next request"],
+          "resources": [{ "title": "JMeter component reference", "url": "https://jmeter.apache.org/usermanual/component_reference.html" }],
+          "search": "JMeter"
         },
         {
           "id": "security", "title": "Security testing basics", "priority": "optional",
@@ -362,9 +448,45 @@
           "search": "QA interview"
         },
         {
+          "id": "tools-answer", "title": "\"Which testing tools have you used?\"", "priority": "must",
+          "summary": "Group your answer by purpose and say what you did with each one: Jira to log bugs and track sprints, Postman for API testing, Cypress or Selenium for UI automation, JMeter for load tests, Git for test code, SQL to check data. Only name tools you can handle follow-up questions on, and give one real example for the main ones.",
+          "topics": ["Group tools by purpose", "What you did with each", "One real example per main tool", "Never list a tool you cannot discuss"],
+          "search": "testing tools"
+        },
+        {
+          "id": "project-role", "title": "Your role in your projects", "priority": "must",
+          "summary": "Pick one or two projects (a job, an internship, a university or portfolio project) and say what the product was, who was on the team, exactly what you were responsible for (test cases, manual and API testing, automation, bug reports) and one result with a number, such as \"found 40 bugs before release\" or \"automated the 30-case regression suite\". Say \"I\", not \"we\", for your own work.",
+          "topics": ["The product and the team", "Your exact responsibilities", "One result with a number", "\"I\", not \"we\""],
+          "search": "role in project"
+        },
+        {
           "id": "star", "title": "Behavioural answers (STAR)", "priority": "must",
           "summary": "Situation, task, action, result. Prepare stories about a bug you found, a disagreement with a developer and a deadline you met.",
           "search": "tell me about a time"
+        },
+        {
+          "id": "why-qa", "title": "\"Why did you choose QA?\"", "priority": "must",
+          "summary": "Give a real reason in three or four sentences: you enjoy finding how things break, you care about what the user experiences, you like the mix of careful thinking and technical work. Back it up with what you have done about it (a course, a testing project, ISTQB study) and say where you want to grow, such as automation or performance testing. Never say it was easier than development.",
+          "topics": ["A real reason", "Proof: what you have done", "Where you want to grow", "What not to say"],
+          "search": "why QA"
+        },
+        {
+          "id": "handling-feedback", "title": "Handling feedback from developers and managers", "priority": "good",
+          "summary": "Listen to the end without defending yourself, ask questions until you understand it, thank them, act on it, and follow up to show what changed. Give one real example, such as a manager asking for clearer bug titles and how your reports changed after that.",
+          "topics": ["Listen, then ask", "Act on it and follow up", "One real example"],
+          "search": "handle feedback"
+        },
+        {
+          "id": "learning-new-tools", "title": "Learning new tools and techniques", "priority": "good",
+          "summary": "Describe your method: the official docs and a small hands-on project first, then courses, communities and asking teammates. Give one example of a tool you picked up quickly (for example Postman or Cypress), how long it took and what you built with it.",
+          "topics": ["Docs and a small project first", "Courses and communities", "An example with a timeline"],
+          "search": "learn new tools"
+        },
+        {
+          "id": "accuracy", "title": "Making sure your testing is accurate", "priority": "good",
+          "summary": "Understand the requirement before testing and ask when it is unclear. Work from written test cases and a traceability matrix, use the right test data, verify results in the database or the API and not only on screen, re-check a failure before reporting it, get your test cases peer reviewed, and automate repetitive checks to remove human error.",
+          "topics": ["Understand the requirement first", "Written test cases and traceability", "Verify in the DB or API", "Re-check before reporting", "Peer reviews and automation"],
+          "search": "accuracy in testing"
         },
         {
           "id": "istqb", "title": "ISTQB Foundation certificate", "priority": "optional",

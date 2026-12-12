@@ -4,6 +4,7 @@ import {
 } from "@radix-ui/themes";
 import {
   api, Company, CompanyEdit, CompanyManager, Feedback, Flag, HealthCheck, PlatformIssue, Question, Review,
+  RoadmapContribution, safeUrl,
   SimilarQuestion, User,
 } from "../api";
 import { useAuth } from "../auth";
@@ -44,11 +45,15 @@ function Queue() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [edits, setEdits] = useState<CompanyEdit[]>([]);
+  const [topics, setTopics] = useState<RoadmapContribution[]>([]);
   const [error, setError] = useState("");
 
   const load = () =>
-    api<{ data: { questions: Question[]; reviews: Review[]; companies: Company[] } }>("/admin/queue")
-      .then((r) => { setQuestions(r.data.questions); setReviews(r.data.reviews); setCompanies(r.data.companies); })
+    api<{ data: { questions: Question[]; reviews: Review[]; companies: Company[]; contributions?: RoadmapContribution[] } }>("/admin/queue")
+      .then((r) => {
+        setQuestions(r.data.questions); setReviews(r.data.reviews); setCompanies(r.data.companies);
+        setTopics(r.data.contributions ?? []);
+      })
       .catch((e) => setError(e.message));
 
   const loadEdits = () =>
@@ -76,7 +81,7 @@ function Queue() {
     }
   };
 
-  const moderate = async (kind: "questions" | "reviews", id: string, status: string, admin_note: string | null = null) => {
+  const moderate = async (kind: "questions" | "reviews" | "contributions", id: string, status: string, admin_note: string | null = null) => {
     setError("");
     try {
       await api(`/admin/${kind}/${id}`, { method: "PATCH", body: { status, admin_note } });
@@ -142,6 +147,39 @@ function Queue() {
               title="Reject profile edit" description="This note is sent to the company manager."
               confirmLabel="Reject" color="red"
               onSubmit={(note) => decideEdit(ed.id, "rejected", note)}
+              trigger={<Button size="1" variant="soft" color="red">Reject</Button>}
+            />
+          </Flex>
+        </Card>
+      ))}
+
+      <Heading size="5" mt="6" mb="3">Pending roadmap topics ({topics.length})</Heading>
+      {topics.length === 0 && <Empty>No topics awaiting review.</Empty>}
+      {topics.map((c) => (
+        <Card size="2" key={c.id} mb="3">
+          <Flex gap="2" align="center" wrap="wrap" mb="2">
+            <Strong>{c.title}</Strong>
+            <Tag value={c.priority === "must" ? "must know" : c.priority === "good" ? "good to know" : "optional"} />
+            <Text size="1" color="gray">{new Date(c.created_at).toLocaleDateString()}</Text>
+          </Flex>
+          <Text as="p" size="2" color="gray" mb="2">
+            {c.roadmap_title} → {c.section_title} → {c.after_title ? `after “${c.after_title}”` : "at the end of the step"}
+          </Text>
+          <Text as="p" style={{ whiteSpace: "pre-wrap" }}>{c.summary}</Text>
+          {c.topics.length > 0 && (
+            <Flex gap="1" wrap="wrap" mt="2">{c.topics.map((t) => <Badge key={t} variant="surface" color="gray">{t}</Badge>)}</Flex>
+          )}
+          {c.resource_url && (
+            <Text as="p" size="2" mt="2">
+              Resource: <a href={safeUrl(c.resource_url)} target="_blank" rel="noreferrer">{c.resource_title || c.resource_url}</a>
+            </Text>
+          )}
+          <Flex gap="2" mt="3" wrap="wrap">
+            <Button size="1" onClick={() => moderate("contributions", c.id, "approved")}>Approve and add to roadmap</Button>
+            <ReasonDialog
+              title="Reject topic" description="This note is sent to the contributor."
+              confirmLabel="Reject" color="red"
+              onSubmit={(note) => moderate("contributions", c.id, "rejected", note)}
               trigger={<Button size="1" variant="soft" color="red">Reject</Button>}
             />
           </Flex>

@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Button, Card, Flex, Grid, IconButton, Link, Text, TextArea, TextField } from "@radix-ui/themes";
 import { api, Application, safeUrl } from "../api";
 import Icon from "../components/Icon";
-import { Choice, ConfirmDialog, Field, FormDialog, Notice, PageHeader } from "../components/ui";
+import { Choice, ConfirmDialog, Field, FormDialog, Notice, PageHeader, tone } from "../components/ui";
 
 const COLUMNS: { value: Application["status"]; label: string }[] = [
   { value: "applied", label: "Applied" },
@@ -56,7 +56,7 @@ export default function Applications() {
           return (
             <div className="kanban-col" key={col.value}>
               <Text as="div" size="1" weight="bold" color="gray" className="eyebrow" mb="3">
-                {col.label} ({items.length})
+                <span className="dot" style={{ background: `var(--${tone(col.value)}-9)` }} />{col.label} ({items.length})
               </Text>
               <Flex direction="column" gap="2">
                 {items.map((app) => (

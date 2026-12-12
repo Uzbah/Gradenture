@@ -13,6 +13,7 @@ Pydantic v2 request models. Validation only; no I/O. Enum-like fields use `Liter
 - `company_schema.py` — user proposal, admin create/update, merge, manager grant, manager edit request (deliberately has no `status`), edit decision.
 - `sandbox_schema.py` — `Difficulty` (`easy|medium|hard|expert`, matches the CHECK), `SceneSchema` (≤ 5,000 elements, ≤ 1 MB serialised; checked after parsing — `ponytail:` cap body size at the proxy if needed).
 - `feedback_schema.py` — `FeedbackSchema` (`kind` `suggestion|bug`, message 10–2000 after `clean_text` + trim, optional `page` path cut to 300 chars, shown as text only), `FeedbackActionSchema` (`open|resolved`).
+- `roadmap_schema.py` — `ContributionSchema` (a proposed roadmap topic: `section_id`, optional `after_node`, title 3–80 one line, summary 30–1500, priority `must|good|optional` default good, ≤ 8 subtopics of ≤ 60, optional resource title ≤ 120 + `https://` link only — the content files' rule). Limits mirror the `roadmap_contributions` CHECKs.
 - `admin_schema.py` — `ModerateSchema`, `UpdateRoleSchema`, `FlagActionSchema`, `IssueActionSchema` (`open|resolved`).
 - `__init__.py` — empty.
 

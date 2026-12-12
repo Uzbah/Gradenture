@@ -5,6 +5,7 @@ from pydantic import BaseModel, StringConstraints
 
 from src.dependencies.auth import get_current_user
 from src.dependencies.rate_limit import limiter, user_rate_key
+from src.schemas.roadmap_schema import ContributionSchema
 from src.services import roadmap_service
 
 router = APIRouter(prefix="/roadmaps", tags=["Roadmaps"])
@@ -36,3 +37,14 @@ def set_status(
     user: Annotated[dict, Depends(get_current_user)],
 ) -> dict:
     return roadmap_service.set_status(user, slug, body.node_id, body.status)
+
+
+@router.post("/{slug}/contributions", status_code=201)
+@limiter.limit("10/hour", key_func=user_rate_key)
+def contribute(
+    request: Request,
+    slug: Slug,
+    body: ContributionSchema,
+    user: Annotated[dict, Depends(get_current_user)],
+) -> dict:
+    return roadmap_service.contribute(user, slug, body)

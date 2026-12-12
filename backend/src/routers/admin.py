@@ -49,6 +49,15 @@ def moderate_review(
     return admin_service.moderate_review(user, review_id, body)
 
 
+@router.patch("/contributions/{contribution_id}")
+def moderate_contribution(
+    contribution_id: UUIDStr,
+    body: ModerateSchema,
+    user: Annotated[dict, Depends(require_admin)],
+) -> dict:
+    return admin_service.moderate_contribution(user, contribution_id, body)
+
+
 @router.get("/companies")
 def list_companies(
     _user: Annotated[dict, Depends(require_admin)],

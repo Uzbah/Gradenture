@@ -13,7 +13,7 @@ from src.schemas.company_schema import (
     CompanyUpdateSchema,
 )
 from src.services.companies_service import _slug
-from src.services import email_service
+from src.services import email_service, roadmap_service
 from src.services.auth_helpers import invalidate_ban_cache
 from src.utils.sanitize import clean_text
 
@@ -78,7 +78,24 @@ def get_queue() -> dict:
         .execute()
     ).data
 
-    return {"data": {"questions": questions, "reviews": reviews, "companies": companies}}
+    contributions = (
+        supabase.table("roadmap_contributions")
+        .select(f"{roadmap_service.CONTRIBUTION_COLUMNS}, created_at")
+        .eq("status", "pending")
+        .order("created_at")
+        .execute()
+    ).data
+    for c in contributions:  # where it would go, in words, so the admin can judge the placement
+        r = roadmap_service.ROADMAPS.get(c["roadmap"])
+        r = roadmap_service.merge(r, roadmap_service._approved(c["roadmap"])) if r else None
+        section = next((s for s in r["sections"] if s["id"] == c["section_id"]), None) if r else None
+        after = next((n for n in section["nodes"] if n["id"] == c["after_node"]), None) if section else None
+        c["roadmap_title"] = r["title"] if r else c["roadmap"]
+        c["section_title"] = section["title"] if section else c["section_id"]
+        c["after_title"] = after["title"] if after else None
+
+    return {"data": {"questions": questions, "reviews": reviews, "companies": companies,
+                     "contributions": contributions}}
 
 
 
@@ -99,7 +116,8 @@ def similar_questions(question_id: str) -> dict:
     return {"data": result.data, "indexed": True}
 
 def _moderate(
-    user: dict, kind: str, table: str, text_col: str, item_id: str, data: ModerateSchema
+    user: dict, kind: str, table: str, text_col: str, item_id: str, data: ModerateSchema,
+    target_type: str | None = None,  # audit log type, when `kind` (shown to people) has spaces
 ) -> dict:
     """pending -> approved | rejected | needs_edit, and only from pending.
 
@@ -132,7 +150,8 @@ def _moderate(
 
     # ponytail: update and audit are two calls, not one transaction; an audit
     # failure 500s loudly after the change. Move both into one RPC if that bites.
-    _audit(user["sub"], f"{kind}_{data.status}", kind, item_id, {"note": admin_note or None})
+    target_type = target_type or kind
+    _audit(user["sub"], f"{target_type}_{data.status}", target_type, item_id, {"note": admin_note or None})
     email_service.send_moderation_decision(
         _email_of(item["submitted_by"]), kind, item[text_col], data.status, admin_note
     )
@@ -141,6 +160,14 @@ def _moderate(
 
 def moderate_question(user: dict, question_id: str, data: ModerateSchema) -> dict:
     return _moderate(user, "question", "interview_questions", "question_text", question_id, data)
+
+
+def moderate_contribution(user: dict, contribution_id: str, data: ModerateSchema) -> dict:
+    # No resubmit flow for roadmap topics, so "needs_edit" would strand the row: reject with a note instead.
+    if data.status == "needs_edit":
+        raise AppError(400, {"error": "Roadmap topics can only be approved or rejected"})
+    return _moderate(user, "roadmap topic", "roadmap_contributions", "title", contribution_id, data,
+                     target_type="roadmap_contribution")
 
 
 def moderate_review(user: dict, review_id: str, data: ModerateSchema) -> dict:

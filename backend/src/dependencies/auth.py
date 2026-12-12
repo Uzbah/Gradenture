@@ -5,11 +5,12 @@ from typing import Annotated
 
 import jwt
 import requests
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.algorithms import ECAlgorithm
 
 from src.schemas.common import UUIDStr
+from src.services import activity_service
 from src.services.auth_helpers import get_user_role, is_user_banned
 
 _bearer = HTTPBearer(auto_error=False)
@@ -74,6 +75,7 @@ def _decode_token(token: str) -> dict:
 
 
 def get_current_user(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> dict:
     if credentials is None or not credentials.credentials:
@@ -98,6 +100,7 @@ def get_current_user(
         raise HTTPException(status_code=403, detail={"error": "Account suspended"})
 
     role = get_user_role(user_id)
+    activity_service.record(user_id, request.method, request.url.path)  # dashboard streak
 
     return {
         "sub":           user_id,

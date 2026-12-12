@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link as RouterLink, useParams } from "react-router-dom";
-import { Box, Button, Card, Flex, Grid, Heading, SegmentedControl, Text } from "@radix-ui/themes";
+import { Box, Button, Card, Flex, Grid, Heading, SegmentedControl, Text, useThemeContext } from "@radix-ui/themes";
 import { convertToExcalidrawElements, Excalidraw, getSceneVersion } from "@excalidraw/excalidraw";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { LibraryItems } from "@excalidraw/excalidraw/types";
@@ -212,6 +212,7 @@ const SAVE_LABEL: Record<SaveState, string> = {
 function Board({ initial, hint, save }: {
   initial: Elements; hint: string; save: (elements: Elements) => Promise<unknown>;
 }) {
+  const { appearance } = useThemeContext(); // the board follows light / dark mode
   const [state, setState] = useState<SaveState>(initial.length ? "saved" : "idle");
   const [error, setError] = useState("");
   const version = useRef(getSceneVersion(initial));
@@ -250,7 +251,7 @@ function Board({ initial, hint, save }: {
         <Text size="2" color={state === "error" ? "red" : "gray"}>{state === "error" ? error : SAVE_LABEL[state]}</Text>
       </Flex>
       <div className="design-board">
-        <Excalidraw theme="dark" initialData={initialData} onChange={onChange} />
+        <Excalidraw theme={appearance === "light" ? "light" : "dark"} initialData={initialData} onChange={onChange} />
       </div>
     </>
   );

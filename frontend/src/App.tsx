@@ -6,6 +6,7 @@ import { useAuth } from "./auth";
 import { Field, FormDialog, Loading, Notice } from "./components/ui";
 import Icon from "./components/Icon";
 import Tour from "./components/Tour";
+import { ThemeToggle } from "./theme";
 import { useLookups } from "./lookups";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
@@ -198,6 +199,7 @@ function Layout() {
             <div className="sidebar-user-name">{user.full_name || "Your account"}</div>
             <div className="sidebar-user-email">{user.email}</div>
           </div>
+          <ThemeToggle />
           <Tooltip content="Log out">
             <IconButton variant="ghost" color="gray" onClick={logout} aria-label="Log out">
               <Icon name="logout" size={18} />

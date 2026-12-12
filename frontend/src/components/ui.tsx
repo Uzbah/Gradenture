@@ -1,12 +1,14 @@
 // Small compositions of Radix Themes components shared across pages.
 // Anything a page needs that Radix Themes already ships, import it directly.
-import { ComponentProps, FormEvent, ReactNode, useState } from "react";
+import { ComponentProps, FormEvent, ReactNode, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
-  AlertDialog, Badge, Box, Button, Callout, Card, Checkbox, Container, Dialog,
+  AlertDialog, Badge, Box, Button, Callout, Checkbox, Dialog,
   Flex, Heading, IconButton, Link, Select, Text, TextArea, TextField,
 } from "@radix-ui/themes";
 import Icon from "./Icon";
+type IconName = Parameters<typeof Icon>[0]["name"];
+import { ThemeToggle } from "../theme";
 
 export type Opt = { value: string; label: string };
 export const toOpts = (xs: { id: string; name: string }[]): Opt[] =>
@@ -16,11 +18,16 @@ const LABEL: Record<string, string> = { hr: "HR", needs_edit: "Edit requested" }
 export const humanize = (s: string) =>
   LABEL[s] ?? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
+// Palette roles: green/amber/red/blue = success/warning/error/info; violet, teal and
+// tomato (the palette's coral) tell categories apart.
 const TONE: Record<string, ComponentProps<typeof Badge>["color"]> = {
-  easy: "green", medium: "amber", hard: "red", expert: "purple",
-  approved: "green", pending: "amber", needs_edit: "amber", rejected: "red",
-  offer: "green", suspended: "red", bug: "red",
+  easy: "green", medium: "amber", hard: "red", expert: "violet",
+  approved: "green", pending: "amber", needs_edit: "amber", rejected: "red", resolved: "green",
+  applied: "blue", interview: "violet", offer: "green", suspended: "red", bug: "red", suggestion: "blue",
+  technical: "blue", behavioural: "teal", hr: "tomato", case_study: "violet",
 };
+/** Radix color name for an enum value (gray when it has none); `var(--${tone(v)}-9)` is its solid color. */
+export const tone = (value: string) => TONE[value] ?? "gray";
 
 // Enum values (difficulty, status, outcome…) get a tone + readable label;
 // free text (company, domain, industry) goes in children and stays gray.
@@ -114,11 +121,15 @@ export function Notice({ error, success }: { error?: string; success?: string })
   );
 }
 
-export function Stat({ value, label, highlight }: { value: ReactNode; label: ReactNode; highlight?: boolean }) {
+export function Stat({ value, label, highlight, color }: {
+  value: ReactNode; label: ReactNode; highlight?: boolean; color?: string; // color: a Radix scale name, shown as a dot
+}) {
   return (
     <Box className={"stat" + (highlight ? " highlight" : "")}>
       <Text as="div" size="7" weight="bold">{value}</Text>
-      <Text as="div" size="2" color={highlight ? undefined : "gray"}>{label}</Text>
+      <Text as="div" size="2" color={highlight ? undefined : "gray"} className={color ? "stat-label" : undefined}>
+        {color && <span className="dot" style={{ background: `var(--${color}-9)` }} />}<span>{label}</span>
+      </Text>
     </Box>
   );
 }
@@ -148,18 +159,108 @@ export const Empty = ({ children }: { children: ReactNode }) => (
   <Text as="p" size="2" color="gray" mb="3">{children}</Text>
 );
 
+// Login / register / password pages: form on the left, a decorative panel on the right (hidden on
+// phones) with brand shapes and floating cards that show what the product does.
 export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Container size="1" px="4" py="9">
-      <RouterLink to="/" className="landing-brand" style={{ justifyContent: "center", marginBottom: "var(--space-5)" }}>
-        <img className="logo-mark" src="/logo.png" alt="" />
-        <Heading size="5">Gradenture</Heading>
-      </RouterLink>
-      <Card size="4">
-        <Heading size="7" mb="5">{title}</Heading>
-        {children}
-      </Card>
-    </Container>
+    <div className="auth">
+      <div className="auth-form">
+        <Flex justify="between" align="center">
+          <RouterLink to="/" className="landing-brand">
+            <img className="logo-mark" src="/logo.png" alt="" />
+            Gradenture
+          </RouterLink>
+          <ThemeToggle />
+        </Flex>
+        <div className="auth-form-inner rise">
+          <Heading size="8" weight="light" mb="5" className="auth-title">{title}</Heading>
+          {children}
+        </div>
+      </div>
+      <AuthArt />
+    </div>
+  );
+}
+
+// A student's path through the product, lit one tile at a time with a lime thread drawn between
+// them, then reset. Gray tiles are the rest of the product. [col, row] on a 5 x 4 grid; the path
+// tiles are neighbours, so every thread segment has the same length and draws at the same speed.
+const JOURNEY: [IconName, string, number, number][] = [
+  ["prep", "Roadmap", 1, 1], ["questions", "Questions", 2, 1], ["sandbox", "Sandbox", 2, 2],
+  ["resume", "Resume AI", 3, 2], ["tracker", "Tracker", 3, 3], ["trophy", "Offer", 4, 3],
+];
+const EXTRAS: [IconName, number, number][] = [
+  ["search", 0, 1], ["flame", 2, 0], ["up", 1, 2], ["reviews", 4, 2], ["feedback", 2, 3],
+];
+const CELL = 72, PITCH = 88, STEP_MS = 1100;
+const centre = (n: number) => n * PITCH + CELL / 2;
+
+function AuthArt() {
+  const n = JOURNEY.length;
+  const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // steps 0..n-1 light the tiles, n and n+1 hold, n+2 clears
+  const [step, setStep] = useState(still ? n : 0);
+  useEffect(() => {
+    if (still) return;
+    const id = setInterval(() => setStep((s) => (s + 1) % (n + 3)), STEP_MS);
+    return () => clearInterval(id);
+  }, [still, n]);
+  const done = step >= n + 2;
+  const drawn = Math.min(step, n - 1) / (n - 1);
+  const lit = (i: number) => i <= step && !done;
+  return (
+    <div className="auth-art" aria-hidden="true">
+      <span className="auth-shape s1" />
+      <span className="auth-shape s2" />
+      <span className="auth-shape s3" />
+      <span className="auth-shape s4" />
+      <div className="auth-stage">
+        <div className="auth-grid rise">
+          <svg className="auth-thread" width={5 * PITCH - (PITCH - CELL)} height={4 * PITCH - (PITCH - CELL)}>
+            <path d={"M" + JOURNEY.map(([, , c, r]) => `${centre(c)},${centre(r)}`).join("L")} pathLength={1}
+                  style={{ strokeDashoffset: 1 - drawn, opacity: done ? 0 : 1, transition: step === 0 ? "none" : undefined }} />
+          </svg>
+          {/* feature snapshots in the empty space around the tiles; each lights with its tile */}
+          <div className={"auth-snap" + (lit(0) ? " on" : "") + " sn1"}>
+            <code className="auth-snap-eyebrow">QA roadmap</code>
+            <b>62% ready</b>
+            <svg width="150" height="14" viewBox="0 0 150 18">
+              <path className="thread-tangle" d="M14,9c-9,-7 -12,4 -4,6c7,2 9,-10 1,-9c-7,1 -5,10 2,7c4,-2 6,-6 6,-4c3,6 4,-8 7,0c3,6 4,-5 7,0c3,4 5,-2 9,0" />
+              <line className="thread-done" x1="52" y1="9" x2="104" y2="9" />
+              <line className="thread-track" x1="104" y1="9" x2="146" y2="9" />
+              <circle className="thread-bead" cx="104" cy="9" r="4" />
+            </svg>
+          </div>
+          <div className={"auth-snap" + (lit(1) ? " on" : "") + " sn2"}>
+            <Flex gap="1"><Tag>QA</Tag><Tag value="medium" /></Flex>
+            <span>Severity vs priority: how do you decide?</span>
+            <code className="auth-snap-eyebrow"><span className="accent-text"><Icon name="up" size={10} strokeWidth={2.6} /></span> 23 · 4 interviews</code>
+          </div>
+          <div className={"auth-snap" + (lit(3) ? " on" : "") + " sn3"}>
+            <code className="auth-snap-eyebrow">Resume AI</code>
+            <Flex justify="between"><b>ATS match</b><b className="accent-text">78%</b></Flex>
+            <div className="auth-bar"><i style={{ width: "78%" }} /></div>
+          </div>
+          <div className={"auth-snap" + (lit(4) ? " on" : "") + " sn4"}>
+            <code className="auth-snap-eyebrow">Tracker</code>
+            <Flex align="center" gap="2"><Tag value="offer" /><span>SQA Engineer Intern</span></Flex>
+          </div>
+          {EXTRAS.map(([icon, c, r]) => (
+            <div key={icon} className="auth-tile" style={{ gridColumn: c + 1, gridRow: r + 1 }}><Icon name={icon} size={24} /></div>
+          ))}
+          {JOURNEY.map(([icon, label, c, r], i) => (
+            <div key={label} className={"auth-tile" + (lit(i) ? " on" : "")} style={{ gridColumn: c + 1, gridRow: r + 1 }}>
+              <Icon name={icon} size={24} />
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="auth-pitch">
+        <code className="auth-eyebrow">Interview prep for students in Pakistan</code>
+        <div className="auth-headline">From your first roadmap topic <span>to your first offer.</span></div>
+      </div>
+    </div>
   );
 }
 

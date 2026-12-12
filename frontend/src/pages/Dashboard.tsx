@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Badge, Box, Button, Card, Flex, Grid, Heading, IconButton, Text, TextField } from "@radix-ui/themes";
-import { api, Application, BankQuestion, Question, RoadmapSummary } from "../api";
+import { api, Application, BankQuestion, Question, RoadmapSummary, Streak } from "../api";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
 import { CheckField, ConfirmDialog, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
@@ -35,6 +35,8 @@ export default function Dashboard() {
   const [bank, setBank] = useState<BankQuestion[]>([]);
   const [showAllBank, setShowAllBank] = useState(false);
   const [roadmap, setRoadmap] = useState<RoadmapSummary | null>(null); // full role roadmap for the user's field, if one exists
+  const [streak, setStreak] = useState<Streak | null>(null); // stays null on error: the card just doesn't show
+  const loadStreak = () => api<{ data: Streak }>("/users/me/streak").then((r) => setStreak(r.data)).catch(() => {});
 
   useEffect(() => {
     api<{ data: RoadmapSummary[] }>("/roadmaps/").then((r) => setRoadmap(r.data.find((m) => m.yours) ?? null)).catch(() => {});
@@ -43,6 +45,7 @@ export default function Dashboard() {
       .then((r) => { setRecent(r.data); setQuestionCount(r.count); })
       .catch(() => {});
     api<{ data: PrepData }>("/prep/").then((r) => setPrep(r.data)).catch((e) => setPrepError(e.message));
+    loadStreak();
   }, []);
 
   // ponytail: first 50 only (API cap); add paging when a domain outgrows it
@@ -57,6 +60,7 @@ export default function Dashboard() {
     setPrepError("");
     try {
       setPrep((await api<{ data: PrepData }>(path, opts)).data);
+      if (streak && !streak.active_today) loadStreak(); // that change made today count
       return true;
     } catch (err: any) {
       setPrepError(err.message);
@@ -94,10 +98,10 @@ export default function Dashboard() {
       {/* users who onboarded before names existed get a plain greeting */}
       <Heading size="8" mb="5">Welcome back{user?.full_name ? `, ${user.full_name.split(" ")[0]}` : ""}</Heading>
       <Grid columns={{ initial: "2", sm: "3", md: "5" }} gap="3" mb="5">
-        <Stat value={count("applied")} label="Applied" />
-        <Stat value={count("interview")} label="Interviews" />
-        <Stat value={count("offer")} label="Offers" />
-        <Stat value={questionCount ?? "—"} label="Community questions" />
+        <Stat value={count("applied")} label="Applied" color="blue" />
+        <Stat value={count("interview")} label="Interviews" color="violet" />
+        <Stat value={count("offer")} label="Offers" color="green" />
+        <Stat value={questionCount ?? "—"} label="Community questions" color="teal" />
         <Stat highlight value={prep ? `${prep.score}%` : "—"} label="Preparedness" />
       </Grid>
 
@@ -163,24 +167,37 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card size="3">
-          <Heading size="5" mb="3">Latest interview questions</Heading>
-          {recent.length === 0 && (
-            <Empty>No approved questions yet. <RLink to="/questions">Be the first to submit one</RLink>.</Empty>
-          )}
-          <Flex direction="column" gap="3">
-            {recent.map((q) => (
-              <Flex key={q.id} gap="2" align="start">
-                <Tag value={q.difficulty} />
-                <Text size="2">
-                  {q.question_text.slice(0, 120)}{q.question_text.length > 120 ? "…" : ""}
-                  <Text color="gray"> — {q.role_title}</Text>
-                </Text>
-              </Flex>
-            ))}
-          </Flex>
-          <Box mt="4"><RLink to="/questions" size="2">Browse all questions →</RLink></Box>
-        </Card>
+        <Flex direction="column" gap="4">
+          {streak && <StreakCard s={streak} />}
+          <Card size="3">
+            <Heading size="5" mb="3">Latest interview questions</Heading>
+            {recent.length === 0 && (
+              <Empty>No approved questions yet. <RLink to="/questions">Be the first to submit one</RLink>.</Empty>
+            )}
+            <Flex direction="column" gap="3">
+              {recent.map((q) => (
+                <Flex key={q.id} gap="2" align="start">
+                  <Tag value={q.difficulty} />
+                  <Text size="2">
+                    {q.question_text.slice(0, 120)}{q.question_text.length > 120 ? "…" : ""}
+                    <Text color="gray"> — {q.role_title}</Text>
+                  </Text>
+                </Flex>
+              ))}
+            </Flex>
+            <Box mt="4"><RLink to="/questions" size="2">Browse all questions →</RLink></Box>
+          </Card>
+          <Card size="3">
+            <Heading size="5" mb="3">Quick actions</Heading>
+            <Flex gap="3" wrap="wrap">
+              {ACTIONS.map((a) => (
+                <Button key={a.to} asChild variant="soft">
+                  <RouterLink to={a.to}>{a.label}</RouterLink>
+                </Button>
+              ))}
+            </Flex>
+          </Card>
+        </Flex>
       </Grid>
 
       <Card size="3" mb="4">
@@ -204,18 +221,44 @@ export default function Dashboard() {
           </Button>
         )}
       </Card>
-
-      <Card size="3">
-        <Heading size="5" mb="3">Quick actions</Heading>
-        <Flex gap="3" wrap="wrap">
-          {ACTIONS.map((a) => (
-            <Button key={a.to} asChild variant="soft">
-              <RouterLink to={a.to}>{a.label}</RouterLink>
-            </Button>
-          ))}
-        </Flex>
-      </Card>
     </>
+  );
+}
+
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+// A day counts when the user does anything in the app (see backend activity_service).
+function StreakCard({ s }: { s: Streak }) {
+  const plural = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+  const message = s.active_today
+    ? `Done for today. Come back tomorrow for day ${s.current + 1}.`
+    : s.current > 0
+      ? `Do one thing today to keep your ${s.current}-day streak.`
+      : "Tick off a topic, practise a question or track an application to start a streak.";
+  return (
+    <Card size="3">
+      <Flex justify="between" align="center" mb="4">
+        <Heading size="5">Your streak</Heading>
+        <Text size="1" color="gray" className="eyebrow">Best {plural(s.best)}</Text>
+      </Flex>
+      <Flex align="center" gap="3" mb="4">
+        <span className={"streak-flame" + (s.active_today ? " lit" : "")}><Icon name="flame" size={30} /></span>
+        <Box>
+          <Text as="div" size="8" weight="bold" style={{ lineHeight: 1 }}>{s.current}</Text>
+          <Text size="2" color="gray">{s.current === 1 ? "day" : "days"} in a row</Text>
+        </Box>
+      </Flex>
+      <div className="streak-week" role="list" aria-label="This week">
+        {s.week.map((on, i) => (
+          <span key={i} role="listitem"
+                className={"streak-day" + (on ? " on" : "") + (i === s.today_index ? " today" : "") + (i > s.today_index ? " later" : "")}
+                aria-label={`${DAYS[i]}${i === s.today_index ? " (today)" : ""}: ${on ? "active" : i > s.today_index ? "to come" : "no activity"}`}>
+            {DAYS[i][0]}
+          </span>
+        ))}
+      </div>
+      <Text as="p" size="2" color="gray" mt="3">{message}</Text>
+    </Card>
   );
 }
 

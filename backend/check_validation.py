@@ -24,7 +24,10 @@ from src.schemas.sandbox_schema import Difficulty, SceneSchema
 from src.schemas.user import OnboardingSchema
 from src.routers.prep import TopicSchema
 from src.services.prep_service import effective_topics
-from src.services.roadmap_service import ROADMAPS, score, validate_roadmap
+from src.services.roadmap_service import ROADMAPS, contribution_node_id, merge, score, validate_roadmap
+from src.schemas.roadmap_schema import ContributionSchema
+from src.schemas.admin_schema import ModerateSchema
+from src.services.admin_service import moderate_contribution
 from src.routers.roadmaps import ProgressSchema
 from src.schemas.feedback_schema import FeedbackSchema
 from src.services.admin_service import _require_can_discipline
@@ -416,6 +419,47 @@ def test_role_roadmaps():
                       json={"node_id": "sdlc", "status": "done"}).status_code == 401
 
 
+
+def test_roadmap_contributions():
+    qa = ROADMAPS["quality-assurance"]
+    first = qa["sections"][0]
+    row = lambda i, after, created: {  # noqa: E731
+        "id": f"{i}0000000-0000-4000-8000-000000000000", "section_id": first["id"], "after_node": after,
+        "title": f"T{i}", "summary": "s", "priority": "good", "topics": [], "resource_title": None,
+        "resource_url": "https://example.com/x" if i == 1 else None, "created_at": created}
+    anchor = first["nodes"][0]["id"]
+    merged = merge(qa, [row(1, anchor, "1"), row(2, anchor, "2"), row(3, None, "3"),
+                        {**row(4, None, "4"), "section_id": "gone"}])
+    ids = [n["id"] for n in merged["sections"][0]["nodes"]]
+    c1, c2, c3 = (contribution_node_id(row(i, None, "")["id"]) for i in (1, 2, 3))
+    assert ids[:3] == [anchor, c1, c2] and ids[-1] == c3  # after its anchor, in submission order; else at the end
+    assert len(ids) == len(first["nodes"]) + 3  # a row whose step left the file is skipped
+    assert len(qa["sections"][0]["nodes"]) == len(first["nodes"])  # the loaded file is untouched
+    node = merged["sections"][0]["nodes"][1]
+    assert node["community"] and node["resources"][0]["url"] == "https://example.com/x"
+    assert c1.startswith("c-") and len(c1) == 14
+    every = [n["id"] for s in merged["sections"] for n in s["nodes"]]
+    assert score(merged, {i: "done" for i in every}) == 100 and score(merged, {c1: "done"}) > 0
+
+    ok = ContributionSchema(section_id="foundations", title="  Testing   uploads ",
+                            summary="x" * 30, topics=[" a ", "", "b"], resource_url=" ")
+    assert ok.title == "Testing uploads" and ok.topics == ["a", "b"] and ok.resource_url is None
+    assert ok.priority == "good" and ok.after_node is None
+    raises(ValidationError, ContributionSchema, section_id="s", title="ab", summary="x" * 30)
+    raises(ValidationError, ContributionSchema, section_id="s", title="abc", summary="too short")
+    raises(ValidationError, ContributionSchema, section_id="s", title="abc", summary="x" * 30,
+           resource_url="javascript:alert(1)")
+    raises(ValidationError, ContributionSchema, section_id="s", title="abc", summary="x" * 30,
+           resource_url="http://example.com")
+    raises(ValidationError, ContributionSchema, section_id="s", title="abc", summary="x" * 30, topics=["t"] * 9)
+    raises(ValidationError, ContributionSchema, section_id="s", title="abc", summary="x" * 30, priority="urgent")
+    # no resubmit flow for topics: needs_edit is refused before any DB call
+    raises(AppError, moderate_contribution, {"sub": UID}, UID, ModerateSchema(status="needs_edit"))
+    assert client.post("/api/v1/roadmaps/quality-assurance/contributions",
+                       json={"section_id": "foundations", "title": "abc", "summary": "x" * 30}).status_code == 401
+    assert client.patch(f"/api/v1/admin/contributions/{UID}", json={"status": "approved"}).status_code == 401
+
+
 def test_feedback():
     f = FeedbackSchema(kind="bug", message="  Save button \x00does nothing  ", page=" /roadmaps/qa ")
     assert f.message == "Save button does nothing" and f.page == "/roadmaps/qa"
@@ -517,6 +561,42 @@ def test_issues_admin_only():
 
 def test_tour_seen_requires_auth():
     assert client.post("/api/v1/users/me/tour-seen").status_code == 401
+
+
+def test_streak():
+    from datetime import date, timedelta
+    from src.services.activity_service import streak
+    sat = date(2026, 12, 12)  # a Saturday
+    days = lambda *ago: {sat - timedelta(days=n) for n in ago}
+    s = streak(days(0, 1, 2, 5, 6, 7, 8), sat)
+    assert (s["current"], s["best"], s["active_today"]) == (3, 4, True)
+    assert s["week"] == [True, False, False, True, True, True, False] and s["today_index"] == 5
+    assert streak(days(1, 2), sat)["current"] == 2       # today still open: yesterday's run counts
+    assert streak(days(2, 3), sat)["current"] == 0       # missed yesterday: broken
+    assert streak(set(), sat) == {"current": 0, "best": 0, "active_today": False, "week": [False] * 7, "today_index": 5}
+    assert client.get("/api/v1/users/me/streak").status_code == 401
+
+
+def test_activity_recorded_once_per_day_on_writes_only():
+    from types import SimpleNamespace as NS
+    from src.services import activity_service as act
+    log, saved = [], act.supabase
+    act.supabase = NS(table=lambda name: _FakeQuery(log, []))
+    act._recorded.clear()
+    try:
+        act.record(UID, "GET", "/api/v1/prep/")
+        act.record(UID, "POST", "/api/v1/auth/refresh")
+        act.record(UID, "PATCH", "/api/v1/users/onboarding")
+        assert log == []
+        act.record(UID, "PATCH", "/api/v1/prep/")
+        act.record(UID, "POST", "/api/v1/applications/")
+        assert [n for n, _ in log].count("upsert") == 1
+        act.supabase = NS(table=lambda name: (_ for _ in ()).throw(RuntimeError("db down")))
+        act._recorded.clear()
+        act.record(UID, "POST", "/api/v1/applications/")  # must not raise
+    finally:
+        act.supabase = saved
+        act._recorded.clear()
 
 
 if __name__ == "__main__":
