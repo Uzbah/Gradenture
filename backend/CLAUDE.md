@@ -67,6 +67,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261206..._user_tour_seen.sql` — `users.tour_seen_at` for the one-time welcome tour
    - `20261212..._user_activity.sql` — one row per active day per user (dashboard streak)
    - `20261212..._roadmap_contributions.sql` — user-proposed roadmap topics (admin-moderated) + audit types for feedback/issue/roadmap topics
+   - `20261213..._mock_interviews.sql` — AI mock interview sessions and their question/answer turns
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
@@ -76,6 +77,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `SMTP_PASS` — Resend API key (email notifications and issue alerts, see below)
    - `GEMINI_API_KEY` — aistudio.google.com (required for `/resume/analyze`)
    - `GEMINI_MODEL` — defaults to `gemini-3.6-flash` (2.0 Flash was shut down 2026-06-01)
+   - `MOCK_MODEL` — mock interview grading, defaults to `gemini-3.5-flash-lite` (~1 s a call; `GEMINI_MODEL` is the backup); `MOCK_THINKING_LEVEL` defaults to `LOW`
    - `GEMINI_EMBED_MODEL` — search embeddings, defaults to `gemini-embedding-001` (768 dims).
      Free tier: 100 embedded texts/min per project, shared app-wide; past it search is keyword-only
    - `FORWARDED_ALLOW_IPS` — proxy IP(s) behind a reverse proxy, so rate limits see real client IPs
@@ -99,7 +101,7 @@ weighted readiness score; content in `src/roadmaps/*.json`, progress in `roadmap
 full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), hybrid question search (`GET /search/`: keyword + Gemini embeddings over approved community + bank questions, see `docs/search-prd.md`), admin moderation queue,
 user/role management, rate limiting, JWT verification (HS256 + JWKS),
 feedback to the developers (`POST /feedback/`: suggestion or bug report + the page it was sent from;
-admins read and resolve it at `/admin/feedback`), admin-only issues log (every backend WARNING+ log grouped into `platform_issues`, `/admin/issues`; super admins emailed on new/reopened/spiking issues; `/admin/health` checks for silent problems), system design sandbox (`/sandbox`: curated problem list with derived experience
+admins read and resolve it at `/admin/feedback`), admin-only issues log (every backend WARNING+ log grouped into `platform_issues`, `/admin/issues`; super admins emailed on new/reopened/spiking issues; `/admin/health` checks for silent problems), AI mock interviews (`/mock`: 5 bank questions for a role roadmap, optionally one company, topped up from must-know topics; at most one AI follow-up per question; each answer graded by Gemini against its roadmap topic; report with strong/weak topics; 3 free sessions per rolling 7 days, admins unlimited), system design sandbox (`/sandbox`: curated problem list with derived experience
 level, problem detail, private Excalidraw attempts autosaved per problem).
 
 Email (`services/email_service.py`, Resend SMTP): submission receipts, every
@@ -133,11 +135,12 @@ the user's JWT on sign-in/refresh.
 - **Sandbox follow-ups** (agreed, not built): AI-generated problems and AI review
   of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for
   `design_problems` (today: add rows by migration).
-- **Phase 2**: AI mock interview (Anthropic API), mentorship, leaderboard,
+- **Mock interview follow-ups** (agreed, not built): voice answers, resume-based and behavioural (STAR) questions, retrying weak questions later, a shareable scorecard, premium beyond the weekly free quota.
+- **Phase 2**: mentorship, leaderboard,
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,
   id/URL/date validation, admin-discipline and password-change guards, rate-limit
-  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules, auth on tour-seen, streak maths and once-a-day activity recording, roadmap contribution placement/validation). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
+  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules, auth on tour-seen, streak maths and once-a-day activity recording, roadmap contribution placement/validation, mock interview question picking / grade clamping / report / answer validation / backup-model failover, auth on `/mock`). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
   token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,

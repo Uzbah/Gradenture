@@ -1,11 +1,10 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Badge, Box, Button, Card, Flex, Grid, Heading, IconButton, Text, TextField } from "@radix-ui/themes";
-import { api, Application, BankQuestion, Question, RoadmapSummary, Streak } from "../api";
+import { api, Application, Question, RoadmapSummary, Streak } from "../api";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
 import { CheckField, ConfirmDialog, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
-import { useLookups } from "../lookups";
 
 const ACTIONS = [
   { to: "/questions", label: "Submit a question" },
@@ -22,18 +21,14 @@ interface PrepData {
   customized: boolean; // user has added or removed topics, so "reset" applies
 }
 
-const PRACTICE_PREVIEW = 5;
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { companyName } = useLookups();
   const [apps, setApps] = useState<Application[]>([]);
   const [questionCount, setQuestionCount] = useState<number | null>(null);
   const [recent, setRecent] = useState<Question[]>([]);
   const [prep, setPrep] = useState<PrepData | null>(null);
   const [prepError, setPrepError] = useState("");
-  const [bank, setBank] = useState<BankQuestion[]>([]);
-  const [showAllBank, setShowAllBank] = useState(false);
   const [roadmap, setRoadmap] = useState<RoadmapSummary | null>(null); // full role roadmap for the user's field, if one exists
   const [streak, setStreak] = useState<Streak | null>(null); // stays null on error: the card just doesn't show
   const loadStreak = () => api<{ data: Streak }>("/users/me/streak").then((r) => setStreak(r.data)).catch(() => {});
@@ -47,13 +42,6 @@ export default function Dashboard() {
     api<{ data: PrepData }>("/prep/").then((r) => setPrep(r.data)).catch((e) => setPrepError(e.message));
     loadStreak();
   }, []);
-
-  // ponytail: first 50 only (API cap); add paging when a domain outgrows it
-  useEffect(() => {
-    if (!prep?.domain_id) return;
-    api<{ data: BankQuestion[] }>(`/prep/questions?domain_id=${prep.domain_id}&limit=50`)
-      .then((r) => setBank(r.data)).catch(() => {});
-  }, [prep?.domain_id]);
 
   // Every roadmap call returns the whole updated roadmap; reconcile from it.
   const prepCall = async (path: string, opts: { method: string; body?: object }) => {
@@ -91,7 +79,6 @@ export default function Dashboard() {
 
   const count = (s: string) => apps.filter((a) => a.status === s).length;
   const done = prep?.topics.filter((t) => t.completed).length ?? 0;
-  const shownBank = showAllBank ? bank : bank.slice(0, PRACTICE_PREVIEW);
 
   return (
     <>
@@ -200,27 +187,6 @@ export default function Dashboard() {
         </Flex>
       </Grid>
 
-      <Card size="3" mb="4">
-        <Heading size="5" mb="2">Practice questions for your domain ({bank.length})</Heading>
-        {bank.length === 0 && <Empty>No practice questions for your domain yet.</Empty>}
-        <div className="divided">
-          {shownBank.map((q) => (
-            <Box key={q.id} py="3">
-              <Flex gap="2" align="center" wrap="wrap" mb="1">
-                {q.company_id && <Tag>{companyName(q.company_id)}</Tag>}
-                {q.question_type !== "technical" && <Tag value={q.question_type} />}
-                <Text size="1" color="gray">{q.role_title}</Text>
-              </Flex>
-              <Text as="p" size="2">{q.question_text}</Text>
-            </Box>
-          ))}
-        </div>
-        {bank.length > PRACTICE_PREVIEW && (
-          <Button mt="3" size="1" variant="soft" color="gray" onClick={() => setShowAllBank((v) => !v)}>
-            {showAllBank ? "Show fewer" : `Show all ${bank.length}`}
-          </Button>
-        )}
-      </Card>
     </>
   );
 }

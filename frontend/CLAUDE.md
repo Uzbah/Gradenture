@@ -68,8 +68,8 @@ see `src/analytics.ts`; public by design, may live in `.env.production`).
 ## Implemented pages
 
 Landing (public home at `/` for logged-out visitors, links to login/sign-up), Privacy Policy and Terms (`/privacy`, `/terms`, public), Login (+ resend verification and Continue with Google), Register, ForgotPassword, ResetPassword,
-Onboarding, Roadmaps (role roadmaps: list → top-to-bottom graph of sections with topics branching off (numbered list on phones), topic dialog with resources, status and a practice-questions link; dashboard links to the one for the user's field), Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
-checklist, domain practice questions — latest questions, quick actions; old
+Onboarding, Mock interview (`/interview`: pick role + optional company → 5 questions one at a time with AI follow-ups → report with scores, missed points, a stronger answer and weak topics linked to the roadmap; history), Roadmaps (role roadmaps: list → top-to-bottom graph of sections with topics branching off (numbered list on phones), topic dialog with resources, status and a practice-questions link; dashboard links to the one for the user's field), Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
+checklist — latest questions, quick actions; old
 `/prep` redirects here), Sandbox (system
 design practice: scenario list filtered by level → scenario detail + Excalidraw
 board with a building-block library, autosaved to the account; "Practice
@@ -95,8 +95,7 @@ role-gated).
   duration choice. (Flags tab, pending-companies approval and unsuspend exist.)
 - **Kanban is dropdown-move, not drag-and-drop** — deliberate; add dnd only
   if users ask.
-- **Phase 2**: preparedness radar chart, AI mock interview
-  UI, mentorship, leaderboard.
+- **Phase 2**: preparedness radar chart, mentorship, leaderboard.
 - **Mobile bottom bar scrolls sideways** with 9–10 items; collapse into a
   "More" menu if that bothers users.
 - **Excalidraw fonts load from the esm.sh CDN** (its default). Self-host by

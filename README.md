@@ -7,7 +7,7 @@ Interview prep and job application platform for university students and fresh gr
 - **Backend:** FastAPI + Python
 - **Frontend:** React 18 + Vite + TypeScript, Radix Themes UI
 - **Database:** Supabase (Postgres + Auth)
-- **AI:** Gemini via `google-genai` (resume analyzer: `GEMINI_MODEL`, default `gemini-3.6-flash`; question search embeddings: `GEMINI_EMBED_MODEL`, default `gemini-embedding-001`)
+- **AI:** Gemini via `google-genai` (resume analyzer: `GEMINI_MODEL`, default `gemini-3.6-flash`; mock interviews: `MOCK_MODEL`, default `gemini-3.5-flash-lite`, falling back to `GEMINI_MODEL`; question search embeddings: `GEMINI_EMBED_MODEL`, default `gemini-embedding-001`)
 
 ## Before anything: Supabase setup
 
@@ -80,6 +80,7 @@ APP_URL=http://localhost:5173  # frontend origin; password-reset emails link to 
 SMTP_PASS=                   # Resend API key (optional — emails are skipped until set)
 GEMINI_API_KEY=              # aistudio.google.com (resume analyzer; meaning-based search — without it search is keyword-only)
 GEMINI_MODEL=                # optional, default gemini-3.6-flash
+MOCK_MODEL=                  # optional, mock interview grading, default gemini-3.5-flash-lite (GEMINI_MODEL is its backup)
 GEMINI_EMBED_MODEL=          # optional, default gemini-embedding-001 (changing it: scripts/embed_questions.py --commit --all)
 FORWARDED_ALLOW_IPS=         # optional: reverse-proxy IP(s), so rate limits see real client IPs
 ```

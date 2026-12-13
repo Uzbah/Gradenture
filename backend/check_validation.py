@@ -619,6 +619,77 @@ def test_get_me_creates_profile_on_first_google_sign_in():
         us.supabase, us.maybe_row = saved
 
 
+def test_mock_interview_helpers():
+    import random
+    from pydantic import ValidationError
+    from src.schemas.mock_schema import AnswerSchema
+    from src.services import mock_service as m
+    bank = [{"id": f"q{i}", "question_text": f"Question number {i}?", "company_id": "c1" if i < 3 else "c2"}
+            for i in range(6)]
+    nodes = [{"id": "n-good", "title": "Feature engineering", "priority": "good"},
+             {"id": "n-must", "title": "RAG and vector databases", "priority": "must"}]
+    picked = m.pick_questions(bank, "c1", {"q0"}, nodes, rng=random.Random(1))
+    ids = [p["question_bank_id"] for p in picked]
+    assert len(picked) == 5 and set(ids[:2]) == {"q1", "q2"} and ids[2] == "q0"  # company first, unseen first
+    few = m.pick_questions(bank[:2], None, set(), nodes, rng=random.Random(1))
+    assert [p["node_id"] for p in few[2:]][:1] == ["n-must"] and few[2]["question_bank_id"] is None  # topped up, must first
+    assert m.topic_question("The ML project lifecycle") == "Can you explain the ML project lifecycle?"
+    assert m.topic_question("AI vs ML") == "Can you explain AI vs ML?"
+
+    score, fb, follow = m.clean_grade({"correctness": 14, "depth": "7", "clarity": None, "missing": ["a", 5, "", {}],
+                                       "went_well": "ok", "better_answer": "x" * 2000, "follow_up": "Why use HNSW here?"},
+                                      skipped=False, allow_follow_up=True)
+    assert (fb["correctness"], fb["depth"], fb["clarity"]) == (10, 7, 0) and score == 7
+    assert fb["missing"] == ["a", "5"] and len(fb["better_answer"]) == 1500 and follow == "Why use HNSW here?"
+    assert m.clean_grade({"correctness": 9, "follow_up": "Why use HNSW here?"}, False, False)[2] is None
+    s0, fb0, f0 = m.clean_grade({"correctness": 9, "went_well": "x", "follow_up": "Why use HNSW here?"}, True, True)
+    assert s0 == 0 and fb0["went_well"] == "" and f0 is None                  # skipped: 0, no follow-up
+    assert m.clean_grade("not json", False, True)[0] == 0                      # garbage never raises
+
+    rep = m.report([{"node_id": "a", "score": 9}, {"node_id": "a", "score": 7}, {"node_id": "b", "score": 3},
+                    {"node_id": None, "score": 5}, {"node_id": "b", "score": None}], {"a": "RAG", "b": "Tokens"})
+    assert rep["score"] == 60 and [t["node_id"] for t in rep["strong"]] == ["a"] and rep["weak"][0]["title"] == "Tokens"
+    assert m.report([], {})["score"] == 0
+
+    assert AnswerSchema(answer="  RAG retrieves context  ").answer == "RAG retrieves context"
+    assert AnswerSchema(answer="", skipped=True).skipped
+    raises(ValidationError, AnswerSchema, answer=" ")
+    raises(ValidationError, AnswerSchema, answer="x" * 4001)
+
+
+def test_mock_routes_need_auth():
+    from fastapi.testclient import TestClient
+    from main import app
+    c = TestClient(app)
+    assert c.get("/api/v1/mock/").status_code == 401
+    assert c.post("/api/v1/mock/sessions", json={"roadmap": "ai-engineering"}).status_code == 401
+
+
+def test_mock_ai_fails_over_to_backup_model():
+    from types import SimpleNamespace
+    from src.dependencies.exceptions import AppError
+    from src.services import mock_service as m, resume_service
+    calls = []
+    def client(fail_models):
+        def generate_content(model, contents, config):
+            calls.append(model)
+            if model in fail_models:
+                raise RuntimeError("503 UNAVAILABLE")
+            return SimpleNamespace(text='{"correctness": 7}')
+        return SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    real = resume_service._get_client
+    try:
+        resume_service._get_client = lambda: client({m.MOCK_MODEL})
+        assert m._ai("x") == {"correctness": 7} and calls == [m.MOCK_MODEL, resume_service.DEFAULT_MODEL]
+        calls.clear(); resume_service._get_client = lambda: client({m.MOCK_MODEL, resume_service.DEFAULT_MODEL})
+        try:
+            m._ai("x"); assert False, "expected AppError"
+        except AppError as e:
+            assert e.status_code == 502 and len(calls) == 2
+    finally:
+        resume_service._get_client = real
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_")]
     failed = 0

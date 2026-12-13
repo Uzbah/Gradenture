@@ -221,3 +221,27 @@ export interface Feedback {
   status: "open" | "resolved"; created_at: string;
   users: { email: string; full_name: string | null } | null;
 }
+
+// Mock interviews (/mock). Feedback, turns and report are only filled once status is "completed".
+export interface MockQuota { limit: number | null; used: number; left: number | null; next_at: string | null }
+export interface MockOverview {
+  roles: { slug: string; title: string; yours: boolean; companies: { id: string; name: string; count: number }[] }[];
+  quota: MockQuota;
+  sessions: { id: string; roadmap: string; roadmap_title: string; company: string | null;
+              status: "in_progress" | "completed"; score: number | null; created_at: string }[];
+}
+export interface MockFeedback {
+  correctness: number; depth: number; clarity: number; went_well: string; missing: string[]; better_answer: string;
+}
+export interface MockTurn {
+  id: string; position: number; follow_up: boolean; question: string; answer: string | null; skipped: boolean;
+  score: number | null; feedback: MockFeedback | null; node_id: string | null; topic: string | null;
+}
+export interface MockTopicScore { node_id: string; title: string; score: number }
+export interface MockSession {
+  id: string; roadmap: string; roadmap_title: string; company: string | null;
+  status: "in_progress" | "completed"; score: number | null; created_at: string; total: number;
+  current: { id: string; position: number; follow_up: boolean; question: string } | null;
+  turns: MockTurn[];
+  report: { score: number; strong: MockTopicScore[]; weak: MockTopicScore[] } | null;
+}

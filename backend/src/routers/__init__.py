@@ -5,6 +5,7 @@ from .applications import router as applications_router
 from .auth import router as auth_router
 from .companies import router as companies_router
 from .feedback import router as feedback_router
+from .mock import router as mock_router
 from .prep import router as prep_router
 from .questions import router as questions_router
 from .resume import router as resume_router
@@ -25,6 +26,7 @@ api_router.include_router(companies_router)
 api_router.include_router(prep_router)
 api_router.include_router(roadmaps_router)
 api_router.include_router(resume_router)
+api_router.include_router(mock_router)
 api_router.include_router(sandbox_router)
 api_router.include_router(feedback_router)
 api_router.include_router(admin_router)

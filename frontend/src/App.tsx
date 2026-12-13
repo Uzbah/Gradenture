@@ -27,6 +27,7 @@ import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
 import Search from "./pages/Search";
 import Roadmaps from "./pages/Roadmaps";
+import Interview from "./pages/Interview";
 // Excalidraw is ~1 MB: only downloaded when the sandbox is opened.
 const Sandbox = lazy(() => import("./pages/Sandbox"));
 
@@ -36,6 +37,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Prepare", items: [
     { to: "/", end: true, icon: "home", label: "Dashboard" },
     { to: "/roadmaps", icon: "prep", label: "Roadmaps" },
+    { to: "/interview", icon: "mic", label: "Mock interview" },
     { to: "/sandbox", icon: "sandbox", label: "Sandbox" },
     { to: "/questions", icon: "questions", label: "Questions" },
     { to: "/reviews", icon: "reviews", label: "Reviews", hidden: true },
@@ -236,6 +238,7 @@ export default function App() {
         <Route path="/prep" element={<Navigate to="/" replace />} />
         <Route path="/sandbox/:problemId?" element={<Suspense fallback={<Loading />}><Sandbox /></Suspense>} />
         <Route path="/roadmaps/:slug?" element={<Roadmaps />} />
+        <Route path="/interview/:sessionId?" element={<Interview />} />
         <Route path="/search" element={<Search />} />
         <Route path="/questions" element={<Questions />} />
         <Route path="/reviews" element={<Reviews />} />

@@ -59,6 +59,8 @@ export function Privacy() {
           <li><b>Resumes:</b> when you use the resume analyzer, the text of your resume (and any job
             description you paste) is sent to Google's Gemini AI to produce the analysis. We do not store
             your resume file or its text.</li>
+          <li><b>Mock interviews:</b> your answers, and the scores and feedback on them. Each answer is sent
+            to Google's Gemini AI to be graded. We keep them so you can see your past interviews.</li>
           <li><b>Usage data:</b> pages visited, performance, errors and session recordings, through PostHog.
             Recordings hide everything you type. Analytics are linked to your account ID, not your name or email.</li>
           <li><b>Technical logs:</b> server errors, with email addresses and access tokens removed.</li>
@@ -79,14 +81,14 @@ export function Privacy() {
           Questions, reviews and roadmap topics you submit become public only after a moderator approves
           them, and they are shown without your name or email. Your profile, applications tracker,
           drawings, progress and feedback are private to you (and to our administrators, who can see
-          account details to moderate and support the service).
+          account details to moderate and support the service). Mock interview answers are private to you too.
         </P>
       </Section>
 
       <Section title="Services we rely on">
         <P>
           Supabase (database and sign-in), Render and Vercel (hosting), Google (Sign in with Google and
-          the Gemini AI used for resume analysis and search), Resend (email) and PostHog (analytics).
+          the Gemini AI used for resume analysis, mock interviews and search), Resend (email) and PostHog (analytics).
           They process data only to provide their service to us. Some of them store data outside Pakistan.
         </P>
       </Section>
@@ -94,7 +96,7 @@ export function Privacy() {
       <Section title="How long we keep it">
         <P>
           We keep your account and data while your account exists. When an account is deleted, its
-          profile, applications, drawings, progress and feedback are deleted with it; questions, reviews
+          profile, applications, drawings, progress, mock interviews and feedback are deleted with it; questions, reviews
           and roadmap topics you submitted are kept, without any link to you.
         </P>
       </Section>
@@ -160,8 +162,8 @@ export function Terms() {
 
       <Section title="No guarantees">
         <P>
-          Interview questions and reviews come from other students, and roadmaps, resume feedback and
-          search use AI and community content; any of it can be incomplete or wrong. Use your own
+          Interview questions and reviews come from other students, and roadmaps, resume feedback, mock
+          interview grades and search use AI and community content; any of it can be incomplete or wrong. Use your own
           judgement. Gradenture does not guarantee interviews, offers or jobs, and is not affiliated with
           the companies listed on it. The service is provided free and "as is", and may change or be
           unavailable at times.
