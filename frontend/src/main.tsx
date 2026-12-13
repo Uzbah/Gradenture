@@ -26,6 +26,15 @@ import "./index.css";
 
 // Mintlify-style flat layout (small radius, hairlines). Dark by default; the sidebar /
 // landing toggle switches to light (theme.tsx), saved per browser.
+// After a redeploy, a tab still on the old index.html asks for page chunks that no longer
+// exist: reload once to pick up the new build (the flag stops a loop if the deploy is broken).
+window.addEventListener("vite:preloadError", () => {
+  if (sessionStorage.getItem("chunk-reload")) return;
+  sessionStorage.setItem("chunk-reload", "1");
+  location.reload();
+});
+setTimeout(() => sessionStorage.removeItem("chunk-reload"), 10_000);
+
 const mode = savedMode();
 applyMode(mode);
 ReactDOM.createRoot(document.getElementById("root")!).render(

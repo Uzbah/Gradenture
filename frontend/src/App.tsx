@@ -11,24 +11,26 @@ import { useLookups } from "./lookups";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import AuthCallback from "./pages/AuthCallback";
-import { Privacy, Terms } from "./pages/Legal";
-import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
-import Questions from "./pages/Questions";
-import Reviews from "./pages/Reviews";
-import Companies from "./pages/Companies";
-import CompanyProfile from "./pages/CompanyProfile";
-import Applications from "./pages/Applications";
-import Resume from "./pages/Resume";
-import Admin from "./pages/Admin";
-import Profile from "./pages/Profile";
-import Search from "./pages/Search";
-import Roadmaps from "./pages/Roadmaps";
-import Interview from "./pages/Interview";
-// Excalidraw is ~1 MB: only downloaded when the sandbox is opened.
+// Entry pages (Landing, Login, Register, Dashboard) ship in the main bundle; every other
+// page is its own chunk, fetched on first visit (Excalidraw alone is ~1 MB in Sandbox).
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const AuthCallback = lazy(() => import("./pages/AuthCallback"));
+const Privacy = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Terms })));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Questions = lazy(() => import("./pages/Questions"));
+const Reviews = lazy(() => import("./pages/Reviews"));
+const Companies = lazy(() => import("./pages/Companies"));
+const CompanyProfile = lazy(() => import("./pages/CompanyProfile"));
+const Applications = lazy(() => import("./pages/Applications"));
+const Resume = lazy(() => import("./pages/Resume"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Search = lazy(() => import("./pages/Search"));
+const Roadmaps = lazy(() => import("./pages/Roadmaps"));
+const Interview = lazy(() => import("./pages/Interview"));
 const Sandbox = lazy(() => import("./pages/Sandbox"));
 
 // `hidden` removes an item from the sidebar for everyone; its page and route still exist.
@@ -213,7 +215,8 @@ function Layout() {
       </aside>
       <main className="page">
         <SearchBar />
-        <Outlet />
+        {/* Inside <main> so the sidebar stays put while a page chunk loads */}
+        <Suspense fallback={<Loading />}><Outlet /></Suspense>
       </main>
       {showTour && <WelcomeTour domainId={user.domain_id} onEnd={endTour} />}
     </div>
@@ -223,6 +226,7 @@ function Layout() {
 export default function App() {
   const { user } = useAuth();
   return (
+    <Suspense fallback={<Loading />}>
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
@@ -236,7 +240,7 @@ export default function App() {
         <Route path="/" element={<Dashboard />} />
         {/* prep was merged into the dashboard; keep old links working */}
         <Route path="/prep" element={<Navigate to="/" replace />} />
-        <Route path="/sandbox/:problemId?" element={<Suspense fallback={<Loading />}><Sandbox /></Suspense>} />
+        <Route path="/sandbox/:problemId?" element={<Sandbox />} />
         <Route path="/roadmaps/:slug?" element={<Roadmaps />} />
         <Route path="/interview/:sessionId?" element={<Interview />} />
         <Route path="/search" element={<Search />} />
@@ -251,5 +255,6 @@ export default function App() {
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
+    </Suspense>
   );
 }

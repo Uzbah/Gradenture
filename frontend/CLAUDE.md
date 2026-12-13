@@ -43,9 +43,16 @@ Run: `npm install`, `npm run dev` (5173). Build: `npm run build`
 (`.env.production` — committed, no secrets — sets `VITE_API_BASE_URL=/api/v1`, overriding
 the dev URL in `.env`).
 
-Hosting: `vercel.json` rewrites every path to `index.html` (SPA deep links) when
-the frontend is deployed on Vercel; there `VITE_API_BASE_URL` is set to the
-Render API URL. When the backend serves `dist/` instead, `main.py`'s
+Hosting: on Vercel, `vercel.json` (1) proxies `/api/*` to the Render API, so the
+production `VITE_API_BASE_URL` is `/api/v1` and calls are same-origin (no CORS
+preflights); Render still sees real client IPs for rate limits because Vercel sets
+`X-Forwarded-For` and Render runs with `FORWARDED_ALLOW_IPS=*`; (2) rewrites every
+other path except `/assets/*` to `index.html` (SPA deep links; a missing chunk 404s
+instead of caching HTML); (3) marks `/assets/*` (content-hashed by Vite) `immutable`
+for a year; `index.html` keeps Vercel's default `max-age=0` so deploys show at once.
+Routes are code-split in `App.tsx` (only Landing/Login/Register/Dashboard are in the
+entry bundle); `main.tsx` reloads once on `vite:preloadError` so tabs left open across
+a deploy pick up the new chunks. When the backend serves `dist/` instead, `main.py`'s
 `SPAStaticFiles` does the same fallback.
 
 User-supplied links (`website`, `job_url`) go through `safeUrl()` in `api.ts`

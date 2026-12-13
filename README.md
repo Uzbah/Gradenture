@@ -173,10 +173,11 @@ instance is asleep. Supabase stays where it is.
    ```
    Render sets `PORT`; `main.py` reads it.
 2. **Vercel** → Add New → Project → this repo. Root directory `frontend`,
-   framework Vite. Environment: `VITE_API_BASE_URL=https://<api>.onrender.com/api/v1`
-   (overrides `.env.production`), `VITE_SUPABASE_URL` for Google sign-in, plus `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` to turn on
-   PostHog (page views, web vitals, frontend errors, session replay). `frontend/vercel.json` sends every route to
-   `index.html` so deep links and refreshes work.
+   framework Vite. `frontend/vercel.json` proxies `/api/*` to the Render API (edit the
+   `onrender.com` URL there if yours differs), so `VITE_API_BASE_URL` stays `/api/v1` from
+   `.env.production` (same-origin, no CORS preflights). Environment: `VITE_SUPABASE_URL` for Google sign-in, plus `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` to turn on
+   PostHog (page views, web vitals, frontend errors, session replay). `vercel.json` also sends every other route to
+   `index.html` so deep links and refreshes work, and caches the hashed `/assets/*` for a year.
 3. **Supabase** → Authentication → URL Configuration: Site URL
    `https://<app>.vercel.app`; add `https://<app>.vercel.app/reset-password` and
    `https://<app>.vercel.app/auth/callback` to Redirect URLs.
