@@ -8,6 +8,7 @@ import {
   SimilarQuestion, User,
 } from "../api";
 import { useAuth } from "../auth";
+import Avatar from "../components/Avatar";
 import {
   Choice, ConfirmDialog, Empty, Field, FormDialog, Notice, ReasonDialog, Tag,
 } from "../components/ui";
@@ -345,6 +346,7 @@ function FeedbackInbox() {
         <Card size="2" key={f.id} mb="3">
           <Flex gap="2" align="center" mb="2" wrap="wrap">
             <Tag value={f.kind} />
+            {f.user_id && <Avatar seed={f.user_id} size={20} />}
             <Text size="1" color="gray">
               {f.users ? (f.users.full_name || f.users.email) : "Deleted user"} · {new Date(f.created_at).toLocaleString()}
               {f.page && <> · on <code>{f.page}</code></>}
@@ -719,7 +721,9 @@ function Users() {
         <Table.Body>
           {users.map((u) => (
             <Table.Row key={u.id} align="center">
-              <Table.RowHeaderCell>{u.email}</Table.RowHeaderCell>
+              <Table.RowHeaderCell>
+                <Flex align="center" gap="2"><Avatar seed={u.id} size={24} />{u.email}</Flex>
+              </Table.RowHeaderCell>
               <Table.Cell>
                 {isSuper && u.id !== me?.id ? (
                   <Choice size="1" value={u.role} options={ROLES}

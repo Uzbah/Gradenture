@@ -5,6 +5,7 @@ import { api } from "./api";
 import { useAuth } from "./auth";
 import { Field, FormDialog, Loading, Notice } from "./components/ui";
 import Icon from "./components/Icon";
+import Avatar from "./components/Avatar";
 import Tour from "./components/Tour";
 import { ThemeToggle } from "./theme";
 import { useLookups } from "./lookups";
@@ -200,8 +201,11 @@ function Layout() {
         </nav>
         <div className="sidebar-foot">
           <div className="sidebar-user ph-no-capture">
-            <div className="sidebar-user-name">{user.full_name || "Your account"}</div>
-            <div className="sidebar-user-email">{user.email}</div>
+            <Avatar seed={user.id} size={32} />
+            <div className="sidebar-user-text">
+              <div className="sidebar-user-name">{user.full_name || "Your account"}</div>
+              <div className="sidebar-user-email">{user.email}</div>
+            </div>
           </div>
           <ThemeToggle />
           <Tooltip content="Log out">

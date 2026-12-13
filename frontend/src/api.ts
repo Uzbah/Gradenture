@@ -218,7 +218,7 @@ export interface Streak { current: number; best: number; active_today: boolean; 
 // Feedback to the developers (POST /feedback/; admins: GET/PATCH /admin/feedback).
 export interface Feedback {
   id: string; kind: "suggestion" | "bug"; message: string; page: string | null;
-  status: "open" | "resolved"; created_at: string;
+  status: "open" | "resolved"; created_at: string; user_id: string;
   users: { email: string; full_name: string | null } | null;
 }
 

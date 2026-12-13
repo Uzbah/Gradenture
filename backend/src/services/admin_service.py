@@ -320,7 +320,7 @@ def list_feedback(status: str = "open") -> dict:
     # shortcut: newest 100 only; add paging if the inbox outgrows that
     rows = (
         supabase.table("feedback")
-        .select("id, kind, message, page, status, created_at, users(email, full_name)")
+        .select("id, user_id, kind, message, page, status, created_at, users(email, full_name)")
         .eq("status", status)
         .order("created_at", desc=True)
         .limit(100)

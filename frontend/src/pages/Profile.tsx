@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Box, Button, Card, Flex, Grid, Heading, Strong, Tabs, Text, TextArea, TextField } from "@radix-ui/themes";
 import { api, MySubmissions } from "../api";
 import { useAuth } from "../auth";
+import Avatar from "../components/Avatar";
 import { Choice, Empty, Field, Loading, Notice, RLink, Stat, Tag, toOpts, PasswordInput } from "../components/ui";
 import { GOALS, SKILL_LEVELS, useLookups } from "../lookups";
 
@@ -13,10 +14,14 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function Profile() {
+  const { user } = useAuth();
   return (
     <>
       <Flex justify="between" align="center" gap="3" mb="5" wrap="wrap">
-        <Heading size="8">Profile</Heading>
+        <Flex align="center" gap="3">
+          {user && <Avatar seed={user.id} size={48} />}
+          <Heading size="8">Profile</Heading>
+        </Flex>
         <RLink to="/?tour=1" size="2">Take the tour again</RLink>
       </Flex>
       <Tabs.Root defaultValue="submissions">
