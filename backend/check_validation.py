@@ -414,6 +414,8 @@ def test_role_roadmaps():
     # a field's main roadmap is listed before its specialisations (dashboard + mock interview default to it)
     ai = [s for s, r in ROADMAPS.items() if r["domain"] == "data-science-ai"]
     assert ai[0] == "ai-engineering" and {"agentic-ai", "computer-vision"} <= set(ai[1:])
+    # Software Engineering has only a specialisation, which must never become a student's default by itself
+    assert [r.get("specialization") for r in ROADMAPS.values() if r["domain"] == "software-engineering"] == [True]
     assert ProgressSchema(node_id="sdlc", status=None).status is None
     raises(ValidationError, ProgressSchema, node_id="sdlc", status="skipped")
     raises(ValidationError, ProgressSchema, node_id="x" * 61, status="done")
@@ -578,6 +580,58 @@ def test_issues_admin_only():
 
 def test_tour_seen_requires_auth():
     assert client.post("/api/v1/users/me/tour-seen").status_code == 401
+
+
+def test_evaluation():
+    from types import SimpleNamespace as NS
+    from src.services import evaluation_service as ev
+    from src.services.prep_service import TOPICS
+    for field, qs in ev.KNOWLEDGE.items():
+        assert len(qs) == 5 and len({q["id"] for q in qs}) == 5, field
+        for q in qs:  # every question has a valid answer and points at a topic that exists
+            assert 0 <= q["answer"] < len(q["options"])
+            if "node" in q:
+                assert q["node"] in {n["id"] for s in ROADMAPS[ev._field_roadmaps(field)[0]]["sections"] for n in s["nodes"]}, q["id"]
+            else:
+                assert q["topic"] in TOPICS[field], q["id"]
+
+    def answers(field, right):
+        out = {q["id"]: 0 for q in ev._situation(field)}
+        for i, q in enumerate(ev.KNOWLEDGE.get(field, [])):
+            out[q["id"]] = q["answer"] if i < right else len(q["options"])  # the last option = don't know
+        return out
+    ai = "data-science-ai"
+    assert all(set(q) == {"id", "text", "options"} for q in ev.questions_for(ai))  # answers never leave the server
+    assert [ev.grade(ai, answers(ai, n))["level"] for n in range(6)] == ["beginner"] * 2 + ["intermediate"] * 2 + ["advanced"] * 2
+    assert ev.grade(ai, answers(ai, 5))["weak"] == []
+    assert ev.grade(ai, answers(ai, 0))["weak"][0] == {
+        "title": "Overfitting, underfitting and regularization", "roadmap": "ai-engineering", "node_id": "overfitting"}
+    cv = ev._field_roadmaps(ai).index("computer-vision")
+    assert ev.grade(ai, {**answers(ai, 5), "role": cv})["roadmap"] == "computer-vision"
+    assert ev.grade(ai, {**answers(ai, 5), "role": len(ev._field_roadmaps(ai))})["roadmap"] == "ai-engineering"  # not sure
+    sw, other_role = "software-engineering", len(ev._field_roadmaps("software-engineering"))
+    se = ev.grade(sw, {**answers(sw, 0), "role": other_role})
+    assert se["roadmap"] is None and len(se["weak"]) == 4  # DevOps only if picked; two questions share a topic
+    assert ev.grade(sw, {**answers(sw, 0), "role": 0})["roadmap"] == "devops-aws"
+    other = ev.grade("accounting", answers("accounting", 0))  # no knowledge check: no level
+    assert (other["level"], other["total"]) == (None, 0)
+    raises(AppError, ev.grade, ai, {})
+    raises(AppError, ev.grade, ai, {**answers(ai, 5), "worry": 99})
+    raises(AppError, ev.grade, ai, {**answers(ai, 5), "worry": -1})
+
+    log, saved = [], (ev.supabase, ev._get_user_domain)
+    ev.supabase = NS(table=lambda name: _FakeQuery(log, []))
+    try:
+        for field, level in ((ai, "advanced"), ("accounting", None)):
+            log.clear(); ev._get_user_domain = lambda uid: (UID, field)
+            ev.submit({"sub": UID}, answers(field, 5))
+            written = _written(log, "update")
+            assert written.get("skill_level") == level and written["evaluation"]["domain_id"] == UID
+            assert ("eq", ("id", UID)) in log  # only the caller's row
+    finally:
+        ev.supabase, ev._get_user_domain = saved
+    assert client.get("/api/v1/users/me/evaluation").status_code == 401
+    assert client.post("/api/v1/users/me/evaluation", json={"answers": {}}).status_code == 401
 
 
 def test_streak():

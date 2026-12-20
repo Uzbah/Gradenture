@@ -112,7 +112,17 @@ export interface User {
   domain_id?: string; skill_level?: string; goal?: string; university?: string;
   onboarding_complete: boolean; suspended_at?: string | null;
   tour_seen_at?: string | null; // null = the welcome tour still shows
-
+  evaluation?: Evaluation | null; // null = starting test not taken
+}
+// Starting test (GET/POST /users/me/evaluation). Answers are graded by the API.
+export interface EvaluationQuestion { id: string; text: string; options: string[] }
+export interface Evaluation {
+  domain_id: string; // the field it was taken for; ignored once the user changes field
+  timeline: "soon" | "months" | "none"; experience: "none" | "few" | "many";
+  worry: "study" | "technical" | "explaining" | "cv";
+  roadmap: string | null; // role roadmap to open by default
+  correct: number; total: number; level: string | null; // level null = no knowledge check for the field
+  weak: { title: string; roadmap: string | null; node_id: string | null }[];
 }
 export interface Flag {
   id: string; content_type: "question" | "review"; content_id: string;
@@ -180,8 +190,12 @@ export type RoadmapStatus = "doing" | "done";
 export interface RoadmapSummary {
   slug: string; title: string; description: string;
   node_count: number; done: number; score: number;
-  yours: boolean; // the roadmap for the user's career domain
+  yours: boolean; // in the user's career domain
+  specialization: boolean; // a narrower role: never the default unless the user picked it
 }
+/** The roadmap to open by default: the role picked in the starting test, else the field's main one. */
+export const yourRoadmap = <T extends { slug: string; yours: boolean; specialization: boolean }>(list: T[], user: User | null) =>
+  list.find((r) => r.yours && r.slug === user?.evaluation?.roadmap) ?? list.find((r) => r.yours && !r.specialization);
 export interface RoadmapNode {
   id: string; title: string; priority: "must" | "good" | "optional"; summary: string;
   topics?: string[];
@@ -225,7 +239,7 @@ export interface Feedback {
 // Mock interviews (/mock). Feedback, turns and report are only filled once status is "completed".
 export interface MockQuota { limit: number | null; used: number; left: number | null; next_at: string | null }
 export interface MockOverview {
-  roles: { slug: string; title: string; yours: boolean; companies: { id: string; name: string; count: number }[] }[];
+  roles: { slug: string; title: string; yours: boolean; specialization: boolean; companies: { id: string; name: string; count: number }[] }[];
   quota: MockQuota;
   sessions: { id: string; roadmap: string; roadmap_title: string; company: string | null;
               status: "in_progress" | "completed"; score: number | null; created_at: string }[];

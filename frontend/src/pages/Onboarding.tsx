@@ -24,7 +24,8 @@ export default function Onboarding() {
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.onboarding_complete) return <Navigate to="/" replace />;
+  // busy = just submitted: on to the optional starting test
+  if (user.onboarding_complete) return <Navigate to={busy ? "/evaluation" : "/"} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +36,7 @@ export default function Onboarding() {
         body: { full_name: fullName, domain_id: domainId, skill_level: skillLevel, goal, university },
       });
       await refresh();
-      nav("/");
+      nav("/evaluation", { replace: true });
     } catch (err: any) {
       setError(err.message);
     } finally {

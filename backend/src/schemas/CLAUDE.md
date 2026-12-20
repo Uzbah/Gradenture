@@ -6,6 +6,7 @@ Pydantic v2 request models. Validation only; no I/O. Enum-like fields use `Liter
 
 - `common.py` — reusable field types: `UUIDStr` (validated id, kept as `str`), `HttpUrlStr` (http/https only, ≤ 500), `DateStr` (real ISO date), `MonthStr` (`YYYY-MM-01`, real month).
 - `auth_schema.py` — Register/Login/ForgotPassword/ResendVerification/ResetPassword (`current_password` optional; the service requires it unless the session came from a recovery link). Emails are trimmed + lowercased in a `before` validator; passwords 8–128 chars.
+- `evaluation_schema.py` — `EvaluationSchema`: starting test `answers` (question id → option index, ≤ 20); the service checks them against the question set.
 - `user.py` — `OnboardingSchema` (full_name 1–80 after trimming/collapsing spaces, domain UUID, skill_level, goal, university 2–100). Also the Profile update, so every field is required there too.
 - `question_schema.py` — `QuestionSchema` (text ≥ 20, notes ≤ 500, role ≤ 100, `asked_date` `MonthStr`, ids `UUIDStr`), `QuestionEditSchema` (resubmit), `FlagSchema` (reason 5–500, shared with reviews).
 - `review_schema.py` — `ReviewSchema` (text ≥ 50, `interview_date` `MonthStr`, ids `UUIDStr`), `ReviewEditSchema`.

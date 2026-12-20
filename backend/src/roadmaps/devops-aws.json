@@ -1,0 +1,1804 @@
+{
+  "slug": "devops-aws",
+  "title": "DevOps Engineer (AWS)",
+  "domain": "software-engineering",
+  "specialization": true,
+  "description": "From Linux and networking to AWS, Docker, Kubernetes, Terraform, CI/CD and monitoring, in the order to learn it.",
+  "reviewed": "2026-12-20",
+  "sections": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "intro": "Cloud tools sit on top of Linux, networking and Git. Weak basics are the most common reason junior candidates get stuck.",
+      "nodes": [
+        {
+          "id": "what-is-devops",
+          "title": "What DevOps is",
+          "priority": "must",
+          "summary": "DevOps means the people who build software and the people who run it share the work, so changes reach users often and safely. In practice that is automation (builds, tests, deployments, servers), fast feedback (monitoring) and shared ownership of production. It is a way of working first and a job title second. A DevOps engineer builds the pipelines and platforms; an SRE focuses on reliability targets; a platform engineer builds internal tools for developers. Titles overlap a lot between companies.",
+          "topics": [
+            "Shared ownership",
+            "Automate, measure, improve",
+            "DevOps vs SRE vs platform engineering"
+          ],
+          "resources": [
+            {
+              "title": "AWS: What is DevOps?",
+              "url": "https://aws.amazon.com/devops/what-is-devops/"
+            }
+          ],
+          "search": "DevOps"
+        },
+        {
+          "id": "dora-metrics",
+          "title": "DORA metrics",
+          "priority": "good",
+          "summary": "Five measures of how well a team delivers software. Three show speed: how often you deploy, how long a change takes to reach production, and how fast you recover from a failed deployment. Two show stability: what share of deployments cause a failure, and how many are unplanned fixes after an incident (rework). Older articles list only four. The research found that good teams do well at all of them, so speed and safety are not opposites. Use them to improve a team, never to rank people.",
+          "topics": [
+            "Deployment frequency",
+            "Lead time for changes",
+            "Failed deployment recovery time",
+            "Change fail rate and rework rate"
+          ],
+          "resources": [
+            {
+              "title": "DORA: software delivery metrics",
+              "url": "https://dora.dev/guides/dora-metrics/"
+            }
+          ]
+        },
+        {
+          "id": "linux",
+          "title": "Linux for servers",
+          "priority": "must",
+          "summary": "Most cloud servers and nearly all containers run Linux. Be comfortable with the file system, users and permissions (chmod, chown, sudo), processes (ps, top, kill), services (systemctl), logs (journalctl, /var/log), disk and memory (df, du, free) and installing packages. A favourite interview question is 'a server is slow, what do you check?': look at CPU, memory, disk space, disk I/O, network and then the application's logs, in that order.",
+          "topics": [
+            "Permissions and users",
+            "Processes and systemd",
+            "Logs and disk space",
+            "Debugging a slow server"
+          ],
+          "resources": [
+            {
+              "title": "Ubuntu: The Linux command line for beginners",
+              "url": "https://ubuntu.com/tutorials/command-line-for-beginners"
+            }
+          ],
+          "search": "Linux"
+        },
+        {
+          "id": "bash-scripting",
+          "title": "Shell scripting",
+          "priority": "must",
+          "summary": "Bash glues tools together: variables, loops, conditions, functions, pipes, exit codes, and text tools such as grep, sed, awk and jq. Start scripts with 'set -euo pipefail' so they stop on errors instead of carrying on with bad data, and quote your variables. When a script grows past about a hundred lines or needs real data structures, move it to Python.",
+          "topics": [
+            "Exit codes and pipes",
+            "set -euo pipefail",
+            "grep, sed, awk, jq",
+            "When to switch to Python"
+          ],
+          "resources": [
+            {
+              "title": "Bash Guide",
+              "url": "https://mywiki.wooledge.org/BashGuide"
+            }
+          ],
+          "search": "bash"
+        },
+        {
+          "id": "python-automation",
+          "title": "Python for automation",
+          "priority": "good",
+          "summary": "Python is the usual choice for automation that is too big for Bash: calling APIs, cleaning up unused resources, writing Lambda functions. Learn boto3, the AWS library for Python: clients, paginators (one call returns only one page of results) and error handling. A good practice task is a script that lists every untagged EC2 instance and unattached EBS volume in an account.",
+          "topics": [
+            "boto3 clients",
+            "Paginators",
+            "Handling API errors",
+            "Small clean-up scripts"
+          ],
+          "resources": [
+            {
+              "title": "Boto3 documentation",
+              "url": "https://docs.aws.amazon.com/boto3/latest/"
+            }
+          ],
+          "search": "python"
+        },
+        {
+          "id": "networking",
+          "title": "Networking basics",
+          "priority": "must",
+          "summary": "Know what happens when you open a URL: DNS lookup, TCP connection, TLS handshake, HTTP request, response. Learn IP addresses and CIDR ranges (a /24 has 256 addresses, a /16 has 65,536), private ranges, ports, subnets, routing, NAT, firewalls, proxies and load balancers. Debug with ping, dig, curl -v, traceroute and ss. Almost every 'it can't connect' problem is DNS, routing, a firewall or the app not listening.",
+          "topics": [
+            "What happens when you open a URL",
+            "CIDR and subnets",
+            "DNS, TCP, TLS, HTTP",
+            "dig, curl, ss"
+          ],
+          "resources": [
+            {
+              "title": "MDN: How the web works",
+              "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works"
+            }
+          ],
+          "search": "networking"
+        },
+        {
+          "id": "git",
+          "title": "Git and branching",
+          "priority": "must",
+          "summary": "Everything you build is in Git: application code, pipelines and infrastructure. Know branches, merge vs rebase, pull requests, resolving conflicts, tags, and revert vs reset (revert is the safe way to undo something already shared). Trunk-based development, with short-lived branches merged daily, suits continuous delivery better than long-lived branches. Never commit secrets; if one slips in, replace the secret, because deleting the commit is not enough.",
+          "topics": [
+            "Merge vs rebase",
+            "Revert vs reset",
+            "Trunk-based development",
+            "A leaked secret must be replaced"
+          ],
+          "resources": [
+            {
+              "title": "Pro Git book",
+              "url": "https://git-scm.com/book/en/v2"
+            }
+          ],
+          "search": "git"
+        }
+      ]
+    },
+    {
+      "id": "aws-basics",
+      "title": "AWS core",
+      "intro": "Accounts, identity and cost come before any service. Getting these wrong is what makes AWS expensive or unsafe.",
+      "nodes": [
+        {
+          "id": "cloud-concepts",
+          "title": "Cloud concepts and shared responsibility",
+          "priority": "must",
+          "summary": "You rent computing by the second instead of buying servers. IaaS gives you machines (EC2), PaaS runs your app for you (Elastic Beanstalk) and SaaS is a finished product. Under the shared responsibility model AWS secures the cloud (buildings, hardware, hypervisor) and you secure what you put in it (data, access, configuration, patching your own servers). The more managed the service, the more AWS does.",
+          "topics": [
+            "IaaS, PaaS, SaaS",
+            "Shared responsibility",
+            "Elasticity and pay as you go"
+          ],
+          "resources": [
+            {
+              "title": "AWS shared responsibility model",
+              "url": "https://aws.amazon.com/compliance/shared-responsibility-model/"
+            }
+          ],
+          "search": "cloud"
+        },
+        {
+          "id": "aws-account",
+          "title": "Setting up an account safely",
+          "priority": "must",
+          "summary": "New customers get up to $200 in credits, and an account on the Free plan closes after 6 months or when the credits run out, so plan your project around that. Before building anything: turn on MFA for the root user and stop using it, create a separate admin identity, set a budget with an email alert, and pick one Region. Delete what you are not using each evening: NAT gateways, load balancers and databases cost money while idle.",
+          "topics": [
+            "Free plan: credits and 6 months",
+            "MFA on root, then don't use it",
+            "Budget alert first",
+            "Delete idle resources"
+          ],
+          "resources": [
+            {
+              "title": "AWS Free Tier",
+              "url": "https://aws.amazon.com/free/"
+            },
+            {
+              "title": "AWS Budgets",
+              "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+            }
+          ]
+        },
+        {
+          "id": "regions-azs",
+          "title": "Regions and Availability Zones",
+          "priority": "must",
+          "summary": "A Region is a separate area such as Mumbai or Frankfurt. Each has several Availability Zones (AZs): groups of data centres with their own power and network, close enough for fast links. Run production across at least two AZs so that losing one doesn't take you down. Choose a Region by latency to your users, data rules, price and whether it has the services you need. Edge locations are separate and serve CloudFront and DNS.",
+          "topics": [
+            "Region vs AZ vs edge location",
+            "Multi-AZ by default",
+            "How to choose a Region"
+          ],
+          "resources": [
+            {
+              "title": "AWS Regions and Availability Zones",
+              "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html"
+            }
+          ],
+          "search": "AWS"
+        },
+        {
+          "id": "iam",
+          "title": "IAM: users, roles and policies",
+          "priority": "must",
+          "summary": "IAM decides who can do what. A policy is JSON with an effect, actions, resources and optional conditions. Everything is denied by default, an allow grants access, and an explicit deny always wins. A user has long-lived keys; a role is assumed and gives temporary credentials, so prefer roles everywhere: EC2 instances, Lambda functions, pipelines and people (through IAM Identity Center). Be ready to read a policy out loud and say what it allows.",
+          "topics": [
+            "Policy structure",
+            "Explicit deny wins",
+            "Roles give temporary credentials",
+            "Trust policy vs permissions policy"
+          ],
+          "resources": [
+            {
+              "title": "IAM User Guide",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html"
+            },
+            {
+              "title": "IAM best practices",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+            }
+          ],
+          "search": "IAM"
+        },
+        {
+          "id": "aws-cli",
+          "title": "AWS CLI, SDKs and CloudShell",
+          "priority": "must",
+          "summary": "Anything you click in the console is an API call you can also make from the CLI or code. Learn profiles, regions, output formats and the --query filter. Sign in with short-lived credentials instead of creating access keys that live on your laptop. CloudShell gives you a ready terminal in the browser with nothing to install. The first command when something is denied: 'aws sts get-caller-identity', which tells you who AWS thinks you are.",
+          "topics": [
+            "Profiles and regions",
+            "--query and --output",
+            "Short-lived credentials",
+            "aws sts get-caller-identity"
+          ],
+          "resources": [
+            {
+              "title": "AWS CLI User Guide",
+              "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html"
+            }
+          ]
+        },
+        {
+          "id": "well-architected",
+          "title": "The Well-Architected Framework",
+          "priority": "good",
+          "summary": "AWS's checklist for good design, in six pillars: operational excellence, security, reliability, performance efficiency, cost optimisation and sustainability. You don't need to memorise the documents, but the pillars are a very useful structure for design questions: after you draw a solution, go through them one by one and say what you did for each, and what you traded away.",
+          "topics": [
+            "The six pillars",
+            "Use them in design answers",
+            "Every choice has a trade-off"
+          ],
+          "resources": [
+            {
+              "title": "AWS Well-Architected Framework",
+              "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aws-network",
+      "title": "Networking on AWS",
+      "intro": "Expect to draw a VPC in the interview.",
+      "nodes": [
+        {
+          "id": "vpc",
+          "title": "VPC, subnets and routing",
+          "priority": "must",
+          "summary": "A VPC is your private network in one Region, with a CIDR range split into subnets; each subnet sits in one AZ. A subnet is public only because its route table sends internet traffic to an internet gateway. Servers in private subnets reach out through a NAT gateway but can't be reached from outside. The standard layout: load balancer in public subnets, apps and databases in private ones, across two or three AZs. Practise drawing it from memory.",
+          "topics": [
+            "Public vs private subnet",
+            "Internet gateway vs NAT gateway",
+            "Route tables",
+            "Three-tier layout across AZs"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon VPC?",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+            }
+          ],
+          "search": "VPC"
+        },
+        {
+          "id": "security-groups",
+          "title": "Security groups vs network ACLs",
+          "priority": "must",
+          "summary": "A security group protects a resource, only has allow rules and is stateful: if a request is allowed in, the reply is allowed out. A network ACL protects a whole subnet, has numbered allow and deny rules and is stateless, so you must allow both directions. Do most of your work with security groups, and let them refer to each other: the database accepts traffic only from the app's security group, not from an IP range.",
+          "topics": [
+            "Stateful vs stateless",
+            "Resource vs subnet",
+            "Security group as a source",
+            "Never open SSH to the world"
+          ],
+          "resources": [
+            {
+              "title": "Security groups",
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+            }
+          ],
+          "search": "security group"
+        },
+        {
+          "id": "load-balancers",
+          "title": "Elastic Load Balancing",
+          "priority": "must",
+          "summary": "An Application Load Balancer (ALB) understands HTTP and routes by path or host, so it fits web apps and APIs. A Network Load Balancer (NLB) works at TCP/UDP level for very high throughput or a fixed IP. Both check the health of their targets and avoid unhealthy ones. Common errors to know: 502 means the target gave a bad response, 503 often means there are no usable targets, 504 means the target took too long.",
+          "topics": [
+            "ALB vs NLB",
+            "Target groups and health checks",
+            "502, 503 and 504",
+            "TLS at the load balancer"
+          ],
+          "resources": [
+            {
+              "title": "Elastic Load Balancing",
+              "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+            }
+          ],
+          "search": "load balancer"
+        },
+        {
+          "id": "route53-cloudfront",
+          "title": "Route 53, CloudFront and certificates",
+          "priority": "must",
+          "summary": "Route 53 is AWS's DNS: records, health checks, and routing by weight, latency or failover. CloudFront is the CDN: it caches content close to users, cuts load on your servers and can serve a private S3 bucket safely through origin access control. ACM gives free public TLS certificates for AWS services such as load balancers and renews them for you; for CloudFront the certificate must be in us-east-1, a classic trap.",
+          "topics": [
+            "DNS record types",
+            "Weighted and failover routing",
+            "Caching and invalidation",
+            "ACM certificate for CloudFront"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon CloudFront?",
+              "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+            },
+            {
+              "title": "What is Amazon Route 53?",
+              "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html"
+            }
+          ],
+          "search": "DNS"
+        },
+        {
+          "id": "vpc-connectivity",
+          "title": "Endpoints, peering and private links",
+          "priority": "good",
+          "summary": "A gateway endpoint gives private access to S3 and DynamoDB at no extra charge, and avoids paying NAT gateway fees for that traffic. Interface endpoints do the same for most other services, for an hourly fee. VPC peering joins two networks but doesn't pass traffic on to a third; a transit gateway connects many. A site-to-site VPN or Direct Connect links an office or data centre to AWS.",
+          "topics": [
+            "Gateway vs interface endpoints",
+            "Peering is not transitive",
+            "Transit gateway",
+            "VPN vs Direct Connect"
+          ],
+          "resources": [
+            {
+              "title": "AWS PrivateLink concepts",
+              "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aws-services",
+      "title": "Compute, storage and data",
+      "intro": "Know what each service is for and why you would pick it over the one next to it.",
+      "nodes": [
+        {
+          "id": "ec2",
+          "title": "EC2",
+          "priority": "must",
+          "summary": "Virtual servers. Know instance families (general purpose, compute, memory), AMIs (the image a server starts from), user data (a script run at first boot), instance roles and key pairs. Connect with Session Manager instead of opening SSH. Pay on demand for short use, use Savings Plans for steady use, and Spot for work that can stop at two minutes' notice, at a large discount. Graviton (Arm) instances often give better value if your software supports Arm.",
+          "topics": [
+            "AMI and user data",
+            "On-demand, Savings Plans, Spot",
+            "Session Manager instead of SSH",
+            "Graviton"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon EC2?",
+              "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+            }
+          ],
+          "search": "EC2"
+        },
+        {
+          "id": "auto-scaling",
+          "title": "EC2 Auto Scaling",
+          "priority": "must",
+          "summary": "An Auto Scaling group keeps the number of servers between a minimum and a maximum, spreads them over AZs and replaces unhealthy ones. A launch template says what to start. Target tracking is the usual policy: 'keep average CPU at 50%'. Vertical scaling means a bigger server; horizontal scaling means more servers, and needs an app that keeps no state on the machine, so put sessions in a cache or database.",
+          "topics": [
+            "Launch templates",
+            "Target tracking",
+            "Vertical vs horizontal",
+            "Stateless apps"
+          ],
+          "resources": [
+            {
+              "title": "Amazon EC2 Auto Scaling",
+              "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+            }
+          ],
+          "search": "scaling"
+        },
+        {
+          "id": "s3",
+          "title": "S3",
+          "priority": "must",
+          "summary": "Object storage for files of any kind, built for eleven nines of durability. Learn buckets and keys, versioning, lifecycle rules that move old data to cheaper classes such as Glacier, encryption, bucket policies and presigned URLs (temporary links for upload or download). Keep Block Public Access on and serve public sites through CloudFront. S3 is not a hard disk: in a normal bucket you replace whole objects rather than editing them in place.",
+          "topics": [
+            "Versioning and lifecycle rules",
+            "Storage classes",
+            "Bucket policy and public access",
+            "Presigned URLs"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon S3?",
+              "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+            }
+          ],
+          "search": "S3"
+        },
+        {
+          "id": "ebs-efs",
+          "title": "EBS, EFS and instance store",
+          "priority": "must",
+          "summary": "EBS is a network disk for a server; a standard volume lives in one AZ, and snapshots let you back it up or copy it elsewhere. EFS is a shared file system many Linux servers can mount at once across AZs. Instance store is a fast local disk that loses its data when the instance stops. The interview question is always the same: block (EBS) vs file (EFS) vs object (S3), and when to use each.",
+          "topics": [
+            "Block, file, object",
+            "Snapshots",
+            "Instance store is temporary"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon EBS?",
+              "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+            }
+          ],
+          "search": "storage"
+        },
+        {
+          "id": "rds-aurora",
+          "title": "RDS and Aurora",
+          "priority": "must",
+          "summary": "Managed relational databases: AWS handles backups, patching and failover, you handle the schema, queries and access. Multi-AZ keeps a standby copy for availability; read replicas copy data for extra read capacity. Mixing up those two is a very common mistake. Aurora is AWS's own MySQL- and PostgreSQL-compatible engine, with storage copied across three AZs and a serverless option. Keep databases in private subnets.",
+          "topics": [
+            "Multi-AZ vs read replicas",
+            "Automated backups",
+            "Aurora vs RDS",
+            "Private subnets only"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon RDS?",
+              "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+            }
+          ],
+          "search": "database"
+        },
+        {
+          "id": "dynamodb-cache",
+          "title": "DynamoDB and ElastiCache",
+          "priority": "good",
+          "summary": "DynamoDB is a serverless key-value database that stays fast at any size, if you design the table around your queries: the partition key spreads the data, and a poor one creates a hot partition. ElastiCache (Valkey, Redis OSS or Memcached) keeps hot data in memory in front of a database. Know what cache-aside means, why entries need an expiry time, and how stale data happens.",
+          "topics": [
+            "Partition and sort keys",
+            "On-demand vs provisioned",
+            "Cache-aside",
+            "Expiry and stale data"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon DynamoDB?",
+              "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+            }
+          ],
+          "search": "NoSQL"
+        },
+        {
+          "id": "lambda",
+          "title": "Lambda and serverless",
+          "priority": "must",
+          "summary": "Run code without managing servers: an event (HTTP request, file upload, queue message, schedule) triggers a function and you pay only while it runs. Know memory (which also sets CPU), cold starts, concurrency, execution roles and layers. The maximum timeout is now 30 minutes; many tutorials still say 15. Functions can run twice for one event, so make them idempotent. It suits spiky, short work; steady heavy traffic is often cheaper on containers.",
+          "topics": [
+            "Triggers and event payloads",
+            "Cold starts and concurrency",
+            "30-minute limit (was 15)",
+            "Idempotent functions"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS Lambda?",
+              "url": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+            },
+            {
+              "title": "Lambda quotas",
+              "url": "https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"
+            }
+          ],
+          "search": "Lambda"
+        },
+        {
+          "id": "messaging",
+          "title": "API Gateway, SQS, SNS and EventBridge",
+          "priority": "must",
+          "summary": "These connect services so one failure doesn't spread. API Gateway puts an HTTP front on your functions, with authentication and throttling. SQS is a queue: workers take messages at their own pace. SNS sends one message to many subscribers. EventBridge routes events by rules and runs schedules. Always add a dead-letter queue so failed messages are kept and not lost, and know what the visibility timeout does.",
+          "topics": [
+            "Queue vs topic vs event bus",
+            "Visibility timeout",
+            "Dead-letter queues",
+            "Why decouple"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon SQS?",
+              "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+            },
+            {
+              "title": "What is Amazon EventBridge?",
+              "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+            }
+          ],
+          "search": "queue"
+        },
+        {
+          "id": "choosing-compute",
+          "title": "Choosing where to run an app",
+          "priority": "must",
+          "summary": "A question you will almost certainly get. Short, event-driven work: Lambda. A container with little operations work: ECS on Fargate, or ECS Express Mode for a simple web service. Many services, a team that knows Kubernetes or a need to run the same setup elsewhere: EKS. Special software, licences or full control: EC2. Say what you would choose for a small team and why; 'Kubernetes for everything' is a weak answer.",
+          "topics": [
+            "Lambda, Fargate, EKS, EC2",
+            "Team skill is a real factor",
+            "Cost at steady vs spiky load"
+          ],
+          "resources": [
+            {
+              "title": "AWS: Choosing a container service",
+              "url": "https://docs.aws.amazon.com/decision-guides/latest/containers-on-aws-how-to-choose/choosing-aws-container-service.html"
+            }
+          ],
+          "search": "AWS"
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "Containers",
+      "intro": "Package an app once and run it the same way everywhere.",
+      "nodes": [
+        {
+          "id": "docker",
+          "title": "Docker basics",
+          "priority": "must",
+          "summary": "An image is a read-only package of your app and everything it needs; a container is a running copy of it. Containers share the host's kernel, so they start in seconds and are lighter than virtual machines, but they isolate less. Know build, run, ps, logs, exec, volumes (data that outlives the container), networks and port mapping. Data inside a container is lost when it is removed, unless it is in a volume.",
+          "topics": [
+            "Image vs container",
+            "Container vs virtual machine",
+            "Volumes and networks",
+            "docker logs and exec"
+          ],
+          "resources": [
+            {
+              "title": "Docker: Get started",
+              "url": "https://docs.docker.com/get-started/"
+            }
+          ],
+          "search": "Docker"
+        },
+        {
+          "id": "dockerfile",
+          "title": "Writing a good Dockerfile",
+          "priority": "must",
+          "summary": "Docker builds in layers and reuses the ones that didn't change, so copy the dependency list and install before copying your code. Use a multi-stage build to keep compilers out of the final image, a small base image with a pinned version, a .dockerignore file and a non-root user. Know CMD vs ENTRYPOINT and COPY vs ADD. Never put a secret in an image: it stays in the layers even if you delete it later.",
+          "topics": [
+            "Layer caching order",
+            "Multi-stage builds",
+            "Non-root user",
+            "CMD vs ENTRYPOINT"
+          ],
+          "resources": [
+            {
+              "title": "Dockerfile best practices",
+              "url": "https://docs.docker.com/build/building/best-practices/"
+            }
+          ],
+          "search": "Dockerfile"
+        },
+        {
+          "id": "docker-compose",
+          "title": "Docker Compose",
+          "priority": "good",
+          "summary": "Describe several containers, such as an app, a database and a cache, in one YAML file and start them with 'docker compose up'. It is ideal for local development and tests in a pipeline, because everyone gets the same setup. Use service names as host names, health checks with depends_on so the app waits for the database, and volumes for data. It runs on one machine, so it doesn't replace ECS or Kubernetes in production.",
+          "topics": [
+            "Services, networks, volumes",
+            "Health checks and depends_on",
+            "Local use, not production"
+          ],
+          "resources": [
+            {
+              "title": "Docker Compose",
+              "url": "https://docs.docker.com/compose/"
+            }
+          ],
+          "search": "Docker"
+        },
+        {
+          "id": "ecr",
+          "title": "Amazon ECR",
+          "priority": "must",
+          "summary": "AWS's private registry for container images. A pipeline signs in, builds, tags and pushes; ECS, EKS or Lambda pull from it using IAM permissions. Tag images with the Git commit so you always know what is running, and turn on tag immutability: 'latest' tells you nothing during an incident. Add a lifecycle policy to delete old images, and turn on scanning to find known vulnerabilities.",
+          "topics": [
+            "Tag with the commit",
+            "Immutable tags",
+            "Lifecycle policy",
+            "Image scanning"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon ECR?",
+              "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html"
+            }
+          ]
+        },
+        {
+          "id": "ecs-fargate",
+          "title": "ECS and Fargate",
+          "priority": "must",
+          "summary": "ECS is AWS's own container orchestrator, and simpler than Kubernetes. A task definition says what to run (image, CPU, memory, ports, secrets), a task is one running copy, and a service keeps the right number running behind a load balancer. Fargate runs tasks without servers to manage; EC2 gives more control. Two roles that people confuse: the execution role lets ECS pull the image and write logs, the task role is what your code uses.",
+          "topics": [
+            "Task definition, task, service",
+            "Fargate vs EC2",
+            "Execution role vs task role",
+            "Rolling and blue/green updates"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon ECS?",
+              "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"
+            }
+          ],
+          "search": "ECS"
+        },
+        {
+          "id": "ecs-express",
+          "title": "ECS Express Mode (and App Runner)",
+          "priority": "good",
+          "summary": "Express Mode turns a container image and two roles into a working HTTPS service: Fargate tasks, load balancer, auto scaling and monitoring, all created in your own account, with no extra charge beyond those resources. It matters because AWS App Runner, which older tutorials recommend for this, no longer accepts new customers, and the Copilot CLI has reached end of support. If a course tells you to use either, use Express Mode instead.",
+          "topics": [
+            "Image in, HTTPS service out",
+            "App Runner is closed to new customers",
+            "Copilot CLI is out of support"
+          ],
+          "resources": [
+            {
+              "title": "Amazon ECS Express Mode",
+              "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-overview.html"
+            },
+            {
+              "title": "AWS services in maintenance",
+              "url": "https://docs.aws.amazon.com/general/latest/gr/maintenance_services.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kubernetes",
+      "title": "Kubernetes and EKS",
+      "intro": "Asked for in many DevOps job posts. Learn it on your laptop first with kind or minikube: it is free.",
+      "nodes": [
+        {
+          "id": "k8s-architecture",
+          "title": "Kubernetes architecture",
+          "priority": "must",
+          "summary": "You describe the state you want in YAML, and Kubernetes keeps working to make it true. The control plane has the API server (everything talks to it), etcd (the stored state), the scheduler (picks a node for each pod) and controllers (fix differences). Each worker node has a kubelet that runs the pods and a container runtime. 'What happens when you run kubectl apply?' is a classic question: walk through these parts in order.",
+          "topics": [
+            "Desired state",
+            "API server, etcd, scheduler, controllers",
+            "kubelet and nodes",
+            "What kubectl apply does"
+          ],
+          "resources": [
+            {
+              "title": "Kubernetes components",
+              "url": "https://kubernetes.io/docs/concepts/overview/components/"
+            }
+          ],
+          "search": "Kubernetes"
+        },
+        {
+          "id": "k8s-workloads",
+          "title": "Pods, Deployments and friends",
+          "priority": "must",
+          "summary": "A pod is the smallest unit: one or more containers sharing a network address. You rarely create pods directly. A Deployment keeps several copies running and does rolling updates and rollbacks; a StatefulSet gives stable names and storage for databases; a DaemonSet runs one pod on every node (log collectors); Jobs and CronJobs run to completion. Labels and selectors connect all of these together.",
+          "topics": [
+            "Pod vs Deployment",
+            "StatefulSet and DaemonSet",
+            "Job and CronJob",
+            "Rolling update and rollback"
+          ],
+          "resources": [
+            {
+              "title": "Kubernetes workloads",
+              "url": "https://kubernetes.io/docs/concepts/workloads/"
+            }
+          ],
+          "search": "Kubernetes"
+        },
+        {
+          "id": "k8s-networking",
+          "title": "Services, Ingress and Gateway API",
+          "priority": "must",
+          "summary": "Pods come and go, so a Service gives them one stable name and address: ClusterIP inside the cluster, NodePort on each node, LoadBalancer from outside. Ingress routes HTTP by host and path, and needs a controller. Gateway API is its more capable successor. The popular Ingress NGINX controller was retired in March 2026 and gets no more security fixes, so new setups should use Gateway API or a maintained controller, such as the AWS Load Balancer Controller on EKS.",
+          "topics": [
+            "ClusterIP, NodePort, LoadBalancer",
+            "Ingress needs a controller",
+            "Gateway API",
+            "Ingress NGINX is retired"
+          ],
+          "resources": [
+            {
+              "title": "Gateway API",
+              "url": "https://gateway-api.sigs.k8s.io/"
+            },
+            {
+              "title": "Ingress NGINX retirement",
+              "url": "https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/"
+            }
+          ],
+          "search": "Kubernetes"
+        },
+        {
+          "id": "k8s-config",
+          "title": "Config, secrets, probes and limits",
+          "priority": "must",
+          "summary": "ConfigMaps hold settings, Secrets hold sensitive values (base64-encoded, which is not encryption). Requests are what the scheduler reserves; limits are the maximum, and a container over its memory limit is killed (OOMKilled). A readiness probe decides whether a pod gets traffic, a liveness probe decides whether to restart it, and a startup probe protects slow starters. A wrong liveness probe can restart healthy pods in a loop.",
+          "topics": [
+            "ConfigMap vs Secret",
+            "Requests vs limits",
+            "Readiness vs liveness",
+            "OOMKilled"
+          ],
+          "resources": [
+            {
+              "title": "Configure liveness, readiness and startup probes",
+              "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+            }
+          ],
+          "search": "Kubernetes"
+        },
+        {
+          "id": "k8s-troubleshooting",
+          "title": "Troubleshooting pods",
+          "priority": "must",
+          "summary": "Interviewers love this because it shows real experience. Start with 'kubectl get pods', then 'describe' (read the events at the bottom), then 'logs', with --previous after a crash. Pending usually means no node fits: check requests, taints and volumes. ImagePullBackOff means a wrong image name or no permission. CrashLoopBackOff means the app keeps exiting: read its logs. Running but unreachable means checking the Service's selector and the readiness probe.",
+          "topics": [
+            "get, describe, logs",
+            "Pending",
+            "ImagePullBackOff and CrashLoopBackOff",
+            "Service with no endpoints"
+          ],
+          "resources": [
+            {
+              "title": "Debug applications",
+              "url": "https://kubernetes.io/docs/tasks/debug/debug-application/"
+            }
+          ],
+          "search": "Kubernetes"
+        },
+        {
+          "id": "helm",
+          "title": "Helm and Kustomize",
+          "priority": "good",
+          "summary": "Helm packages Kubernetes YAML as a chart with values you can change per environment, and can install, upgrade and roll back a release. Much third-party software is installed this way. Kustomize, built into kubectl, takes plain YAML and patches it for each environment, with no templates. Use Helm for software you share or install from others, Kustomize for simple differences in your own apps.",
+          "topics": [
+            "Charts, values, releases",
+            "helm upgrade and rollback",
+            "Helm vs Kustomize"
+          ],
+          "resources": [
+            {
+              "title": "Helm documentation",
+              "url": "https://helm.sh/docs/"
+            }
+          ],
+          "search": "Helm"
+        },
+        {
+          "id": "eks",
+          "title": "Amazon EKS",
+          "priority": "must",
+          "summary": "EKS runs the Kubernetes control plane for you across AZs, for an hourly fee per cluster. You choose the workers: managed node groups, Fargate, or EKS Auto Mode, where AWS also handles nodes, scaling and core add-ons. Give pods AWS permissions with EKS Pod Identity, or the older IRSA, never with access keys. Upgrades are a regular job: each version gets 14 months of standard support, then 12 months of paid extended support.",
+          "topics": [
+            "What AWS manages",
+            "Node groups, Fargate, Auto Mode",
+            "Pod Identity vs IRSA",
+            "Version upgrades"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon EKS?",
+              "url": "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"
+            },
+            {
+              "title": "EKS version lifecycle",
+              "url": "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html"
+            }
+          ],
+          "search": "EKS"
+        },
+        {
+          "id": "k8s-scaling",
+          "title": "Scaling: HPA and Karpenter",
+          "priority": "good",
+          "summary": "Two levels. The Horizontal Pod Autoscaler adds pods when a metric such as CPU passes a target; KEDA does it from events such as queue length. When pods no longer fit, nodes must be added: Karpenter starts a right-sized instance directly and later packs pods together to remove waste, while the older Cluster Autoscaler grows fixed node groups. None of this works well without sensible resource requests.",
+          "topics": [
+            "HPA and KEDA",
+            "Karpenter vs Cluster Autoscaler",
+            "Requests make it work"
+          ],
+          "resources": [
+            {
+              "title": "Karpenter documentation",
+              "url": "https://karpenter.sh/docs/"
+            }
+          ],
+          "search": "Kubernetes"
+        },
+        {
+          "id": "k8s-security",
+          "title": "Kubernetes RBAC and policies",
+          "priority": "good",
+          "summary": "RBAC controls who can do what: a Role lists permissions in a namespace, a RoleBinding gives them to a user or service account. By default every pod can talk to every other, so add NetworkPolicies. Pod Security Standards block risky settings such as privileged containers, and tools such as Kyverno enforce your own rules, for example 'images must come from our ECR'. Namespaces organise; alone, they are not a security wall.",
+          "topics": [
+            "Role and RoleBinding",
+            "Network policies",
+            "Pod Security Standards",
+            "Policy engines"
+          ],
+          "resources": [
+            {
+              "title": "Kubernetes RBAC",
+              "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+            }
+          ],
+          "search": "Kubernetes"
+        }
+      ]
+    },
+    {
+      "id": "iac",
+      "title": "Infrastructure as code",
+      "intro": "If it was made by clicking, nobody can review it, repeat it or rebuild it.",
+      "nodes": [
+        {
+          "id": "iac-concepts",
+          "title": "Why infrastructure as code",
+          "priority": "must",
+          "summary": "Describe servers, networks and databases in files, keep them in Git, review changes like code and create the same environment again whenever you need it. Declarative tools (Terraform, CloudFormation) state the result you want; imperative scripts list the steps. Idempotent means running it twice changes nothing the second time. Drift is when someone changes something by hand, so the real setup no longer matches the code.",
+          "topics": [
+            "Declarative vs imperative",
+            "Idempotent",
+            "Drift",
+            "Review changes like code"
+          ],
+          "resources": [
+            {
+              "title": "AWS: What is infrastructure as code?",
+              "url": "https://aws.amazon.com/what-is/iac/"
+            }
+          ],
+          "search": "infrastructure as code"
+        },
+        {
+          "id": "terraform-basics",
+          "title": "Terraform basics",
+          "priority": "must",
+          "summary": "The infrastructure tool you will meet most in job posts. You write HCL files with providers, resources, variables, outputs and data sources (which read things that already exist). The cycle is init, plan, apply: always read the plan, above all the lines that say 'destroyed' or 'must be replaced'. Know count vs for_each (for_each is safer when the list changes), and bring existing resources in with an import block.",
+          "topics": [
+            "init, plan, apply",
+            "Resource vs data source",
+            "count vs for_each",
+            "Reading a plan"
+          ],
+          "resources": [
+            {
+              "title": "Terraform: Get started on AWS",
+              "url": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started"
+            }
+          ],
+          "search": "Terraform"
+        },
+        {
+          "id": "terraform-state",
+          "title": "Terraform state and locking",
+          "priority": "must",
+          "summary": "State is the file that maps your code to real resources. On a team keep it in an S3 bucket with versioning and encryption, never in Git, because it can contain secrets. Locking stops two people applying at once. S3 now does this itself with use_lockfile = true; locking through a DynamoDB table is deprecated, although many tutorials still show it. Use separate state for each environment, so a mistake in dev can't touch production.",
+          "topics": [
+            "Remote state in S3",
+            "use_lockfile, not DynamoDB",
+            "State can hold secrets",
+            "One state per environment"
+          ],
+          "resources": [
+            {
+              "title": "Terraform S3 backend",
+              "url": "https://developer.hashicorp.com/terraform/language/backend/s3"
+            }
+          ],
+          "search": "Terraform"
+        },
+        {
+          "id": "terraform-modules",
+          "title": "Modules and project structure",
+          "priority": "must",
+          "summary": "A module is a reusable group of resources with inputs and outputs, such as 'a VPC with three AZs'. Keep them small, pin their versions, and pin provider versions too. A common layout has a modules folder and one folder per environment (dev, staging, prod) that calls them with different values. Check the code in the pipeline with fmt, validate, a linter (tflint) and a security scanner (Checkov or Trivy).",
+          "topics": [
+            "Inputs and outputs",
+            "Pin versions",
+            "Folder per environment",
+            "fmt, validate, tflint, scan"
+          ],
+          "resources": [
+            {
+              "title": "Terraform modules",
+              "url": "https://developer.hashicorp.com/terraform/language/modules"
+            }
+          ],
+          "search": "Terraform"
+        },
+        {
+          "id": "cloudformation",
+          "title": "CloudFormation",
+          "priority": "good",
+          "summary": "AWS's built-in infrastructure as code: YAML or JSON templates that become stacks. AWS stores the state for you, rolls back when an update fails and can show a change set before you apply. Know parameters, outputs, cross-stack references, nested stacks, StackSets (many accounts or Regions) and drift detection. Compared with Terraform it is mainly for AWS, but there is no state file to look after.",
+          "topics": [
+            "Stacks and change sets",
+            "Automatic rollback",
+            "StackSets",
+            "CloudFormation vs Terraform"
+          ],
+          "resources": [
+            {
+              "title": "What is CloudFormation?",
+              "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+            }
+          ],
+          "search": "CloudFormation"
+        },
+        {
+          "id": "cdk",
+          "title": "AWS CDK",
+          "priority": "good",
+          "summary": "Write infrastructure in TypeScript, Python, Java, C# or Go, and CDK turns it into CloudFormation. High-level constructs set up sensible permissions and defaults in a few lines, and you get loops, types and unit tests. The risk is hiding what is really created, so run 'cdk diff' and read the generated template. It suits teams of developers working only on AWS.",
+          "topics": [
+            "Constructs and stacks",
+            "synth, diff, deploy",
+            "CDK vs Terraform"
+          ],
+          "resources": [
+            {
+              "title": "What is the AWS CDK?",
+              "url": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
+            }
+          ]
+        },
+        {
+          "id": "ansible",
+          "title": "Ansible and configuration management",
+          "priority": "good",
+          "summary": "Terraform creates the servers; Ansible sets up what is inside them: packages, files, users, services. It connects over SSH with no agent to install and runs YAML playbooks against an inventory of machines. Good modules are idempotent, so you can run a playbook again safely. It matters less when you use containers and ready-made images, but many companies with their own servers still rely on it.",
+          "topics": [
+            "Inventory and playbooks",
+            "Agentless",
+            "Terraform vs Ansible",
+            "Roles and handlers"
+          ],
+          "resources": [
+            {
+              "title": "Ansible documentation",
+              "url": "https://docs.ansible.com/"
+            }
+          ],
+          "search": "Ansible"
+        },
+        {
+          "id": "opentofu",
+          "title": "OpenTofu",
+          "priority": "optional",
+          "summary": "An open-source fork of Terraform under the Linux Foundation, started after HashiCorp changed Terraform's licence in 2023. The language and workflow are nearly the same, so your Terraform knowledge carries over. It has added features of its own, such as built-in state encryption. Know why it exists and that some companies have moved; you don't need to learn it separately.",
+          "topics": [
+            "Why the fork happened",
+            "Mostly compatible",
+            "State encryption"
+          ],
+          "resources": [
+            {
+              "title": "OpenTofu documentation",
+              "url": "https://opentofu.org/docs/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cicd",
+      "title": "CI/CD and delivery",
+      "intro": "The heart of the job: getting a commit to production quickly, with a way back.",
+      "nodes": [
+        {
+          "id": "cicd-concepts",
+          "title": "CI, continuous delivery and deployment",
+          "priority": "must",
+          "summary": "Continuous integration: every change is merged often and automatically built and tested. Continuous delivery: every change that passes is ready to release, with a person pressing the button. Continuous deployment: it goes out with no button. A typical pipeline is lint, unit tests, build, security scan, push the image, deploy to staging, smoke test, deploy to production. Build once and promote the same artifact; don't rebuild for each environment.",
+          "topics": [
+            "CI vs delivery vs deployment",
+            "Pipeline stages",
+            "Build once, promote",
+            "Fail fast"
+          ],
+          "resources": [
+            {
+              "title": "AWS: What is continuous delivery?",
+              "url": "https://aws.amazon.com/devops/continuous-delivery/"
+            }
+          ],
+          "search": "CI/CD"
+        },
+        {
+          "id": "github-actions",
+          "title": "GitHub Actions",
+          "priority": "must",
+          "summary": "Workflows are YAML files in .github/workflows: an event starts jobs, jobs run on runners, steps run commands or shared actions. Learn caching, matrix builds, environments with required approval, reusable workflows, and secrets. Pin third-party actions to a full commit hash, not a tag: in March 2025 the popular tj-actions/changed-files action was compromised and exposed secrets in the build logs of projects that used it.",
+          "topics": [
+            "Events, jobs, steps, runners",
+            "Environments and approvals",
+            "Reusable workflows",
+            "Pin actions to a commit"
+          ],
+          "resources": [
+            {
+              "title": "GitHub Actions documentation",
+              "url": "https://docs.github.com/en/actions"
+            }
+          ],
+          "search": "CI/CD"
+        },
+        {
+          "id": "oidc-deploy",
+          "title": "Deploying to AWS without access keys",
+          "priority": "must",
+          "summary": "Don't store AWS access keys in your CI system. With OpenID Connect, GitHub or GitLab gives each job a short-lived signed token, and AWS swaps it for temporary credentials of one IAM role. Limit the role's trust policy to your repository and branch, or someone else's repository could use it. There is no long-lived key to rotate or leak. Setting this up in your own project is a detail interviewers notice.",
+          "topics": [
+            "OIDC instead of keys",
+            "Trust policy limited to repo and branch",
+            "Temporary credentials"
+          ],
+          "resources": [
+            {
+              "title": "GitHub: OIDC with AWS",
+              "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws"
+            }
+          ]
+        },
+        {
+          "id": "aws-code-tools",
+          "title": "CodePipeline, CodeBuild and CodeDeploy",
+          "priority": "good",
+          "summary": "AWS's own delivery tools. CodePipeline joins the stages, CodeBuild runs builds and tests from a buildspec.yml file, CodeDeploy releases to EC2, ECS or Lambda with gradual traffic shifting and rollback. They use IAM roles and stay inside your account, which some banks and large companies prefer. CodeCommit, the Git service, stopped taking new customers in 2024 and reopened in November 2025; CodeCatalyst is closed to new customers.",
+          "topics": [
+            "buildspec.yml",
+            "appspec and deployment groups",
+            "When a company picks these",
+            "CodeCommit is open again"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS CodePipeline?",
+              "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+            },
+            {
+              "title": "CodeCommit returns to general availability",
+              "url": "https://aws.amazon.com/blogs/devops/aws-codecommit-returns-to-general-availability/"
+            }
+          ],
+          "search": "CI/CD"
+        },
+        {
+          "id": "jenkins",
+          "title": "Jenkins and GitLab CI",
+          "priority": "good",
+          "summary": "Jenkins is older and self-hosted, but still common in job posts. Know the controller and agents, a declarative Jenkinsfile kept in Git, shared libraries and credentials, and why it needs care: you patch the server and its plugins yourself. GitLab CI keeps the pipeline in .gitlab-ci.yml next to the code. Once you know one CI tool well, the ideas carry over: triggers, stages, runners, artifacts, secrets.",
+          "topics": [
+            "Jenkinsfile",
+            "Controller and agents",
+            "Plugins need patching",
+            "Ideas carry over"
+          ],
+          "resources": [
+            {
+              "title": "Jenkins: Pipeline",
+              "url": "https://www.jenkins.io/doc/book/pipeline/"
+            },
+            {
+              "title": "GitLab CI/CD",
+              "url": "https://docs.gitlab.com/ci/"
+            }
+          ],
+          "search": "Jenkins"
+        },
+        {
+          "id": "deployment-strategies",
+          "title": "Deployment strategies",
+          "priority": "must",
+          "summary": "Rolling: replace copies a few at a time; cheap, but both versions run together. Blue/green: start a full second copy, switch traffic, and switch back if it fails; fast to undo but costs double for a while. Canary: send a small share, such as 5%, to the new version, watch the metrics, then continue. Feature flags separate releasing from deploying. ECS now has blue/green built in. Always say how you would roll back.",
+          "topics": [
+            "Rolling, blue/green, canary",
+            "Feature flags",
+            "Automatic rollback on alarms",
+            "Two versions at once"
+          ],
+          "resources": [
+            {
+              "title": "ECS blue/green deployments",
+              "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-blue-green.html"
+            }
+          ],
+          "search": "deployment"
+        },
+        {
+          "id": "gitops",
+          "title": "GitOps with Argo CD",
+          "priority": "good",
+          "summary": "Git holds the wanted state of the cluster, and a tool inside the cluster pulls it and keeps the two the same. Changes are pull requests, rollback is a Git revert, and your CI system needs no access to the cluster. Argo CD is a very common tool, with Flux as the main alternative. EKS Capabilities can run a managed Argo CD for you. Keep app code and deployment files in separate repositories to avoid pipeline loops.",
+          "topics": [
+            "Pull vs push deployment",
+            "Sync and drift",
+            "Rollback is a revert",
+            "Managed Argo CD on EKS"
+          ],
+          "resources": [
+            {
+              "title": "Argo CD documentation",
+              "url": "https://argo-cd.readthedocs.io/en/stable/"
+            },
+            {
+              "title": "EKS Capabilities",
+              "url": "https://docs.aws.amazon.com/eks/latest/userguide/capabilities.html"
+            }
+          ],
+          "search": "GitOps"
+        },
+        {
+          "id": "db-migrations",
+          "title": "Database changes without downtime",
+          "priority": "good",
+          "summary": "Code can be rolled back in seconds, data can't. During a rollout the old and new versions run together, so the schema must work for both. Use expand and contract: add the new column, write to both, copy old data across, switch reads, and only then remove the old column in a later release. Run migrations as their own pipeline step with a tool such as Flyway or Alembic, and test on a realistic copy of the data.",
+          "topics": [
+            "Expand and contract",
+            "Old and new code together",
+            "Migration as its own step",
+            "Take a backup first"
+          ],
+          "resources": [
+            {
+              "title": "Martin Fowler: Parallel change",
+              "url": "https://martinfowler.com/bliki/ParallelChange.html"
+            }
+          ],
+          "search": "database"
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "title": "Monitoring and incidents",
+      "intro": "You can't fix what you can't see. Expect 'the site is down, what do you do?'",
+      "nodes": [
+        {
+          "id": "cloudwatch",
+          "title": "CloudWatch",
+          "priority": "must",
+          "summary": "AWS's monitoring service: metrics (numbers over time), logs, alarms and dashboards. EC2 doesn't report memory or disk space until you install the CloudWatch agent, a favourite interview question. Logs Insights searches logs with queries. Set how long logs are kept, because the default is forever and you pay for it. Alarm on what users feel, such as errors and slow responses, before alarming on CPU.",
+          "topics": [
+            "Metrics, logs, alarms",
+            "Memory needs the agent",
+            "Logs Insights",
+            "Log retention"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon CloudWatch?",
+              "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+            }
+          ],
+          "search": "monitoring"
+        },
+        {
+          "id": "prometheus-grafana",
+          "title": "Prometheus and Grafana",
+          "priority": "must",
+          "summary": "The usual open-source pair, above all on Kubernetes. Prometheus collects metrics by visiting each target's /metrics page, stores them and answers PromQL queries; Alertmanager groups and sends alerts; Grafana draws dashboards. Learn rate() for counters and the four golden signals: latency, traffic, errors and saturation. AWS has managed versions of both.",
+          "topics": [
+            "Pull model and exporters",
+            "PromQL and rate()",
+            "Alertmanager",
+            "Four golden signals"
+          ],
+          "resources": [
+            {
+              "title": "Prometheus documentation",
+              "url": "https://prometheus.io/docs/introduction/overview/"
+            },
+            {
+              "title": "Grafana documentation",
+              "url": "https://grafana.com/docs/grafana/latest/"
+            }
+          ],
+          "search": "monitoring"
+        },
+        {
+          "id": "opentelemetry",
+          "title": "Tracing and OpenTelemetry",
+          "priority": "good",
+          "summary": "Metrics tell you something is wrong, logs tell you what happened, traces show where: one request followed across every service with the time spent in each. OpenTelemetry is the open standard for producing all three, so you can change the tool behind it without rewriting your code. On AWS it can send traces to X-Ray and CloudWatch. Put the trace ID in your logs, so you can jump between them.",
+          "topics": [
+            "Metrics, logs, traces",
+            "Spans and trace IDs",
+            "Change tools, keep the code"
+          ],
+          "resources": [
+            {
+              "title": "OpenTelemetry documentation",
+              "url": "https://opentelemetry.io/docs/"
+            }
+          ]
+        },
+        {
+          "id": "logging",
+          "title": "Central logging",
+          "priority": "good",
+          "summary": "Containers disappear, so logs must leave them: write to standard output and let an agent such as Fluent Bit ship them to CloudWatch Logs, OpenSearch or Loki. Log JSON with a timestamp, level, service and request ID, so you can search by field. Never log passwords, tokens or personal data. Keep recent logs searchable and move old ones to S3.",
+          "topics": [
+            "Structured JSON logs",
+            "Request IDs",
+            "Fluent Bit",
+            "No secrets in logs"
+          ],
+          "resources": [
+            {
+              "title": "Fluent Bit documentation",
+              "url": "https://docs.fluentbit.io/manual"
+            }
+          ],
+          "search": "logging"
+        },
+        {
+          "id": "slo",
+          "title": "SLIs, SLOs and error budgets",
+          "priority": "good",
+          "summary": "An SLI is a measurement (the share of requests that succeed), an SLO is your target for it (99.9% over 30 days) and an SLA is a promise to customers with a penalty. 99.9% allows about 43 minutes of downtime in 30 days. That allowance is your error budget: while some is left, ship features; once it is spent, work on reliability. This turns 'how reliable should it be?' from an argument into a number.",
+          "topics": [
+            "SLI, SLO, SLA",
+            "99.9% is about 43 minutes a month",
+            "Error budget"
+          ],
+          "resources": [
+            {
+              "title": "Google SRE book: Service level objectives",
+              "url": "https://sre.google/sre-book/service-level-objectives/"
+            }
+          ]
+        },
+        {
+          "id": "incident-response",
+          "title": "Handling an incident",
+          "priority": "must",
+          "summary": "A good answer has an order: confirm the problem and how many users it hits, tell people, restore service first (roll back, fail over, scale up), and find the root cause after. Ask 'what changed?' early, since recent changes cause many outages. Afterwards write a blameless review: timeline, cause, and actions with owners and dates. Runbooks hold the steps for problems you already know.",
+          "topics": [
+            "Restore first, diagnose after",
+            "What changed?",
+            "Blameless review",
+            "Runbooks"
+          ],
+          "resources": [
+            {
+              "title": "Google SRE book: Managing incidents",
+              "url": "https://sre.google/sre-book/managing-incidents/"
+            }
+          ],
+          "search": "incident"
+        },
+        {
+          "id": "cloudtrail-config",
+          "title": "CloudTrail and AWS Config",
+          "priority": "must",
+          "summary": "CloudTrail records API calls: who did what, when and from where. The event history keeps 90 days of management events; create a trail to S3 to keep more. AWS Config records how resources are set up over time and checks them against rules, such as 'no public buckets'. CloudWatch shows how systems perform, CloudTrail shows who acted, Config shows what changed: mixing these up is a common slip.",
+          "topics": [
+            "CloudTrail vs CloudWatch vs Config",
+            "90-day event history",
+            "Config rules"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS CloudTrail?",
+              "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+            },
+            {
+              "title": "What is AWS Config?",
+              "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+            }
+          ],
+          "search": "AWS"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "intro": "Every DevOps engineer is partly a security engineer.",
+      "nodes": [
+        {
+          "id": "least-privilege",
+          "title": "Least privilege in practice",
+          "priority": "must",
+          "summary": "Give each person and service only the permissions it needs. Start from an AWS managed policy while you learn, then cut down: IAM Access Analyzer can write a policy from what a role really used. Avoid a star in both action and resource. Permission boundaries cap what a role can ever have, and conditions add limits such as MFA or a source network. Remove unused users, roles and keys regularly.",
+          "topics": [
+            "No wildcards in production",
+            "IAM Access Analyzer",
+            "Permission boundaries",
+            "Remove unused access"
+          ],
+          "resources": [
+            {
+              "title": "IAM Access Analyzer",
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
+            }
+          ],
+          "search": "security"
+        },
+        {
+          "id": "secrets",
+          "title": "Managing secrets",
+          "priority": "must",
+          "summary": "Passwords and API keys don't belong in code, images, Terraform files or environment files in Git. Secrets Manager stores them encrypted and can rotate database passwords by itself, for a monthly fee per secret. Parameter Store is free for standard parameters and fine for settings and simple secrets. Let the app read them at run time with its IAM role, and scan your repositories for leaks with a tool such as Gitleaks.",
+          "topics": [
+            "Secrets Manager vs Parameter Store",
+            "Rotation",
+            "Read at run time with a role",
+            "Scan for leaks"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS Secrets Manager?",
+              "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
+            }
+          ],
+          "search": "security"
+        },
+        {
+          "id": "kms-encryption",
+          "title": "Encryption and KMS",
+          "priority": "good",
+          "summary": "Encrypt data at rest (on disk) and in transit (TLS). KMS manages the keys: AWS managed keys are the easy choice, customer managed keys let you control who can use them. CloudTrail records their use. Envelope encryption means a data key encrypts the data and a KMS key encrypts the data key. An 'access denied' on S3 with correct bucket permissions is often a missing permission on the KMS key.",
+          "topics": [
+            "At rest and in transit",
+            "Envelope encryption",
+            "Customer managed keys",
+            "Key policy"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS KMS?",
+              "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+            }
+          ],
+          "search": "encryption"
+        },
+        {
+          "id": "devsecops",
+          "title": "Security in the pipeline",
+          "priority": "must",
+          "summary": "Find problems before production, automatically on every pull request. Scan the code (SAST), the dependencies (SCA), the container image and the infrastructure code, and check for secrets. Tools worth knowing: Trivy, Checkov, Semgrep, Dependabot and Amazon Inspector. Block the merge only for serious problems that have a fix, or people will learn to ignore the results.",
+          "topics": [
+            "SAST, DAST, SCA",
+            "Image and IaC scanning",
+            "Block only what matters",
+            "Update dependencies automatically"
+          ],
+          "resources": [
+            {
+              "title": "OWASP DevSecOps Guideline",
+              "url": "https://owasp.org/www-project-devsecops-guideline/"
+            },
+            {
+              "title": "Trivy documentation",
+              "url": "https://trivy.dev/latest/docs/"
+            }
+          ],
+          "search": "security"
+        },
+        {
+          "id": "aws-security-services",
+          "title": "GuardDuty, Security Hub, Inspector and WAF",
+          "priority": "good",
+          "summary": "Know each in one line. GuardDuty watches logs for threats such as stolen credentials. Inspector scans servers, images and functions for known vulnerabilities. Security Hub collects findings in one place and checks best practices. WAF filters web requests for attacks such as SQL injection and limits request rates. Shield protects against DDoS attacks. Macie finds personal data in S3.",
+          "topics": [
+            "Detect, scan, collect, block",
+            "WAF rules and rate limits",
+            "Shield Standard is automatic"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon GuardDuty?",
+              "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+            },
+            {
+              "title": "AWS WAF",
+              "url": "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html"
+            }
+          ],
+          "search": "security"
+        },
+        {
+          "id": "multi-account",
+          "title": "Organizations and multiple accounts",
+          "priority": "good",
+          "summary": "Companies use separate AWS accounts for dev, staging, production, logs and security, so a mistake in one is far less likely to reach another and costs are clear. AWS Organizations groups them, with one bill. Service control policies set the most that anyone in a member account can do, even its admin; they limit and never grant. Control Tower sets up this structure with good defaults, and IAM Identity Center gives people one sign-in for all accounts.",
+          "topics": [
+            "Why one account isn't enough",
+            "SCPs limit, never grant",
+            "Control Tower",
+            "IAM Identity Center"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS Organizations?",
+              "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html"
+            }
+          ]
+        },
+        {
+          "id": "supply-chain",
+          "title": "Software supply chain",
+          "priority": "optional",
+          "summary": "Attackers also target what you build with: packages, base images and CI actions. Pin versions with lock files, use trusted base images, keep a list of everything inside each release (an SBOM), and sign images so that the cluster only runs what your pipeline built, for example with Sigstore's cosign. SLSA is a set of levels for how trustworthy a build is.",
+          "topics": [
+            "SBOM",
+            "Signing with cosign",
+            "SLSA levels",
+            "Lock files"
+          ],
+          "resources": [
+            {
+              "title": "SLSA",
+              "url": "https://slsa.dev/"
+            },
+            {
+              "title": "Sigstore documentation",
+              "url": "https://docs.sigstore.dev/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reliability-cost",
+      "title": "Reliability and cost",
+      "intro": "Two things every manager cares about: is it up, and what does it cost?",
+      "nodes": [
+        {
+          "id": "high-availability",
+          "title": "High availability and fault tolerance",
+          "priority": "must",
+          "summary": "Assume every part will fail, and remove single points of failure: several AZs, a load balancer, auto scaling and a Multi-AZ database. Between services, use timeouts, retries with growing random delays (backoff with jitter), circuit breakers and queues, so a slow part doesn't drag down the rest. Highly available means a short interruption is possible; fault tolerant means users notice nothing, and costs more.",
+          "topics": [
+            "Single points of failure",
+            "Multi-AZ everything",
+            "Timeouts, retries, backoff",
+            "Highly available vs fault tolerant"
+          ],
+          "resources": [
+            {
+              "title": "AWS: Reliability pillar",
+              "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html"
+            }
+          ],
+          "search": "system design"
+        },
+        {
+          "id": "backup-dr",
+          "title": "Backups and disaster recovery",
+          "priority": "must",
+          "summary": "RPO is how much data you can lose, RTO is how long you can be down. They decide the plan, from cheap and slow to expensive and fast: backup and restore, pilot light, warm standby, active-active in several Regions. AWS Backup puts schedules in one place and can copy to another Region and account, which also helps against ransomware. A backup you have never restored is only a hope: test it.",
+          "topics": [
+            "RPO vs RTO",
+            "Four recovery strategies",
+            "Copies in another account",
+            "Test the restore"
+          ],
+          "resources": [
+            {
+              "title": "AWS: Disaster recovery options",
+              "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+            }
+          ],
+          "search": "disaster recovery"
+        },
+        {
+          "id": "finops",
+          "title": "Cost control (FinOps)",
+          "priority": "must",
+          "summary": "Saving money is one of the easiest ways for a junior to stand out. See where it goes with Cost Explorer and tags. Then the usual wins: delete idle disks, IPs and load balancers, stop dev environments at night, right-size, move old S3 data to cheaper classes, use VPC endpoints to cut NAT charges, use Spot for interruptible work, and Savings Plans for steady use. Data transfer between AZs and out to the internet surprises many people.",
+          "topics": [
+            "Tags and Cost Explorer",
+            "Right-size, then commit",
+            "NAT and data transfer costs",
+            "Stop dev at night"
+          ],
+          "resources": [
+            {
+              "title": "AWS Cost Explorer",
+              "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
+            },
+            {
+              "title": "FinOps Framework",
+              "url": "https://www.finops.org/framework/"
+            }
+          ],
+          "search": "cost"
+        },
+        {
+          "id": "systems-manager",
+          "title": "Systems Manager",
+          "priority": "good",
+          "summary": "A toolbox for running many servers: Session Manager opens a shell without SSH or open ports and can record the session, Patch Manager keeps systems updated, Run Command runs a script on a group of servers, Automation holds runbooks, and Parameter Store holds settings. The server needs the SSM agent, permissions and a network path to the service. If it doesn't appear in the list, check those three.",
+          "topics": [
+            "Session Manager",
+            "Patch Manager",
+            "Run Command and Automation",
+            "Agent, permissions, network"
+          ],
+          "resources": [
+            {
+              "title": "What is AWS Systems Manager?",
+              "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
+            }
+          ]
+        },
+        {
+          "id": "load-chaos-testing",
+          "title": "Load and chaos testing",
+          "priority": "optional",
+          "summary": "Load testing with k6 or JMeter shows how the system behaves before real users find out: raise the traffic until something breaks and note what broke first. Chaos testing breaks things on purpose, such as stopping a server, to prove that recovery works; AWS Fault Injection Service does this with stop conditions. Start in a test environment, with a clear guess about what should happen.",
+          "topics": [
+            "Find the first bottleneck",
+            "k6 or JMeter",
+            "Fault Injection Service"
+          ],
+          "resources": [
+            {
+              "title": "Grafana k6 documentation",
+              "url": "https://grafana.com/docs/k6/latest/"
+            },
+            {
+              "title": "AWS Fault Injection Service",
+              "url": "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+            }
+          ],
+          "search": "performance testing"
+        }
+      ]
+    },
+    {
+      "id": "recent-tech",
+      "title": "Recent technology",
+      "intro": "What has changed lately. Use it to show you keep up, after the basics are solid.",
+      "nodes": [
+        {
+          "id": "ai-operations",
+          "title": "AI agents for operations",
+          "priority": "good",
+          "summary": "AI agents now investigate alerts: they read metrics, logs, recent deployments and code, then suggest a cause and a fix. AWS Ops Agent (called AWS DevOps Agent until December 2026) also reviews changes before release. They save time on the first look but can be confidently wrong, so give them read-only access first and keep a person in charge of changes. Knowing how to check their answer is the real skill.",
+          "topics": [
+            "AWS Ops Agent",
+            "Read-only access first",
+            "A person approves changes",
+            "Check the evidence"
+          ],
+          "resources": [
+            {
+              "title": "AWS Ops Agent",
+              "url": "https://aws.amazon.com/ops-agent/"
+            }
+          ]
+        },
+        {
+          "id": "ai-coding-infra",
+          "title": "AI assistants for infrastructure code",
+          "priority": "good",
+          "summary": "Assistants such as Kiro, Claude Code and GitHub Copilot write Terraform, pipelines and scripts quickly. Typical mistakes are permissions that are too wide, old syntax, invented arguments and missing encryption, so treat the output like a junior's pull request: read it, run plan, scan it, test it. Never paste secrets, and never give an assistant production credentials. In interviews you still have to explain every line.",
+          "topics": [
+            "Review like a pull request",
+            "Plan and scan before apply",
+            "Wide permissions are a common mistake"
+          ],
+          "resources": [
+            {
+              "title": "Kiro documentation",
+              "url": "https://kiro.dev/docs/"
+            }
+          ]
+        },
+        {
+          "id": "platform-engineering",
+          "title": "Platform engineering",
+          "priority": "good",
+          "summary": "Instead of every team learning all of AWS, a platform team offers a paved road: templates and self-service, so a developer can get a new service with a pipeline, monitoring and security already set up. Backstage is a common portal; Crossplane, ACK and kro let teams ask for cloud resources through Kubernetes. The platform is a product, and developers are its customers: if it is harder than doing it yourself, they won't use it.",
+          "topics": [
+            "Paved road and self-service",
+            "Backstage",
+            "Platform as a product"
+          ],
+          "resources": [
+            {
+              "title": "CNCF Platforms white paper",
+              "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/"
+            },
+            {
+              "title": "Backstage documentation",
+              "url": "https://backstage.io/docs/overview/what-is-backstage/"
+            }
+          ]
+        },
+        {
+          "id": "modern-lambda",
+          "title": "Newer Lambda options",
+          "priority": "good",
+          "summary": "Lambda now covers more than short functions. Durable functions save progress at each step, so a workflow can pause for a long time, such as for an approval, and continue where it stopped. Lambda Managed Instances run your functions on EC2 types you choose, which can be cheaper for steady traffic. For workflows across many services with a visual view, Step Functions is still the usual choice.",
+          "topics": [
+            "Durable functions",
+            "Managed Instances",
+            "Step Functions"
+          ],
+          "resources": [
+            {
+              "title": "Lambda durable functions",
+              "url": "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html"
+            },
+            {
+              "title": "Lambda Managed Instances",
+              "url": "https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances.html"
+            }
+          ]
+        },
+        {
+          "id": "mlops-aws",
+          "title": "Running AI workloads (MLOps)",
+          "priority": "optional",
+          "summary": "Some teams now ask DevOps engineers to run models too. Amazon Bedrock gives you models through an API with no servers; SageMaker AI trains and hosts your own; EKS with GPU nodes gives full control. What is new compared with a normal app: versions of data and models as well as code, GPU cost, slow starts with huge images, and watching quality as well as errors. The AI Engineer roadmap covers the model side.",
+          "topics": [
+            "Bedrock, SageMaker AI, EKS",
+            "Version data and models",
+            "GPU cost"
+          ],
+          "resources": [
+            {
+              "title": "What is Amazon Bedrock?",
+              "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"
+            }
+          ]
+        },
+        {
+          "id": "ebpf-mesh",
+          "title": "Service mesh and eBPF",
+          "priority": "optional",
+          "summary": "A service mesh such as Istio adds encryption, retries and traffic splitting between services without changing their code, at the price of more to run. Istio's newer ambient mode avoids a helper container in every pod. eBPF runs small safe programs in the Linux kernel; Cilium uses it for fast networking, security rules and visibility. Know what problem they solve, and say that most small teams don't need them.",
+          "topics": [
+            "What a mesh adds",
+            "Sidecar vs ambient",
+            "Cilium and eBPF",
+            "Often not needed"
+          ],
+          "resources": [
+            {
+              "title": "Istio documentation",
+              "url": "https://istio.io/latest/docs/"
+            },
+            {
+              "title": "What is eBPF?",
+              "url": "https://ebpf.io/what-is-ebpf/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "getting-hired",
+      "title": "Getting hired",
+      "intro": "A project you can explain is stronger than a certificate. Do both if you can.",
+      "nodes": [
+        {
+          "id": "devops-project",
+          "title": "A complete AWS project",
+          "priority": "must",
+          "summary": "Build one project that covers the whole job: a small web app in a container, infrastructure in Terraform (VPC, ECS on Fargate, RDS), a GitHub Actions pipeline using OIDC, a dashboard, one useful alarm and a tested rollback. Put an architecture diagram, the monthly cost and 'what I would do next' in the README. Then run terraform destroy so it stops costing money; screenshots and a short video are enough to show it.",
+          "topics": [
+            "Terraform, ECS, RDS",
+            "Pipeline with OIDC",
+            "Diagram and cost in the README",
+            "Destroy it afterwards"
+          ],
+          "resources": [
+            {
+              "title": "AWS Workshops",
+              "url": "https://workshops.aws/"
+            }
+          ]
+        },
+        {
+          "id": "aws-certifications",
+          "title": "Which AWS certification",
+          "priority": "good",
+          "summary": "Certificates can help you past the first filter, and many job posts list them as a plus. A sensible order: Cloud Practitioner if you are new (optional), Solutions Architect Associate (very well known), then CloudOps Engineer Associate, which replaced SysOps Administrator in September 2025, and later DevOps Engineer Professional, which assumes real experience. For Kubernetes, the hands-on CKA is respected. Check the official page for the current exam version before you pay.",
+          "topics": [
+            "Solutions Architect Associate first",
+            "CloudOps replaced SysOps",
+            "DevOps Professional later",
+            "CKA for Kubernetes"
+          ],
+          "resources": [
+            {
+              "title": "AWS Certification",
+              "url": "https://aws.amazon.com/certification/"
+            },
+            {
+              "title": "CKA exam",
+              "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/"
+            }
+          ]
+        },
+        {
+          "id": "devops-scenarios",
+          "title": "Scenario questions",
+          "priority": "must",
+          "summary": "DevOps interviews are full of situations: 'the site returns 502', 'a pod keeps restarting', 'the AWS bill doubled', 'a private server can't reach the internet', 'someone pushed a key to GitHub'. Answer aloud in steps: what you check first, what each result would tell you, how you restore service, and how you stop it happening again. Saying 'I would check X, because it rules out Y' matters more than guessing the answer.",
+          "topics": [
+            "502 from the load balancer",
+            "Pod keeps restarting",
+            "The bill doubled",
+            "A leaked access key"
+          ],
+          "search": "troubleshooting"
+        },
+        {
+          "id": "aws-system-design",
+          "title": "Designing a system on AWS",
+          "priority": "must",
+          "summary": "A typical prompt: 'host a web app for 100,000 users'. Ask about traffic, budget, data rules and team size first. Then draw it: Route 53, CloudFront, load balancer, containers in private subnets over two AZs, RDS Multi-AZ, a cache, S3. Add the pipeline, monitoring, backups, security and a rough cost. Start simple, and say what you would change at ten times the load. Practise drawing it in the Gradenture sandbox.",
+          "topics": [
+            "Ask questions first",
+            "Draw the standard web app",
+            "Cost and failure",
+            "What changes at 10x"
+          ],
+          "resources": [
+            {
+              "title": "AWS Architecture Center",
+              "url": "https://aws.amazon.com/architecture/"
+            }
+          ],
+          "search": "system design"
+        },
+        {
+          "id": "explain-pipeline",
+          "title": "Explaining your pipeline",
+          "priority": "must",
+          "summary": "Be ready for 'walk me through your CI/CD pipeline'. Follow one commit: pull request, checks, image tagged with the commit, staging, smoke test, approval, production, monitoring. Give real numbers (how long it takes, how often you deploy), say what happens when a step fails, and name one thing you would improve. Prepare one honest story about something you broke and what you changed afterwards.",
+          "topics": [
+            "Follow one commit",
+            "Real numbers",
+            "What happens on failure",
+            "A story about a mistake"
+          ],
+          "search": "CI/CD"
+        }
+      ]
+    }
+  ]
+}

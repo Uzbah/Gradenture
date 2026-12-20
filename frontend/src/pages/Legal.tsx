@@ -6,7 +6,7 @@ import { ThemeToggle } from "../theme";
 
 // Public /privacy and /terms (linked from the landing footer, the auth pages and Google's consent
 // screen). Plain statements of what the app actually does; update them whenever data handling changes.
-const UPDATED = "13 December 2026";
+const UPDATED = "20 December 2026";
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -52,7 +52,8 @@ export function Privacy() {
           <li><b>Account details:</b> your email address and password (stored by our authentication
             provider, never readable by us). If you sign in with Google, we receive your email address,
             name and profile picture from Google; we use the email address to identify your account.</li>
-          <li><b>Profile:</b> the name, university, field, skill level and goal you give us during onboarding.</li>
+          <li><b>Profile:</b> the name, university, field, skill level and goal you give us during onboarding. If you take
+            the optional starting test, its result: your interview plans, score and the topics you missed.</li>
           <li><b>What you add:</b> interview questions, company reviews, roadmap topics and companies you
             submit; your job applications tracker; system design drawings; feedback and bug reports.</li>
           <li><b>Progress:</b> roadmap and prep progress, and which days you were active (for your streak).</li>

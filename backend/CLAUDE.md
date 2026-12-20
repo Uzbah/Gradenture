@@ -68,6 +68,7 @@ editor, so the CLI's history is empty — see `supabase/CLAUDE.md` before using
    - `20261212..._user_activity.sql` — one row per active day per user (dashboard streak)
    - `20261212..._roadmap_contributions.sql` — user-proposed roadmap topics (admin-moderated) + audit types for feedback/issue/roadmap topics
    - `20261213..._mock_interviews.sql` — AI mock interview sessions and their question/answer turns
+   - `20261220..._user_evaluation.sql` — `users.evaluation`, result of the optional starting test
    Then `python scripts/embed_questions.py --commit` to index existing questions
    (needs `GEMINI_API_KEY`; without it search is keyword-only).
 4. Supabase Auth → URL Configuration: add `<APP_URL>/reset-password`
@@ -93,7 +94,7 @@ auto-reload when `NODE_ENV=development`). Swagger: `/docs`.
 
 Auth (register/login/logout/forgot/reset, email verification, `POST /auth/refresh`
 session refresh; Google sign-in goes straight to Supabase Auth from the browser, and the first `GET /users/me` creates the `public.users` row), onboarding (also the profile update), `GET /users/me/submissions`
-(own content in every status), `POST /users/me/tour-seen` (welcome tour done), daily streak (`GET /users/me/streak`; any signed-in write marks the day active, recorded in `get_current_user`), questions (submit/list/filter/upvote/flag,
+(own content in every status), `POST /users/me/tour-seen` (welcome tour done), optional starting test (`GET`/`POST /users/me/evaluation`: 3 situation questions, target role where the field has several roadmaps, 5 knowledge questions for Data Science & AI, Software Engineering and QA; sets `skill_level` and `users.evaluation`), daily streak (`GET /users/me/streak`; any signed-in write marks the day active, recorded in `get_current_user`), questions (submit/list/filter/upvote/flag,
 owner resubmit `PATCH /questions/:id` when `needs_edit`), reviews (same resubmit), companies (user-submitted,
 admin-approved), applications tracker, prep roadmaps + preparedness score
 (`/prep`), role roadmaps (`/roadmaps`: sectioned topics with priority, resources and a
@@ -127,7 +128,7 @@ the user's JWT on sign-in/refresh.
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
 - **Roadmaps in DB** — default prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); role roadmaps are
-  JSON files in `src/roadmaps/` (QA Engineer; AI Engineer plus its specialisations Agentic AI Engineer and Computer Vision Engineer, all shown as "your field" to Data Science & AI users). Move both to admin-curated
+  JSON files in `src/roadmaps/` (QA Engineer; AI Engineer plus its specialisations Agentic AI Engineer and Computer Vision Engineer, all shown as "your field" to Data Science & AI users; DevOps Engineer (AWS), a specialisation in Software Engineering, which has no main roadmap yet). Move both to admin-curated
   tables when content needs editing without a deploy. Users can already
   add/remove topics on their own prep checklist (`prep_topic_overrides`).
   The dashboard preparedness score still comes from the prep checklist, not
@@ -136,11 +137,12 @@ the user's JWT on sign-in/refresh.
   of a drawing (reuse the Gemini client in `resume_service.py`); admin UI for
   `design_problems` (today: add rows by migration).
 - **Mock interview follow-ups** (agreed, not built): voice answers, resume-based and behavioural (STAR) questions, retrying weak questions later, a shareable scorecard, premium beyond the weekly free quota.
+- **Starting test** — the other seven fields have no knowledge questions yet (`KNOWLEDGE` in `services/evaluation_service.py`); add them once someone who knows the field has reviewed them.
 - **Phase 2**: mentorship, leaderboard,
   curated internship listings, Supabase Realtime queue updates.
 - **Tests** — no pytest suite. `check_validation.py` runs offline (schemas,
   id/URL/date validation, admin-discipline and password-change guards, rate-limit
-  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules, auth on tour-seen, streak maths and once-a-day activity recording, roadmap contribution placement/validation, mock interview question picking / grade clamping / report / answer validation / backup-model failover, auth on `/mock`). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
+  keying, embedding/search fallbacks and caching, admin column whitelist, issues log grouping/scrubbing/no-loop/alert rules, auth on tour-seen, starting test content / grading / only the caller's row, streak maths and once-a-day activity recording, roadmap contribution placement/validation, mock interview question picking / grade clamping / report / answer validation / backup-model failover, auth on `/mock`). Five end-to-end smoke scripts run against a live dev server: `smoke_admin.py` (moderation, flags, users),
   `smoke_companies.py` (admin company CRUD + merge), `smoke_managers.py`
   (per-company RBAC and queued profile edits), `smoke_profile.py` (real login,
   token refresh, My submissions, needs_edit → resubmit), `smoke_search.py` (hybrid search: paraphrase + keyword hits,

@@ -1,10 +1,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Badge, Box, Button, Card, Flex, Grid, Heading, IconButton, Text, TextField } from "@radix-ui/themes";
-import { api, Application, Question, RoadmapSummary, Streak } from "../api";
+import { api, Application, Question, RoadmapSummary, Streak, yourRoadmap } from "../api";
 import { useAuth } from "../auth";
 import Icon from "../components/Icon";
 import { CheckField, ConfirmDialog, Empty, Notice, RLink, Stat, Tag } from "../components/ui";
+import { StartingPlan } from "./Evaluation";
 
 const ACTIONS = [
   { to: "/questions", label: "Submit a question" },
@@ -34,7 +35,7 @@ export default function Dashboard() {
   const loadStreak = () => api<{ data: Streak }>("/users/me/streak").then((r) => setStreak(r.data)).catch(() => {});
 
   useEffect(() => {
-    api<{ data: RoadmapSummary[] }>("/roadmaps/").then((r) => setRoadmap(r.data.find((m) => m.yours) ?? null)).catch(() => {});
+    api<{ data: RoadmapSummary[] }>("/roadmaps/").then((r) => setRoadmap(yourRoadmap(r.data, user) ?? null)).catch(() => {});
     api<{ data: Application[] }>("/applications/?limit=50").then((r) => setApps(r.data)).catch(() => {});
     api<{ data: Question[]; count: number }>("/questions/?limit=5")
       .then((r) => { setRecent(r.data); setQuestionCount(r.count); })
@@ -156,6 +157,12 @@ export default function Dashboard() {
 
         <Flex direction="column" gap="4">
           {streak && <StreakCard s={streak} />}
+          {user?.evaluation && user.evaluation.domain_id === user.domain_id && (
+            <Card size="3">
+              <Heading size="5" mb="3">Your starting plan</Heading>
+              <StartingPlan e={user.evaluation} />
+            </Card>
+          )}
           <Card size="3">
             <Heading size="5" mb="3">Latest interview questions</Heading>
             {recent.length === 0 && (

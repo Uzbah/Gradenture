@@ -205,6 +205,7 @@ def overview(user: dict) -> dict:
                 c = counts.setdefault(q["company_id"], {"id": q["company_id"], "name": q["companies"]["name"], "count": 0})
                 c["count"] += 1
         roles.append({"slug": slug, "title": r["title"], "yours": bool(my_domain and my_domain.get("domain_id") == did),
+                      "specialization": bool(r.get("specialization")),
                       "companies": sorted(counts.values(), key=lambda c: c["name"].lower())})
     sessions = (supabase.table("mock_sessions")
                 .select("id, roadmap, status, score, created_at, completed_at, companies(name)")

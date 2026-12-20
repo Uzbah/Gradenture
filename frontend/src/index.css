@@ -503,6 +503,7 @@ html { scroll-padding-top: 72px; }
 .rm-node { transition: opacity 0.15s; }
 .rm-link { color: var(--accent-11); text-decoration: none; }
 .rm-link:hover { text-decoration: underline; }
+.plan-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .roadmap-cta { border: 1px solid var(--accent-a6); border-radius: var(--radius-3); background: var(--accent-a2); }
 @media (max-width: 767px) { .rm-section { padding-left: 44px; } }
 

@@ -142,6 +142,7 @@ def list_roadmaps(user: dict) -> dict:
             "done": sum(1 for n in nodes if progress.get(n["id"]) == "done"),
             "score": score(r, progress),
             "yours": r["domain"] == domain,
+            "specialization": bool(r.get("specialization")),
         })
     return {"data": out}
 

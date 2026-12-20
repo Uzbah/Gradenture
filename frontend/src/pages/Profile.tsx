@@ -22,7 +22,12 @@ export default function Profile() {
           {user && <Avatar seed={user.id} size={48} />}
           <Heading size="8">Profile</Heading>
         </Flex>
-        <RLink to="/?tour=1" size="2">Take the tour again</RLink>
+        <Flex gap="4">
+          {user?.evaluation !== undefined && (
+            <RLink to="/evaluation" size="2">{user?.evaluation ? "Retake the starting test" : "Take the starting test"}</RLink>
+          )}
+          <RLink to="/?tour=1" size="2">Take the tour again</RLink>
+        </Flex>
       </Flex>
       <Tabs.Root defaultValue="submissions">
         <Tabs.List>

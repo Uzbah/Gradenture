@@ -65,7 +65,8 @@ function RoadmapView({ slug }: { slug: string }) {
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("topic"));
-  const [filter, setFilter] = useState<Filter | null>(null);
+  const [filter, setFilter] = useState<Filter | null>(
+    () => (new URLSearchParams(window.location.search).get("show") === "must" ? "must" : null)); // ?show=must: from the starting plan
   const [contributing, setContributing] = useState(false);
   const [thanks, setThanks] = useState("");
 

@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 import { Badge, Box, Button, Card, Flex, Heading, Separator, Text, TextArea } from "@radix-ui/themes";
-import { api, MockOverview, MockSession, MockTurn } from "../api";
+import { api, MockOverview, MockSession, MockTurn, yourRoadmap } from "../api";
 import { withPostHog } from "../analytics";
+import { useAuth } from "../auth";
 import { Choice, Empty, Field, Loading, Notice, PageHeader, RLink } from "../components/ui";
 
 const MAX_ANSWER = 4000; // the API's limit
@@ -16,6 +17,7 @@ export default function Interview() {
 const when = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 function Setup() {
+  const { user } = useAuth();
   const nav = useNavigate();
   const [data, setData] = useState<MockOverview | null>(null);
   const [roadmap, setRoadmap] = useState("");
@@ -26,7 +28,7 @@ function Setup() {
   useEffect(() => {
     api<{ data: MockOverview }>("/mock/").then((r) => {
       setData(r.data);
-      setRoadmap((r.data.roles.find((x) => x.yours) ?? r.data.roles[0])?.slug ?? "");
+      setRoadmap((yourRoadmap(r.data.roles, user) ?? r.data.roles.find((x) => x.yours) ?? r.data.roles[0])?.slug ?? "");
     }).catch((e) => setError(e.message));
   }, []);
 

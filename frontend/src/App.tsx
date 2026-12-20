@@ -17,6 +17,7 @@ import ResetPassword from "./pages/ResetPassword";
 import AuthCallback from "./pages/AuthCallback";
 import { Privacy, Terms } from "./pages/Legal";
 import Onboarding from "./pages/Onboarding";
+import Evaluation from "./pages/Evaluation";
 import Dashboard from "./pages/Dashboard";
 import Questions from "./pages/Questions";
 import Reviews from "./pages/Reviews";
@@ -236,6 +237,7 @@ export default function App() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/onboarding" element={<Onboarding />} />
+      <Route path="/evaluation" element={<Evaluation />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         {/* prep was merged into the dashboard; keep old links working */}
