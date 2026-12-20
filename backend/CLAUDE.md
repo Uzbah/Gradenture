@@ -101,7 +101,7 @@ weighted readiness score; content in `src/roadmaps/*.json`, progress in `roadmap
 full-text `q`; filled by `scripts/ingest_questions.py`), AI resume analyzer (`google-genai`, `GEMINI_MODEL`), hybrid question search (`GET /search/`: keyword + Gemini embeddings over approved community + bank questions, see `docs/search-prd.md`), admin moderation queue,
 user/role management, rate limiting, JWT verification (HS256 + JWKS),
 feedback to the developers (`POST /feedback/`: suggestion or bug report + the page it was sent from;
-admins read and resolve it at `/admin/feedback`), admin-only issues log (every backend WARNING+ log grouped into `platform_issues`, `/admin/issues`; super admins emailed on new/reopened/spiking issues; `/admin/health` checks for silent problems), AI mock interviews (`/mock`: 5 bank questions for a role roadmap, optionally one company, topped up from must-know topics; at most one AI follow-up per question; each answer graded by Gemini against its roadmap topic; report with strong/weak topics; 3 free sessions per rolling 7 days, admins unlimited), system design sandbox (`/sandbox`: curated problem list with derived experience
+admins read and resolve it at `/admin/feedback`), admin-only issues log (every backend WARNING+ log grouped into `platform_issues`, `/admin/issues`; super admins emailed on new/reopened/spiking issues; `/admin/health` checks for silent problems), AI mock interviews (`/mock`: 5 bank questions for a role roadmap, optionally one company, topped up from must-know topics; specialisation roadmaps skip the bank and use only their own topics; at most one AI follow-up per question; each answer graded by Gemini against its roadmap topic; report with strong/weak topics; 3 free sessions per rolling 7 days, admins unlimited), system design sandbox (`/sandbox`: curated problem list with derived experience
 level, problem detail, private Excalidraw attempts autosaved per problem).
 
 Email (`services/email_service.py`, Resend SMTP): submission receipts, every
@@ -127,7 +127,7 @@ the user's JWT on sign-in/refresh.
   are done. Logo is a URL field, not an upload (no Supabase Storage yet).
 - **Roadmaps in DB** — default prep topics are a static dict in
   `services/prep_service.py` (`ponytail:` comment there); role roadmaps are
-  JSON files in `src/roadmaps/` (QA Engineer and AI Engineer, the latter shown as "your field" to Data Science & AI users). Move both to admin-curated
+  JSON files in `src/roadmaps/` (QA Engineer; AI Engineer plus its specialisations Agentic AI Engineer and Computer Vision Engineer, all shown as "your field" to Data Science & AI users). Move both to admin-curated
   tables when content needs editing without a deploy. Users can already
   add/remove topics on their own prep checklist (`prep_topic_overrides`).
   The dashboard preparedness score still comes from the prep checklist, not

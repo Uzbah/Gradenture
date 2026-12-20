@@ -47,7 +47,8 @@ def _load() -> dict[str, dict]:
         r = json.loads(f.read_text(encoding="utf-8"))
         validate_roadmap(r, f.stem)
         roadmaps[f.stem] = r
-    return roadmaps
+    # A field's main roadmap comes before its specialisations: clients default to the first "yours".
+    return dict(sorted(roadmaps.items(), key=lambda kv: bool(kv[1].get("specialization"))))
 
 
 ROADMAPS = _load()

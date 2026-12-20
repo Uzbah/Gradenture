@@ -411,6 +411,9 @@ def test_role_roadmaps():
     raises(ValueError, validate_roadmap, qa, "other-slug")
     dup = {**qa, "sections": [{"id": "s", "title": "S", "nodes": [qa["sections"][0]["nodes"][0]] * 2}]}
     raises(ValueError, validate_roadmap, dup, "quality-assurance")
+    # a field's main roadmap is listed before its specialisations (dashboard + mock interview default to it)
+    ai = [s for s, r in ROADMAPS.items() if r["domain"] == "data-science-ai"]
+    assert ai[0] == "ai-engineering" and {"agentic-ai", "computer-vision"} <= set(ai[1:])
     assert ProgressSchema(node_id="sdlc", status=None).status is None
     raises(ValidationError, ProgressSchema, node_id="sdlc", status="skipped")
     raises(ValidationError, ProgressSchema, node_id="x" * 61, status="done")
@@ -458,6 +461,20 @@ def test_roadmap_contributions():
     assert client.post("/api/v1/roadmaps/quality-assurance/contributions",
                        json={"section_id": "foundations", "title": "abc", "summary": "x" * 30}).status_code == 401
     assert client.patch(f"/api/v1/admin/contributions/{UID}", json={"status": "approved"}).status_code == 401
+
+
+def test_mock_specialisation_skips_field_bank():
+    """The bank is per field, so a Computer Vision interview must not draw its general AI questions."""
+    from unittest.mock import MagicMock, patch
+    from src.services import mock_service as ms
+    db = MagicMock()
+    with patch.object(ms, "supabase", db), patch.object(ms, "get_session", lambda u, i: None), \
+            patch.object(ms, "_map_topics", side_effect=AssertionError("no bank question to map")):
+        ms.start({"sub": UID, "role": "admin"}, "computer-vision", None)
+    assert "question_bank" not in [c.args[0] for c in db.table.call_args_list]
+    turns = next(c.args[0] for c in db.table().insert.call_args_list if isinstance(c.args[0], list))
+    must = {n["id"] for s in ROADMAPS["computer-vision"]["sections"] for n in s["nodes"] if n["priority"] == "must"}
+    assert len(turns) == 5 and all(t["node_id"] in must and t["question_bank_id"] is None for t in turns)
 
 
 def test_feedback():

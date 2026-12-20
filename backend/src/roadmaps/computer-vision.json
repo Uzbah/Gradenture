@@ -1,0 +1,379 @@
+{
+  "slug": "computer-vision",
+  "title": "Computer Vision Engineer",
+  "domain": "data-science-ai",
+  "specialization": true,
+  "description": "From pixels and OpenCV to YOLO, Segment Anything, vision-language models and running it all on a small device, in the order to learn it.",
+  "reviewed": "2026-12-20",
+  "sections": [
+    {
+      "id": "foundations",
+      "title": "Images as data",
+      "intro": "Before any model: what an image is to a computer, and what you can ask of it.",
+      "nodes": [
+        {
+          "id": "cv-tasks", "title": "The main computer vision tasks", "priority": "must",
+          "summary": "Computer vision turns images and video into information a program can use. Classification says what is in the image (one label). Object detection says what and where (boxes with labels). Semantic segmentation labels every pixel by class; instance segmentation also separates each object. Others: keypoint/pose estimation, tracking across video frames, OCR and depth estimation. A common first question is which task fits a business problem: counting cars needs detection, measuring the area of a tumour needs segmentation.",
+          "topics": ["Classification", "Object detection", "Semantic vs instance segmentation", "Pose, tracking, OCR, depth", "Choosing the task for a problem"],
+          "resources": [{ "title": "Hugging Face: Community computer vision course", "url": "https://huggingface.co/learn/computer-vision-course/unit0/welcome/welcome" }],
+          "search": "computer vision"
+        },
+        {
+          "id": "image-representation", "title": "How a computer stores an image", "priority": "must",
+          "summary": "An image is a grid of numbers: height × width × channels. An 8-bit pixel runs from 0 (dark) to 255 (bright), and a colour image has three channels. Two classic traps: OpenCV loads images as BGR while most other libraries use RGB, and NumPy indexes [row, column], which is [y, x]. Layout differs too: OpenCV and TensorFlow use height-width-channels, PyTorch uses channels-height-width. Models usually want floats scaled to 0–1 and normalised by the mean and standard deviation of the training data.",
+          "topics": ["Pixels, channels and bit depth", "BGR vs RGB", "HWC vs CHW", "Scaling and normalising"]
+        },
+        {
+          "id": "colour-spaces", "title": "Colour spaces: RGB, HSV and grayscale", "priority": "good",
+          "summary": "RGB mixes colour and brightness, so a shadow changes all three numbers. HSV separates hue (the colour), saturation and value (brightness), which makes 'find the red object' far easier with a simple threshold. Grayscale drops colour completely, which is faster and enough for edges, text and many classical methods. LAB is useful when you need colour differences to match what people see.",
+          "topics": ["Why HSV suits colour filtering", "When grayscale is enough", "LAB for perceived difference"]
+        },
+        {
+          "id": "python-opencv", "title": "Python, NumPy and OpenCV", "priority": "must",
+          "summary": "The everyday toolkit. Read, resize, crop, draw on and save images with OpenCV; read a video or camera stream frame by frame; and use NumPy slicing instead of pixel-by-pixel loops, which are hundreds of times slower in Python. Expect a live exercise such as 'load this image, find the largest object and draw a box around it'.",
+          "topics": ["imread, resize, crop, draw", "VideoCapture for video and cameras", "Vectorised NumPy instead of loops", "Pillow and Matplotlib"],
+          "resources": [
+            { "title": "OpenCV-Python tutorials", "url": "https://docs.opencv.org/4.x/d6/d00/tutorial_py_root.html" },
+            { "title": "NumPy: the absolute basics", "url": "https://numpy.org/doc/stable/user/absolute_beginners.html" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "classical",
+      "title": "Classical image processing",
+      "intro": "Still used in factories, scanners and as pre-processing. Interviewers use it to check you understand more than model.predict().",
+      "nodes": [
+        {
+          "id": "convolution-filters", "title": "Convolution and filters", "priority": "must",
+          "summary": "A convolution slides a small grid of weights (a kernel) over the image and replaces each pixel with a weighted sum of its neighbours. The weights decide the effect: averaging or Gaussian kernels blur, sharpening kernels boost differences, Sobel kernels respond to edges. Median filtering is not a convolution but is the best simple fix for salt-and-pepper noise. This is the same operation a CNN uses; the difference is that a CNN learns the weights.",
+          "topics": ["Kernel, stride and padding", "Gaussian blur vs median filter", "Sharpening", "Link to CNNs"],
+          "resources": [{ "title": "Setosa: Image kernels explained visually", "url": "https://setosa.io/ev/image-kernels/" }]
+        },
+        {
+          "id": "edges-thresholding", "title": "Edge detection and thresholding", "priority": "must",
+          "summary": "Edges are places where brightness changes sharply. Canny is the standard method: blur, compute gradients, thin the edges, then keep strong edges and the weak ones connected to them (hysteresis). Thresholding splits an image into foreground and background: a fixed value, Otsu's method (picks the value from the histogram) or adaptive thresholding (a different value per region, best under uneven light, such as a photographed page).",
+          "topics": ["Canny step by step", "Sobel gradients", "Global, Otsu and adaptive thresholds"]
+        },
+        {
+          "id": "morphology-contours", "title": "Morphology and contours", "priority": "good",
+          "summary": "Morphology cleans up a black-and-white mask. Erosion shrinks shapes and removes specks; dilation grows them and fills gaps; opening is erosion then dilation, closing is the reverse. Contours are the outlines of the shapes left, which give you area, bounding box, centre and count. Threshold, clean, find contours is a complete object counter with no machine learning.",
+          "topics": ["Erosion and dilation", "Opening vs closing", "Contour area and bounding box"]
+        },
+        {
+          "id": "features-matching", "title": "Feature detection and matching", "priority": "good",
+          "summary": "Keypoints are distinctive spots (corners, blobs) that can be found again after the camera moves; a descriptor is a short vector describing the area around one. SIFT is accurate and copes with scale and rotation; ORB is faster and good for real time. Match descriptors between two images, use RANSAC to throw away wrong matches, and you can estimate the homography that lines the images up. Used in panoramas, visual SLAM and AR.",
+          "topics": ["Corners and blobs", "SIFT vs ORB", "RANSAC", "Homography and panoramas"]
+        },
+        {
+          "id": "geometric-transforms", "title": "Geometric transforms", "priority": "good",
+          "summary": "Translation, rotation and scaling move pixels around; an affine transform combines them and keeps parallel lines parallel (three point pairs define it). A perspective transform (homography, four point pairs) can also straighten a photo taken at an angle, which is how document scanner apps flatten a page. Know that interpolation fills in the new pixel values.",
+          "topics": ["Affine vs perspective", "Straightening a document", "Interpolation when resizing"]
+        }
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "title": "Deep learning for vision",
+      "intro": "The models underneath every modern vision system.",
+      "nodes": [
+        {
+          "id": "cnns", "title": "Convolutional neural networks (CNNs)", "priority": "must",
+          "summary": "A CNN stacks convolution layers that learn their own filters: early layers find edges and colours, deeper ones find textures, parts and whole objects. It beats a fully connected network on images because the same small filter is reused everywhere (weight sharing), so it needs far fewer parameters and finds an object wherever it appears. Know the output size formula, (W − K + 2P) / S + 1, and be ready to calculate one by hand.",
+          "topics": ["Convolution, activation, pooling", "Weight sharing", "Receptive field", "Output size formula"],
+          "resources": [{ "title": "Stanford CS231n: Convolutional networks", "url": "https://cs231n.github.io/convolutional-networks/" }]
+        },
+        {
+          "id": "cnn-architectures", "title": "ResNet and other classic architectures", "priority": "must",
+          "summary": "ResNet (2015) is the one to know well: skip connections let a layer learn only the change to its input, so gradients flow through very deep networks and accuracy no longer drops as you add layers. VGG showed the value of stacked 3×3 convolutions. MobileNet uses depthwise separable convolutions to run on phones. EfficientNet scales depth, width and resolution together. ConvNeXt is a modern CNN that borrows ideas from transformers.",
+          "topics": ["Skip connections and why they work", "MobileNet for phones", "EfficientNet", "ConvNeXt"],
+          "resources": [{ "title": "Paper: Deep residual learning", "url": "https://arxiv.org/abs/1512.03385" }]
+        },
+        {
+          "id": "transfer-learning", "title": "Transfer learning and fine-tuning", "priority": "must",
+          "summary": "Start from a model already trained on millions of images instead of from zero. With little data, freeze the pretrained backbone and train only a new final layer. With more data, unfreeze some or all layers and continue at a small learning rate so you don't destroy what was learned. It works because early features such as edges and textures are useful for almost any image. This is how nearly every real project starts.",
+          "topics": ["Freeze the backbone vs fine-tune everything", "Small learning rates", "When your images look very different from the original data"],
+          "resources": [{ "title": "PyTorch: Transfer learning tutorial", "url": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html" }]
+        },
+        {
+          "id": "vision-transformers", "title": "Vision transformers (ViT)", "priority": "must",
+          "summary": "A ViT cuts the image into patches (16×16 pixels, for example), turns each patch into a token, adds position information and runs a standard transformer encoder over them. Every patch can attend to every other, so it sees global context from the first layer, while a CNN builds that up slowly. The trade-off: a ViT has fewer built-in assumptions about images, so it needs much more data or strong pretraining. Swin computes attention in local windows to cut the cost on large images.",
+          "topics": ["Patches as tokens", "ViT vs CNN", "Why pretraining matters", "Swin's windowed attention"],
+          "resources": [{ "title": "Paper: An image is worth 16x16 words", "url": "https://arxiv.org/abs/2010.11929" }],
+          "search": "transformer"
+        },
+        {
+          "id": "pytorch-vision", "title": "Training a vision model in PyTorch", "priority": "must",
+          "summary": "Build a Dataset and DataLoader, load a pretrained model from torchvision or timm, then write the loop: forward, loss, backward, optimizer step. Know mixed precision for speed, learning-rate schedules, early stopping, and how to read the curves: training loss falling while validation loss rises means overfitting. If the GPU runs out of memory, reduce the batch size or image size first.",
+          "topics": ["Dataset and DataLoader", "torchvision and timm", "Mixed precision", "Reading loss curves"],
+          "resources": [{ "title": "timm documentation", "url": "https://huggingface.co/docs/timm/index" }]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Data for vision",
+      "intro": "On real projects this is most of the work, and where most accuracy is won.",
+      "nodes": [
+        {
+          "id": "annotation", "title": "Collecting and labelling images", "priority": "must",
+          "summary": "Collect images that look like production: same cameras, angles, lighting and weather. Write labelling rules before you start (do you box a half-hidden car?), because inconsistent labels put a ceiling on accuracy. CVAT, Label Studio and Roboflow are common tools, and Segment Anything can draw masks from a click or a phrase so people only correct them. Know the main formats: COCO JSON (absolute pixels) and YOLO text files (normalised centre, width, height).",
+          "topics": ["Labelling guidelines", "CVAT, Label Studio, Roboflow", "COCO vs YOLO format", "Model-assisted labelling"],
+          "resources": [{ "title": "CVAT documentation", "url": "https://docs.cvat.ai/docs/" }]
+        },
+        {
+          "id": "augmentation", "title": "Data augmentation", "priority": "must",
+          "summary": "Create varied training images from the ones you have: flips, crops, rotation, brightness, blur, plus Mosaic, MixUp and CutMix, which combine several images. It reduces overfitting and prepares the model for real conditions. Two rules: the change must keep the label true (never flip text or a left/right-hand label) and you apply it to training data only. For detection and segmentation, boxes and masks must move with the image; Albumentations handles that.",
+          "topics": ["Geometric and colour changes", "Mosaic, MixUp, CutMix", "Augmentations that break the label", "Never on validation or test data"],
+          "resources": [{ "title": "Albumentations documentation", "url": "https://albumentations.ai/docs/" }]
+        },
+        {
+          "id": "splits-leakage", "title": "Data splits and leakage", "priority": "must",
+          "summary": "Split into train, validation and test so you measure performance on images the model has never seen. The classic vision mistake is splitting video frames at random: near-identical frames land in both train and test, and the score looks wonderful until deployment. Split by video, camera, patient or site instead. Keep the test set untouched until the end.",
+          "topics": ["Train, validation, test", "Split by video or patient, not by frame", "Near-duplicate images"]
+        },
+        {
+          "id": "imbalance", "title": "Class imbalance in images", "priority": "good",
+          "summary": "Defects, diseases and accidents are rare, so a model that always says 'normal' can be 99% accurate and useless. Collect more rare examples first, then oversample them, weight the loss, or use focal loss, which reduces the weight of easy examples so training concentrates on hard ones. Judge with precision, recall and the confusion matrix, not accuracy.",
+          "topics": ["Why accuracy misleads", "Oversampling and class weights", "Focal loss"]
+        },
+        {
+          "id": "synthetic-data", "title": "Synthetic data", "priority": "optional",
+          "summary": "Images rendered in 3D engines or made by generative models, used when real ones are rare, dangerous or private. Labels come free when you render the scene yourself. The risk is the domain gap: a model trained only on synthetic images often fails on real ones, so mix in real data and always test on real data."
+        }
+      ]
+    },
+    {
+      "id": "core-tasks",
+      "title": "Detection, segmentation and more",
+      "intro": "What companies actually hire for. Know detection deeply and the others well enough to compare.",
+      "nodes": [
+        {
+          "id": "iou-nms", "title": "IoU and non-maximum suppression (NMS)", "priority": "must",
+          "summary": "Intersection over Union measures how well two boxes overlap: the shared area divided by the total area they cover, from 0 to 1. A detector often produces several boxes for one object; NMS keeps the most confident box, removes others that overlap it above an IoU threshold, and repeats. Set the threshold too low and you lose objects that stand close together; too high and duplicates stay. Writing IoU in Python is one of the most common coding questions in vision interviews.",
+          "topics": ["IoU formula", "NMS step by step", "Choosing the threshold", "Coding IoU from scratch"]
+        },
+        {
+          "id": "object-detection", "title": "Object detection: one-stage vs two-stage", "priority": "must",
+          "summary": "Two-stage detectors (Faster R-CNN) first propose regions that may hold an object, then classify and refine each one: accurate but slower. One-stage detectors (YOLO, SSD, RetinaNet) predict boxes and classes in a single pass: fast enough for live video. Transformer detectors (DETR and its family) predict a set of objects directly, with no anchor boxes and no NMS. Be ready to say which you would choose for a live camera and which for offline analysis.",
+          "topics": ["Faster R-CNN", "One-stage detectors", "Anchor boxes vs anchor-free", "DETR and set prediction"],
+          "resources": [{ "title": "Paper: End-to-end object detection with transformers (DETR)", "url": "https://arxiv.org/abs/2005.12872" }],
+          "search": "object detection"
+        },
+        {
+          "id": "yolo", "title": "The YOLO family", "priority": "must",
+          "summary": "YOLO ('You Only Look Once') is the most requested detector in job ads. A backbone extracts features, a neck combines them at several scales so both small and large objects are found, and a head predicts boxes and classes. The current stable Ultralytics release is YOLO26, which also covers segmentation, pose and rotated boxes and can run without NMS. Fine-tuning on your own data takes a few lines, so interviewers ask about the rest: data quality, image size, thresholds. Ultralytics models are AGPL-3.0, so a closed commercial product needs a paid licence.",
+          "topics": ["Backbone, neck, head", "Fine-tuning on a custom dataset", "Model size vs speed", "AGPL-3.0 licence"],
+          "resources": [{ "title": "Ultralytics YOLO26 documentation", "url": "https://docs.ultralytics.com/models/yolo26/" }],
+          "search": "YOLO"
+        },
+        {
+          "id": "rf-detr", "title": "RF-DETR and real-time transformer detectors", "priority": "good",
+          "summary": "Transformer detectors used to be too slow for live video. RT-DETR and then RF-DETR (Roboflow) changed that. RF-DETR builds on a DINOv2 backbone, needs no NMS and adapts well to small custom datasets. Its Nano to Large detection models are Apache 2.0, which makes it a common alternative when YOLO's licence is a problem. Compare both on your own images before choosing; a benchmark score is not your data.",
+          "topics": ["RT-DETR and RF-DETR", "Pretrained DINOv2 backbone", "Apache 2.0 vs AGPL-3.0"],
+          "resources": [{ "title": "RF-DETR on GitHub", "url": "https://github.com/roboflow/rf-detr" }]
+        },
+        {
+          "id": "segmentation", "title": "Image segmentation", "priority": "must",
+          "summary": "Semantic segmentation gives every pixel a class; instance segmentation separates each object; panoptic does both. U-Net is the one to draw: an encoder shrinks the image to understand it, a decoder grows it back to full size, and skip connections carry over the fine detail lost on the way. It works with few images, which is why medical imaging uses it. Mask R-CNN adds a mask to each detected box. Dice loss is common because the object is often a small part of the image.",
+          "topics": ["Semantic, instance, panoptic", "U-Net and its skip connections", "Mask R-CNN", "Dice loss vs cross-entropy"],
+          "resources": [{ "title": "Paper: U-Net", "url": "https://arxiv.org/abs/1505.04597" }]
+        },
+        {
+          "id": "tracking", "title": "Multi-object tracking", "priority": "good",
+          "summary": "Tracking gives each object the same ID across video frames, which you need to count people or measure speed. The usual method is tracking by detection: detect in every frame, predict where each track should move (Kalman filter), then match predictions to new boxes by overlap and sometimes appearance. ByteTrack also uses low-confidence boxes, which helps when objects are partly hidden; BoT-SORT adds appearance and camera motion. The classic failure is an ID switch after two people cross.",
+          "topics": ["Tracking by detection", "Kalman filter and matching", "ByteTrack and BoT-SORT", "ID switches"],
+          "resources": [{ "title": "Ultralytics: Multi-object tracking", "url": "https://docs.ultralytics.com/modes/track/" }]
+        },
+        {
+          "id": "ocr-documents", "title": "OCR and document understanding", "priority": "good",
+          "summary": "OCR finds text in an image, then reads it. Tesseract is fine for clean scans; PaddleOCR and EasyOCR handle photos and more languages. For invoices, forms and ID cards, teams increasingly send the page to a vision-language model and ask for structured JSON, which understands layout but can invent values, so check totals and formats in code. Urdu in Nastaliq script is much harder than English because letters join and stack: a good local project topic.",
+          "topics": ["Text detection vs recognition", "Tesseract, PaddleOCR, EasyOCR", "Vision-language models for forms", "Validating extracted fields"],
+          "resources": [{ "title": "PaddleOCR on GitHub", "url": "https://github.com/PaddlePaddle/PaddleOCR" }]
+        },
+        {
+          "id": "pose-estimation", "title": "Pose and keypoint estimation", "priority": "optional",
+          "summary": "Finds body joints, hand points or facial landmarks and connects them into a skeleton. Top-down methods detect each person, then their joints (accurate, slower in crowds); bottom-up methods find all joints, then group them. Used in fitness apps, sports analysis, sign language and driver monitoring. MediaPipe runs it live on a phone.",
+          "resources": [{ "title": "MediaPipe: Pose landmark detection", "url": "https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" }]
+        },
+        {
+          "id": "face-recognition", "title": "Face recognition", "priority": "good",
+          "summary": "A pipeline: detect the face, align it, turn it into an embedding, then compare embeddings by distance. Verification asks 'is this the same person?' (one to one); identification asks 'who is this?' (one to many). Training uses losses such as triplet loss or ArcFace that pull the same person together and push others apart. Always mention liveness detection (a printed photo must not unlock the door), bias across skin tones, and consent, because faces are sensitive personal data.",
+          "topics": ["Detect, align, embed, compare", "Verification vs identification", "Triplet loss and ArcFace", "Liveness, bias and consent"]
+        }
+      ]
+    },
+    {
+      "id": "evaluation",
+      "title": "Measuring how good it is",
+      "intro": "The part candidates most often get wrong. Know what each number means, not only its name.",
+      "nodes": [
+        {
+          "id": "detection-metrics", "title": "Precision, recall and mAP for detection", "priority": "must",
+          "summary": "A detection is correct if its class is right and its IoU with the true box passes a threshold. Precision: of the boxes you drew, how many were right. Recall: of the real objects, how many you found. Average precision (AP) is the area under the precision-recall curve for one class; mAP is the mean over classes. mAP50 accepts an IoU of 0.5, while mAP50-95 averages thresholds from 0.5 to 0.95, so it rewards tight boxes and is always lower or equal.",
+          "topics": ["True positive at an IoU threshold", "Precision vs recall trade-off", "AP and mAP", "mAP50 vs mAP50-95"],
+          "resources": [{ "title": "Ultralytics: YOLO performance metrics", "url": "https://docs.ultralytics.com/guides/yolo-performance-metrics/" }]
+        },
+        {
+          "id": "segmentation-metrics", "title": "Segmentation metrics: IoU and Dice", "priority": "good",
+          "summary": "Pixel accuracy misleads when the background fills most of the image. Use IoU (overlap divided by union) averaged over classes, or the Dice score (twice the overlap divided by the sum of both areas), which equals the F1 score over pixels. Dice is always at least as high as IoU for the same mask, so never compare one model's Dice with another's IoU.",
+          "topics": ["Why pixel accuracy misleads", "Mean IoU", "Dice = F1 over pixels"]
+        },
+        {
+          "id": "error-analysis", "title": "Error analysis", "priority": "must",
+          "summary": "Look at the wrong predictions before changing the model. Sort them into groups: small objects, night images, one camera, wrong labels. The biggest group tells you what to do next, and it is usually 'get more of that data' or 'fix the labels', not 'use a bigger model'. Report results per group too, because a good average can hide one camera that never works. Describing this clearly is what makes a project answer sound experienced.",
+          "topics": ["Group the failures", "Fix labels first", "Results per camera or condition", "Choosing a confidence threshold"]
+        }
+      ]
+    },
+    {
+      "id": "modern",
+      "title": "Foundation models and recent technology",
+      "intro": "What changed the field: large pretrained models you prompt or adapt, instead of training from zero.",
+      "nodes": [
+        {
+          "id": "clip", "title": "CLIP and image-text embeddings", "priority": "must",
+          "summary": "CLIP trains an image encoder and a text encoder together on hundreds of millions of image-caption pairs so that a picture and its description land close together in one vector space. That gives zero-shot classification: embed 'a photo of a cat' and 'a photo of a dog' and pick the closer one, with no training. It also powers text-to-image search. SigLIP 2 is a stronger recent version. Weak points: counting, spatial relations and fine detail.",
+          "topics": ["Contrastive training", "Zero-shot classification", "Image search with embeddings", "SigLIP 2"],
+          "resources": [{ "title": "Paper: CLIP", "url": "https://arxiv.org/abs/2103.00020" }],
+          "search": "embeddings"
+        },
+        {
+          "id": "self-supervised-dino", "title": "Self-supervised learning and DINOv3", "priority": "good",
+          "summary": "Labels are expensive, so self-supervised models learn from unlabelled images: a student network learns to match a teacher's output for different views of the same image (DINO), or rebuilds hidden patches (masked autoencoders). Meta's DINOv2 and DINOv3 give features so good that you can freeze the backbone and train a tiny head for classification, segmentation or depth. This is the first thing to try when you have few labels. Check DINOv3's own licence before commercial use.",
+          "topics": ["Teacher-student training", "Masked autoencoders", "Frozen features with a small head"],
+          "resources": [{ "title": "DINOv3 on GitHub", "url": "https://github.com/facebookresearch/dinov3" }]
+        },
+        {
+          "id": "segment-anything", "title": "Segment Anything (SAM, SAM 2, SAM 3)", "priority": "must",
+          "summary": "A foundation model for segmentation that works on objects it was never trained for. SAM (2023) turns a click or a box into a mask. SAM 2 adds video, following an object through frames with a memory. SAM 3 (November 2025) takes a short phrase such as 'yellow school bus', or an example image, and finds, segments and tracks every match. In practice, teams use it to label data quickly, then train a small fast model on those labels for production.",
+          "topics": ["Point and box prompts", "Video with SAM 2", "Text and example prompts with SAM 3", "Using it to label data"],
+          "resources": [
+            { "title": "SAM 3 on GitHub", "url": "https://github.com/facebookresearch/sam3" },
+            { "title": "Paper: SAM 3", "url": "https://arxiv.org/abs/2511.16719" }
+          ]
+        },
+        {
+          "id": "open-vocabulary", "title": "Open-vocabulary detection", "priority": "good",
+          "summary": "A normal detector knows only the classes it was trained on. Open-vocabulary detectors (Grounding DINO, YOLO-World, YOLOE) find whatever you name in text, such as 'helmet' or 'forklift', with no new training. They are ideal for prototypes and for labelling automatically, but usually slower and less accurate than a small model fine-tuned on your exact classes. A common design uses one to create labels, then distils it into a fast fixed-class model.",
+          "topics": ["Grounding DINO", "YOLO-World and YOLOE", "When to fine-tune instead"],
+          "resources": [{ "title": "Grounding DINO on GitHub", "url": "https://github.com/IDEA-Research/GroundingDINO" }]
+        },
+        {
+          "id": "vision-language-models", "title": "Vision-language models (VLMs)", "priority": "must",
+          "summary": "A VLM is a large language model that can see: a vision encoder turns the image into tokens, a small projector maps them into the language model's space, and the model answers in text. You can ask questions about images, read documents or describe a scene. Hosted models (GPT, Claude, Gemini) and open ones (Qwen-VL, InternVL, Gemma) both do this. Limits to mention: slow and costly per image, weaker at exact counting and positions, and able to describe things that are not there.",
+          "topics": ["Vision encoder, projector, LLM", "Image questions and document reading", "Open vs hosted models", "VLM or small detector?"],
+          "resources": [{ "title": "Hugging Face: Vision language models explained", "url": "https://huggingface.co/blog/vlms" }]
+        },
+        {
+          "id": "diffusion-models", "title": "Diffusion models for image generation", "priority": "good",
+          "summary": "Training adds noise to images step by step and teaches a network to remove it; generating starts from pure noise and denoises, guided by a text prompt. Latent diffusion (Stable Diffusion) does this in a compressed space, which makes it affordable. Newer models such as FLUX use a transformer instead of a U-Net and flow matching to need fewer steps. Know ControlNet (guide with a pose or edges) and LoRA (teach a style cheaply). GANs are faster but harder to train.",
+          "topics": ["Adding and removing noise", "Latent diffusion", "Diffusion transformers and flow matching", "ControlNet and LoRA", "GANs vs diffusion"],
+          "resources": [{ "title": "Hugging Face: Diffusion models course", "url": "https://huggingface.co/learn/diffusion-course/unit0/1" }],
+          "search": "generative AI"
+        },
+        {
+          "id": "visual-agents", "title": "Visual agents: detectors plus reasoning", "priority": "optional",
+          "summary": "A growing design pairs a fast detector that watches every frame with a vision-language model that is called only when something looks unusual, to explain it and decide what to do. It keeps the cost low and the alerts understandable: 'a person entered the loading area without a helmet'. This is where computer vision and agentic AI meet; see the Agentic AI roadmap for the agent half."
+        }
+      ]
+    },
+    {
+      "id": "three-d-video",
+      "title": "3D, depth and video",
+      "intro": "Needed for robotics, AR, vehicles and drones. Good to know for other roles.",
+      "nodes": [
+        {
+          "id": "camera-calibration", "title": "Camera models and calibration", "priority": "good",
+          "summary": "The pinhole model maps a 3D point to a pixel using intrinsics (focal length and image centre) and extrinsics (where the camera is and which way it points). Real lenses bend straight lines, so you calibrate with photos of a checkerboard to find the distortion and remove it. You need this whenever you turn pixels into real measurements, such as centimetres or speed.",
+          "topics": ["Intrinsics vs extrinsics", "Lens distortion", "Checkerboard calibration"],
+          "resources": [{ "title": "OpenCV: Camera calibration", "url": "https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html" }]
+        },
+        {
+          "id": "depth-estimation", "title": "Depth estimation", "priority": "good",
+          "summary": "Stereo uses two cameras: the more a point shifts between the two images (disparity), the closer it is. Monocular models such as Depth Anything guess depth from a single photo using what they learned about scenes. Many of them return relative depth (what is nearer), not metres, so ask which one you are getting. LiDAR and depth cameras measure it directly at a higher cost.",
+          "topics": ["Stereo disparity", "Monocular depth", "Relative vs metric depth"],
+          "resources": [{ "title": "Depth Anything 3 on GitHub", "url": "https://github.com/ByteDance-Seed/Depth-Anything-3" }]
+        },
+        {
+          "id": "video-understanding", "title": "Video understanding", "priority": "good",
+          "summary": "Video adds time: 'picking up' and 'putting down' can share the same single frame. Options are 3D convolutions, video transformers such as VideoMAE, or a vision-language model given sampled frames. Optical flow measures how pixels move between frames. Most of the engineering is choosing which frames to process, because neighbouring frames are nearly identical and each one costs compute.",
+          "topics": ["Action recognition", "Optical flow", "Frame sampling"]
+        },
+        {
+          "id": "nerf-splatting", "title": "NeRF and 3D Gaussian splatting", "priority": "optional",
+          "summary": "Both rebuild a 3D scene from ordinary photos so you can view it from new angles. A NeRF stores the scene inside a neural network and is slow to render. Gaussian splatting stores it as millions of small coloured 3D blobs and renders in real time, which is why it took over in AR, property tours and mapping.",
+          "resources": [{ "title": "Paper: 3D Gaussian splatting", "url": "https://arxiv.org/abs/2308.04079" }]
+        }
+      ]
+    },
+    {
+      "id": "deployment",
+      "title": "Deploying vision systems",
+      "intro": "A model in a notebook earns nothing. This is what separates an engineer from a student.",
+      "nodes": [
+        {
+          "id": "export-onnx", "title": "ONNX, TensorRT and OpenVINO", "priority": "must",
+          "summary": "Train in PyTorch, then export for speed. ONNX is the common exchange format that runs almost anywhere through ONNX Runtime. TensorRT compiles a model for NVIDIA GPUs and Jetson boards; OpenVINO targets Intel processors; LiteRT (formerly TensorFlow Lite) and Core ML target phones. Always compare the exported model's output with the original on the same images: a difference in resizing, colour order or normalisation is the most common reason accuracy drops.",
+          "topics": ["Why export at all", "Which runtime for which hardware", "Checking outputs match", "Identical pre-processing"],
+          "resources": [{ "title": "ONNX Runtime documentation", "url": "https://onnxruntime.ai/docs/" }]
+        },
+        {
+          "id": "quantization-pruning", "title": "Quantization, pruning and distillation", "priority": "good",
+          "summary": "Three ways to shrink a model. Quantization stores weights in 8-bit integers instead of 32-bit floats: about four times smaller and faster on supported hardware, usually with a small accuracy loss. Pruning removes weights or channels that matter little. Distillation trains a small student to copy a large teacher. Post-training quantization is the easiest first step; use quantization-aware training if accuracy drops too much.",
+          "topics": ["INT8 quantization", "Post-training vs quantization-aware", "Distillation from a large model"]
+        },
+        {
+          "id": "edge-deployment", "title": "Edge devices vs the cloud", "priority": "must",
+          "summary": "Running on the device (NVIDIA Jetson, Raspberry Pi with an accelerator, a phone) gives low delay, keeps working without internet and keeps video private. The cloud offers bigger models and easier updates but needs bandwidth for every camera. Many systems split the work: detect on the edge and send only events or small crops to the cloud. With patchy internet or power at a site, edge is often the only choice that works.",
+          "topics": ["Latency, bandwidth and privacy", "Jetson and Raspberry Pi", "Edge plus cloud"],
+          "resources": [{ "title": "NVIDIA: Jetson tutorials", "url": "https://developer.nvidia.com/embedded/learn/getting-started-jetson" }]
+        },
+        {
+          "id": "video-pipelines", "title": "Real-time video pipelines", "priority": "good",
+          "summary": "Cameras send RTSP streams; you decode, resize, run the model, track, then raise alerts. Read frames in a separate thread and drop old ones, or the delay grows until the 'live' view is minutes behind. Use hardware decoding, batch several cameras together and skip frames when every frame isn't needed. Plan for cameras going offline. Work out the time budget: 30 frames per second leaves 33 ms for everything.",
+          "topics": ["RTSP streams", "Dropping old frames", "Batching cameras", "The 33 ms budget"]
+        },
+        {
+          "id": "serving-monitoring", "title": "Serving and monitoring a vision model", "priority": "must",
+          "summary": "Wrap the model in a FastAPI service, package it with Docker, load the weights once at startup and limit upload size and type. After launch, accuracy falls quietly: a camera is moved, seasons change, a new product appears (data drift). Watch confidence scores, detections per hour and image brightness, save a sample of uncertain images, label them and retrain. Keep the old model so you can roll back.",
+          "topics": ["FastAPI and Docker", "Data drift", "Collecting hard examples", "Versioning and rollback"],
+          "search": "FastAPI"
+        },
+        {
+          "id": "privacy-licences", "title": "Privacy, licences and bias", "priority": "good",
+          "summary": "Faces and number plates are personal data: get consent, blur what you don't need, delete video on a schedule. Test accuracy across skin tones, clothing and lighting, not only overall. And read the licence of every model and dataset: AGPL code, research-only weights and datasets scraped without permission have all blocked real products.",
+          "topics": ["Consent and blurring", "Bias testing", "AGPL, Apache and research-only licences"]
+        }
+      ]
+    },
+    {
+      "id": "getting-hired",
+      "title": "Getting hired",
+      "intro": "Turn what you learned into interviews and an offer.",
+      "nodes": [
+        {
+          "id": "cv-portfolio", "title": "A deployed computer vision project", "priority": "must",
+          "summary": "One complete project beats five notebooks. Pick a local problem (number plates, crop disease, helmet detection, Urdu text), collect and label some of your own images, fine-tune a detector, show an error analysis, export it and put a live demo online with Gradio or Streamlit on Hugging Face Spaces. The README should show sample predictions, the mAP, the speed on named hardware and what still fails.",
+          "topics": ["Your own labelled data", "Error analysis in the README", "Live demo link", "Speed on named hardware"],
+          "resources": [{ "title": "Hugging Face Spaces", "url": "https://huggingface.co/docs/hub/spaces" }]
+        },
+        {
+          "id": "cv-coding", "title": "Coding questions in vision interviews", "priority": "must",
+          "summary": "Common ones: write IoU, then NMS; apply a convolution to a matrix with NumPy; calculate a CNN's output size and number of parameters; resize an image and keep its proportions with padding (letterboxing); count objects in a binary image (connected components). Practise them without autocomplete, then say the time complexity.",
+          "topics": ["IoU and NMS", "Convolution in NumPy", "Output size and parameter counts", "Letterbox resize", "Connected components"]
+        },
+        {
+          "id": "cv-system-design", "title": "Designing a vision system end to end", "priority": "good",
+          "summary": "A typical prompt: 'count customers entering 50 shops'. Ask questions first: how accurate, how fast, what cameras, what budget, is there internet? Then walk through data, model choice, edge or cloud, tracking to avoid double counting, storage, monitoring and privacy. Start with the simplest thing that could work and say how you would improve it. You can draw it in the Gradenture sandbox.",
+          "topics": ["Clarify requirements first", "Data to monitoring", "Start simple, then improve"]
+        },
+        {
+          "id": "explain-cv-projects", "title": "Explaining your vision projects", "priority": "must",
+          "summary": "Interviewers dig into one project for 10 to 15 minutes. Prepare: the problem, how many images and who labelled them, why that model, the metric and the result, the worst failure, and what you would do with another month. Numbers make it believable: '1,200 images, mAP50 rose from 0.71 to 0.84 after fixing labels' beats 'the accuracy was good'.",
+          "topics": ["Problem, data, model, result", "Your worst failure", "Real numbers"]
+        }
+      ]
+    }
+  ]
+}

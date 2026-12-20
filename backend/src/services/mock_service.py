@@ -201,7 +201,7 @@ def overview(user: dict) -> dict:
         did = domains.get(r["domain"])
         counts: dict[str, dict] = {}
         for q in rows:
-            if q["domain_id"] == did and q.get("companies"):
+            if q["domain_id"] == did and q.get("companies") and not r.get("specialization"):
                 c = counts.setdefault(q["company_id"], {"id": q["company_id"], "name": q["companies"]["name"], "count": 0})
                 c["count"] += 1
         roles.append({"slug": slug, "title": r["title"], "yours": bool(my_domain and my_domain.get("domain_id") == did),
@@ -221,7 +221,9 @@ def start(user: dict, roadmap: str, company_id: str | None) -> dict:
     quota = _quota(user)
     if quota["left"] == 0:
         raise AppError(429, {"error": f"You've used your {WEEKLY_FREE} free mock interviews this week.", "next_at": quota["next_at"]})
-    domain_id = _domain_ids().get(r["domain"])
+    # The bank is tagged by field, not role: a Computer Vision interview would get general AI questions,
+    # so specialisations are asked about their own roadmap topics instead.
+    domain_id = None if r.get("specialization") else _domain_ids().get(r["domain"])
     bank = (supabase.table("question_bank").select("id, question_text, company_id")
             .eq("domain_id", domain_id).execute().data or []) if domain_id else []
     if company_id and not any(q.get("company_id") == company_id for q in bank):
