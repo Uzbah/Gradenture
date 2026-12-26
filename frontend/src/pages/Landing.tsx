@@ -44,7 +44,7 @@ export default function Landing() {
           </nav>
           <Flex gap="2" align="center">
             <ThemeToggle />
-            <Button asChild variant="outline" color="gray"><RouterLink to="/login">Log in</RouterLink></Button>
+            <Button asChild variant="outline" color="gray" className="l-nav-login"><RouterLink to="/login">Log in</RouterLink></Button>
             <Button asChild><RouterLink to="/register">Sign up</RouterLink></Button>
           </Flex>
         </div>

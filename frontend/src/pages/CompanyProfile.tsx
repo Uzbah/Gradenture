@@ -69,7 +69,7 @@ export default function CompanyProfile() {
         <ManageProfile company={company} onDone={(msg) => { setNotice(msg); setEditing(false); }} />
       )}
 
-      <Grid columns="3" gap="3" mb="5">
+      <Grid columns="3" gap="3" mb="5" className="stats-3">
         <Stat value={allQuestions.length} label="Questions" />
         <Stat value={reviews.length} label="Reviews" />
         <Stat value={withOutcome ? `${Math.round((offers / withOutcome) * 100)}%` : "—"} label="Offer rate" />

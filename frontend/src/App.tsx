@@ -1,4 +1,4 @@
-import { FormEvent, lazy, Suspense, useState } from "react";
+import { FormEvent, lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Flex, IconButton, SegmentedControl, Text, TextArea, TextField, Tooltip } from "@radix-ui/themes";
 import { api } from "./api";
@@ -35,14 +35,15 @@ import Interview from "./pages/Interview";
 const Sandbox = lazy(() => import("./pages/Sandbox"));
 
 // `hidden` removes an item from the sidebar for everyone; its page and route still exist.
-type NavItem = { to: string; end?: boolean; icon: string; label: string; hidden?: boolean };
+// `bar`: one of the four pages in the phone/tablet bottom bar (the rest sit behind "More"); `short` = its label there.
+type NavItem = { to: string; end?: boolean; icon: string; label: string; hidden?: boolean; bar?: boolean; short?: string };
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   { label: "Prepare", items: [
-    { to: "/", end: true, icon: "home", label: "Dashboard" },
-    { to: "/roadmaps", icon: "prep", label: "Roadmaps" },
-    { to: "/interview", icon: "mic", label: "Mock interview" },
+    { to: "/", end: true, icon: "home", label: "Dashboard", bar: true },
+    { to: "/roadmaps", icon: "prep", label: "Roadmaps", bar: true },
+    { to: "/interview", icon: "mic", label: "Mock interview", bar: true, short: "Interview" },
     { to: "/sandbox", icon: "sandbox", label: "Sandbox" },
-    { to: "/questions", icon: "questions", label: "Questions" },
+    { to: "/questions", icon: "questions", label: "Questions", bar: true },
     { to: "/reviews", icon: "reviews", label: "Reviews", hidden: true },
     { to: "/companies", icon: "companies", label: "Companies", hidden: true },
   ] },
@@ -162,11 +163,21 @@ function Layout() {
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
   const [tourDone, setTourDone] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // phones/tablets: the whole sidebar as a sheet over the bottom bar
+  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
   if (loading) return <Loading />;
   // Logged-out visitors get the landing page at "/", and the login page anywhere else.
   if (!user) return pathname === "/" ? <Landing /> : <Navigate to="/login" replace />;
   if (!user.onboarding_complete) return <Navigate to="/onboarding" replace />;
   const isAdmin = user.role === "admin" || user.role === "super_admin";
+  // a page that isn't in the bottom bar lights up "More" instead
+  const inBar = NAV_GROUPS.some((g) => g.items.some((i) => i.bar && (i.end ? pathname === i.to : pathname.startsWith(i.to))));
   const groups = NAV_GROUPS.map((g) =>
     g.label === "Account" && isAdmin ? { ...g, items: [...g.items, ADMIN_ITEM] } : g);
   // Welcome tour: once for new users, or on demand via ?tour (Profile → Take the tour again).
@@ -181,7 +192,8 @@ function Layout() {
 
   return (
     <div className="shell">
-      <aside className="sidebar">
+      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
+      <aside className={"sidebar" + (menuOpen ? " open" : "")}>
         <div className="sidebar-brand">
           <img className="logo-mark" src="/logo.svg" alt="" />
           <span>Gradenture</span>
@@ -192,15 +204,21 @@ function Layout() {
               <div className="sidebar-group-label">{g.label}</div>
               {g.items.filter((item) => !item.hidden).map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.end}
-                         className={({ isActive }) => "sidebar-link" + (isActive ? " active" : "")}>
+                         className={({ isActive }) => "sidebar-link" + (item.bar ? " in-bar" : "") + (isActive ? " active" : "")}>
                   <Icon name={item.icon} size={18} />
-                  <span>{item.label}</span>
+                  <span className={item.short ? "label-long" : undefined}>{item.label}</span>
+                  {item.short && <span className="label-short">{item.short}</span>}
                 </NavLink>
               ))}
               {g.label === "Account" && <FeedbackButton />}
             </div>
           ))}
         </nav>
+        <button type="button" className={"sidebar-link in-bar sidebar-more" + (inBar || menuOpen ? "" : " active")} aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((o) => !o)}>
+          <Icon name={menuOpen ? "x" : "menu"} size={18} />
+          <span>{menuOpen ? "Close" : "More"}</span>
+        </button>
         <div className="sidebar-foot">
           <div className="sidebar-user ph-no-capture">
             <Avatar seed={user.id} size={32} />

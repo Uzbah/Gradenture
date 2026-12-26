@@ -104,8 +104,10 @@ role-gated).
 - **Kanban is dropdown-move, not drag-and-drop** — deliberate; add dnd only
   if users ask.
 - **Phase 2**: preparedness radar chart, mentorship, leaderboard.
-- **Mobile bottom bar scrolls sideways** with 9–10 items; collapse into a
-  "More" menu if that bothers users.
+- **Phones and tablets (under 1024px)**: the sidebar becomes a bottom bar with the four `bar: true`
+  pages + "More", which opens the whole sidebar as a sheet (Escape, the backdrop or any link closes it).
+  Under 768px tab rows wrap and segmented controls share the full width (`index.css`). Checked at 360px
+  and 768px wide; re-check both after layout changes.
 - **Excalidraw fonts load from the esm.sh CDN** (its default). Self-host by
   copying `node_modules/@excalidraw/excalidraw/dist/prod/fonts` into `public/`
   and setting `window.EXCALIDRAW_ASSET_PATH` if offline/CSP matters.
