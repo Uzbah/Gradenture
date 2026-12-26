@@ -13,7 +13,7 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
     <div className="legal">
       <Flex justify="between" align="center" mb="7">
         <RouterLink to="/" className="landing-brand">
-          <img className="logo-mark" src="/logo.png" alt="" />
+          <img className="logo-mark" src="/logo.svg" alt="" />
           Gradenture
         </RouterLink>
         <ThemeToggle />

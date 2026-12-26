@@ -47,7 +47,7 @@ body { margin: 0; }
 }
 .logo-mark {
   width: 40px; height: 40px; border-radius: var(--radius-4); flex-shrink: 0;
-  display: block; /* public/logo.png — the lime "G" mark */
+  display: block; /* public/logo.svg — the lime "G" mark */
 }
 .sidebar-brand {
   display: flex; align-items: center; gap: var(--space-2);
@@ -503,6 +503,10 @@ html { scroll-padding-top: 72px; }
 .rm-node { transition: opacity 0.15s; }
 .rm-link { color: var(--accent-11); text-decoration: none; }
 .rm-link:hover { text-decoration: underline; }
+.install-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: var(--font-size-3); line-height: 1.5; }
+.install-qr img { flex: none; border-radius: var(--radius-3); } /* stays black on white in both modes, so cameras can read it */
+.l-install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: var(--space-7); align-items: center; }
+@media (max-width: 767px) { .l-install { grid-template-columns: minmax(0, 1fr); } }
 .plan-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .roadmap-cta { border: 1px solid var(--accent-a6); border-radius: var(--radius-3); background: var(--accent-a2); }
 @media (max-width: 767px) { .rm-section { padding-left: 44px; } }

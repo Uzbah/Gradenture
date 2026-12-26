@@ -21,6 +21,7 @@ src/
 ├── api.ts              # fetch wrapper (Bearer token, error extraction,
 │                       #   auto-logout on 401) + shared TS types
 ├── auth.tsx            # AuthProvider / useAuth (user, login, logout, refresh)
+├── pwa.ts              # install-as-an-app state, device checks, service worker registration
 ├── theme.tsx           # light/dark: savedMode, applyMode (<html> class), ThemeToggle
 ├── analytics.ts        # PostHog (optional, lazy-loaded; off without VITE_POSTHOG_KEY)
 ├── lookups.ts          # useLookups(): domains + companies id→name maps (whole registry, session-cached)
@@ -48,6 +49,13 @@ the frontend is deployed on Vercel; there `VITE_API_BASE_URL` is set to the
 Render API URL. When the backend serves `dist/` instead, `main.py`'s
 `SPAStaticFiles` does the same fallback.
 
+Installable app (PWA, no app stores), files in `public/`: `manifest.json`, `sw.js` (network only; its one cached
+file is `offline.html`, so a deploy is never hidden by an old cache; bump `offline-v1` in it when `offline.html` changes),
+`logo.svg` (the logo used everywhere; `logo.png` is only the favicon fallback), `icon-192.png` / `icon-512.png` /
+`icon-maskable-512.png` (Android) and `apple-touch-icon.png` (iPhone), and `install-qr.svg`, which encodes
+`https://gradenture-xi.vercel.app/install`: **regenerate it if the site's address changes**. The service worker is
+registered in production builds only, so test it on a build, not `npm run dev`. Users install from `/install`.
+
 User-supplied links (`website`, `job_url`) go through `safeUrl()` in `api.ts`
 before landing in an `href` (http/https only; the API enforces the same).
 
@@ -67,7 +75,7 @@ see `src/analytics.ts`; public by design, may live in `.env.production`).
 
 ## Implemented pages
 
-Landing (public home at `/` for logged-out visitors, links to login/sign-up), Privacy Policy and Terms (`/privacy`, `/terms`, public), Login (+ resend verification and Continue with Google), Register, ForgotPassword, ResetPassword,
+Landing (public home at `/` for logged-out visitors, links to login/sign-up), Install (`/install`, public: get the app on a phone), Privacy Policy and Terms (`/privacy`, `/terms`, public), Login (+ resend verification and Continue with Google), Register, ForgotPassword, ResetPassword,
 Onboarding, Starting test (`/evaluation`: optional, after onboarding or from Profile → starting plan, also on the dashboard), Mock interview (`/interview`: pick role + optional company → 5 questions one at a time with AI follow-ups → report with scores, missed points, a stronger answer and weak topics linked to the roadmap; history), Roadmaps (role roadmaps: list → top-to-bottom graph of sections with topics branching off (numbered list on phones), topic dialog with resources, status and a practice-questions link; dashboard links to the one for the user's field), Search (global bar on every signed-in page → `/search?q=`, community + bank results ranked by the API), Dashboard (stats, interview prep — preparedness ring, roadmap
 checklist — latest questions, quick actions; old
 `/prep` redirects here), Sandbox (system

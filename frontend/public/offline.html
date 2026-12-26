@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>You're offline · Gradenture</title>
+    <!-- Everything inline: this page is shown when nothing can be downloaded. -->
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #0b0b0b; color: #edede8; font: 16px/1.6 system-ui, sans-serif; text-align: center; }
+      main { padding: 32px; max-width: 360px; }
+      svg { width: 64px; border-radius: 14px; }
+      h1 { font-size: 26px; font-weight: 500; margin: 20px 0 8px; }
+      p { color: #9a9a94; margin: 0 0 24px; }
+      button { font: inherit; font-weight: 600; color: #0b0b0b; background: #dff15d; border: 0; border-radius: 6px; padding: 12px 24px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="#DFF15D" d="M0 0h256v256H0z"/><path d="M176 17.4L223.2 17.4L223.2 111.4L166.1 111.4C166 88.9 151.3 70.9 129.7 70.9C105.5 70.9 86.3 96.8 86.3 130.9C86.3 167.3 105.4 189.5 129.4 189.5C143.4 189.5 153.7 185.7 160.4 174L160.4 160.4L141 160.4L141 126.3L246.9 126.3L246.9 160.4L234 160.4L234 240L170.2 240L161 220.4C145.4 238.8 123.7 242.8 109.1 242.8C56.6 242.8 9.4 202.8 9.4 130.4C9.4 63 56.1 13.8 106.9 13.8C137.6 13.8 154.9 22.1 169 40.2Z"/></svg>
+      <h1>You're offline</h1>
+      <p>Gradenture needs the internet. Check your connection, then try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>addEventListener("online", () => location.reload());</script>
+  </body>
+</html>

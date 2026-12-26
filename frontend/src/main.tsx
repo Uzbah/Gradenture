@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Theme } from "@radix-ui/themes";
+import "./pwa"; // before React: catches the browser's one install event
 import "./analytics"; // starts PostHog when configured
 import App from "./App";
 import { AuthProvider } from "./auth";

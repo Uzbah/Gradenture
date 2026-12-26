@@ -16,6 +16,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import AuthCallback from "./pages/AuthCallback";
 import { Privacy, Terms } from "./pages/Legal";
+import Install from "./pages/Install";
 import Onboarding from "./pages/Onboarding";
 import Evaluation from "./pages/Evaluation";
 import Dashboard from "./pages/Dashboard";
@@ -182,7 +183,7 @@ function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <img className="logo-mark" src="/logo.png" alt="" />
+          <img className="logo-mark" src="/logo.svg" alt="" />
           <span>Gradenture</span>
         </div>
         <nav className="sidebar-nav" aria-label="Main">
@@ -236,6 +237,7 @@ export default function App() {
       <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
+      <Route path="/install" element={<Install />} />
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="/evaluation" element={<Evaluation />} />
       <Route element={<Layout />}>

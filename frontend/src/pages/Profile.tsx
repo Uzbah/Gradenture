@@ -5,6 +5,7 @@ import { useAuth } from "../auth";
 import Avatar from "../components/Avatar";
 import { Choice, Empty, Field, Loading, Notice, RLink, Stat, Tag, toOpts, PasswordInput } from "../components/ui";
 import { GOALS, SKILL_LEVELS, useLookups } from "../lookups";
+import { isApp } from "../pwa";
 
 const STATUS_LABEL: Record<string, string> = {
   approved: "Live",
@@ -22,10 +23,11 @@ export default function Profile() {
           {user && <Avatar seed={user.id} size={48} />}
           <Heading size="8">Profile</Heading>
         </Flex>
-        <Flex gap="4">
+        <Flex gap="4" wrap="wrap">
           {user?.evaluation !== undefined && (
             <RLink to="/evaluation" size="2">{user?.evaluation ? "Retake the starting test" : "Take the starting test"}</RLink>
           )}
+          {!isApp() && <RLink to="/install" size="2">Get the app</RLink>}
           <RLink to="/?tour=1" size="2">Take the tour again</RLink>
         </Flex>
       </Flex>

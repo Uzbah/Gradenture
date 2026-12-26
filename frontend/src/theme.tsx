@@ -15,6 +15,8 @@ export function savedMode(): Mode {
 export function applyMode(mode: Mode) {
   document.documentElement.classList.remove("light", "dark");
   document.documentElement.classList.add(mode);
+  // the phone's status bar, in the installed app; same colors as the page background in index.css
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", mode === "light" ? "#F1EFE9" : "#0B0B0B");
 }
 
 export function ThemeToggle() {

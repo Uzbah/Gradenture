@@ -196,7 +196,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
       <div className="auth-form">
         <Flex justify="between" align="center">
           <RouterLink to="/" className="landing-brand">
-            <img className="logo-mark" src="/logo.png" alt="" />
+            <img className="logo-mark" src="/logo.svg" alt="" />
             Gradenture
           </RouterLink>
           <ThemeToggle />

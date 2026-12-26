@@ -3,7 +3,9 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Flex, Heading, Text } from "@radix-ui/themes";
 import Icon from "../components/Icon";
 import { RLink, Tag } from "../components/ui";
+import { device, isApp } from "../pwa";
 import { ThemeToggle } from "../theme";
+import { InstallQr } from "./Install";
 
 // Public home page for logged-out visitors (App.tsx renders it at "/").
 // Layout follows a Mintlify-style framed column: full-width bands separated by
@@ -32,7 +34,7 @@ export default function Landing() {
       <header className="l-nav">
         <div className="l-wrap l-nav-inner">
           <RouterLink to="/" className="landing-brand">
-            <img className="logo-mark l-logo" src="/logo.png" alt="" />
+            <img className="logo-mark l-logo" src="/logo.svg" alt="" />
             <span>Gradenture</span>
           </RouterLink>
           <nav className="l-nav-links" aria-label="Sections">
@@ -174,6 +176,22 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ---------------- install the app (a phone can't scan its own screen: it gets a button) ---------------- */}
+      {!isApp() && (
+        <section className="l-band" id="app">
+          <div className="l-wrap l-pad l-install reveal">
+            <div>
+              <Text as="div" size="1" className="accent-text eyebrow" mb="3">On your phone</Text>
+              <Heading size={{ initial: "7", sm: "8" }} className="l-two-tone">
+                Keep it on your home screen. <span>Android and iPhone, no app store needed.</span>
+              </Heading>
+            </div>
+            {device() === "desktop" ? <InstallQr />
+              : <Box><Button asChild size="3"><RouterLink to="/install">Get the app <Chevron /></RouterLink></Button></Box>}
+          </div>
+        </section>
+      )}
+
       {/* ---------------- CTA ---------------- */}
       <section className="l-band">
         <div className="l-wrap l-pad">
@@ -191,7 +209,7 @@ export default function Landing() {
       <footer className="l-wrap l-footer">
         <div>
           <RouterLink to="/" className="landing-brand">
-            <img className="logo-mark l-logo" src="/logo.png" alt="" />
+            <img className="logo-mark l-logo" src="/logo.svg" alt="" />
             <span>Gradenture</span>
           </RouterLink>
           <Text as="p" size="2" color="gray" mt="3">Interview prep for students in Pakistan and South Asia.</Text>
@@ -199,7 +217,7 @@ export default function Landing() {
         <div className="l-footer-cols">
           <div>
             <div className="l-footer-head">Product</div>
-            <a href="#features">Features</a><a href="#how">How it works</a><a href="#trust">Trust</a>
+            <a href="#features">Features</a><a href="#how">How it works</a><a href="#trust">Trust</a><RouterLink to="/install">Get the app</RouterLink>
           </div>
           <div>
             <div className="l-footer-head">Account</div>
@@ -349,7 +367,7 @@ function AppPreview() {
   return (
     <div className="l-preview rise" style={delay(200)} aria-hidden="true">
       <div className="lp-side">
-        <div className="lp-brand"><img src="/logo.png" alt="" /> Gradenture</div>
+        <div className="lp-brand"><img src="/logo.svg" alt="" /> Gradenture</div>
         {nav.map(([icon, label], i) => (
           <div key={label} className={"lp-link" + (i === 0 ? " active" : "")}><Icon name={icon} size={14} /> {label}</div>
         ))}

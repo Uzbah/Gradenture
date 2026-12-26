@@ -185,6 +185,11 @@ instance is asleep. Supabase stays where it is.
    from sleeping (one always-on service fits the 750 free hours/month) and
    touches the database so Supabase never hits its 7-day pause.
 
+The landing page's QR code (`frontend/public/install-qr.svg`) encodes
+`https://gradenture-xi.vercel.app/install`. If the site moves to another address,
+regenerate it: `pip install segno`, then
+`segno "https://<new address>/install" --error m --border 4 --light white --no-size --output frontend/public/install-qr.svg`.
+
 Free-tier caveats: Vercel Hobby is non-commercial only; Render free has 512 MB
 RAM and restarts on each deploy (in-memory rate limits reset).
 
@@ -195,6 +200,7 @@ RAM and restarts on each deploy (in-memory rate limits reset).
 - **Opportunity tracker** — 5-column kanban (Applied / Interview / Offer / Rejected / Closed)
 - **Interview prep** — per-domain topic roadmaps with a preparedness score (progress ring), and a daily streak on the dashboard
 - **AI resume analyzer** — PDF/DOCX upload + optional job description → score, strengths, weaknesses, keyword gaps (3/hr)
+- **Phone app without app stores** — the site installs on Android and iPhone from `/install` (QR code on the landing page); needs an internet connection
 - **Admin panel** — moderation queue (approve / reject / request edit), user management, role assignment (super admin), issues log + health checks (super admins get emailed about new issues)
 
 Remaining work and known gaps are tracked in [backend/CLAUDE.md](backend/CLAUDE.md) and
@@ -218,6 +224,7 @@ frontend/
 ├── CLAUDE.md                # conventions + remaining frontend work
 ├── src/
 │   ├── App.tsx              # Routes, nav, auth/onboarding guards
+│   ├── pwa.ts               # Install as an app (see frontend/CLAUDE.md)
 │   ├── api.ts               # Fetch wrapper + shared types
 │   ├── auth.tsx             # Auth context
 │   ├── lookups.ts           # Domain/company id→name lookups
