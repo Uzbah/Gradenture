@@ -186,7 +186,7 @@ instance is asleep. Supabase stays where it is.
    touches the database so Supabase never hits its 7-day pause.
 
 The landing page's QR code (`frontend/public/install-qr.svg`) encodes
-`https://gradenture-xi.vercel.app/install`. If the site moves to another address,
+`https://gradenture.com/install`. If the site moves to another address,
 regenerate it: `pip install segno`, then
 `segno "https://<new address>/install" --error m --border 4 --light white --no-size --output frontend/public/install-qr.svg`.
 

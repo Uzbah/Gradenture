@@ -53,7 +53,7 @@ Installable app (PWA, no app stores), files in `public/`: `manifest.json`, `sw.j
 file is `offline.html`, so a deploy is never hidden by an old cache; bump `offline-v1` in it when `offline.html` changes),
 `logo.svg` (the logo used everywhere; `logo.png` is only the favicon fallback), `icon-192.png` / `icon-512.png` /
 `icon-maskable-512.png` (Android) and `apple-touch-icon.png` (iPhone), and `install-qr.svg`, which encodes
-`https://gradenture-xi.vercel.app/install`: **regenerate it if the site's address changes**. The service worker is
+`https://gradenture.com/install`: **regenerate it if the site's address changes**. The service worker is
 registered in production builds only, so test it on a build, not `npm run dev`. Users install from `/install`.
 
 User-supplied links (`website`, `job_url`) go through `safeUrl()` in `api.ts`
